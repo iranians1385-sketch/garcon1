@@ -1,0 +1,225 @@
+<template>
+  <section
+    v-if="items.length"
+    class="sg-rail mm-hscroll"
+    :class="hscrollClass()"
+    aria-label="پیشنهادهای ویژه"
+  >
+    <header class="sg-rail__head">
+      <span class="sg-rail__mark" aria-hidden="true">✦</span>
+      <div class="sg-rail__copy">
+        <strong>{{ title }}</strong>
+        <small v-if="subtitle">{{ subtitle }}</small>
+      </div>
+    </header>
+
+    <div
+      class="sg-rail__track mm-hscroll__track"
+      ref="trackRef"
+      :class="{ 'is-nudging': nudging }"
+    >
+      <button
+        v-for="menu in items"
+        :key="menu.id"
+        type="button"
+        class="sg-rail__card"
+        @click="$emit('select', menu)"
+      >
+        <span v-if="menu.image && !brokenImages[menu.id]" class="sg-rail__media">
+          <MenuImage
+            :src="menu.image"
+            :alt="menu.name || ''"
+            variant="rail"
+            @error="markBroken(menu.id)"
+          />
+        </span>
+        <span class="sg-rail__body">
+          <em v-if="menu.suggestion_title">{{ menu.suggestion_title }}</em>
+          <strong>{{ menu.name }}</strong>
+          <b>{{ formatPrice(menu.price) }}</b>
+        </span>
+        <button
+          v-if="allowOrder"
+          type="button"
+          class="sg-rail__add mm-product-card__add"
+          aria-label="افزودن"
+          @click.stop="$emit('add', menu)"
+        >
+          <Plus :size="18" aria-hidden="true" />
+        </button>
+      </button>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { reactive, ref } from 'vue';
+import { Plus } from '@lucide/vue';
+import MenuImage from './MenuImage.vue';
+import { useHorizontalScrollAffordance } from '../../composables/useHorizontalScrollAffordance';
+
+const props = defineProps({
+  items: { type: Array, default: () => [] },
+  formatPrice: { type: Function, required: true },
+  allowOrder: { type: Boolean, default: false },
+  title: { type: String, default: 'پیشنهادهای ویژه' },
+  subtitle: { type: String, default: 'انتخاب‌های برجسته این منو' },
+});
+
+defineEmits(['select', 'add']);
+
+const trackRef = ref(null);
+
+const { nudging, hscrollClass } = useHorizontalScrollAffordance(trackRef, {
+  deps: () => [props.items?.length],
+});
+</script>
+
+<style scoped>
+.sg-rail {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  --mm-hscroll-fade-from: var(--mm-bg);
+}
+
+.sg-rail__head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sg-rail__mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--mm-accent-soft);
+  color: var(--mm-accent);
+  font-size: 0.85rem;
+}
+
+.sg-rail__copy {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.sg-rail__copy strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: inherit;
+}
+
+.sg-rail__copy small {
+  font-size: 0.74rem;
+  opacity: 0.72;
+}
+
+.sg-rail__track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  padding-bottom: 0.2rem;
+  padding-inline-end: 1.35rem;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.1rem 1.35rem;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.sg-rail__track:active {
+  cursor: grabbing;
+}
+
+.sg-rail__track::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.sg-rail__card {
+  flex: 0 0 auto;
+  width: min(72vw, 220px);
+  max-width: 82%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem;
+  border-radius: 1.05rem;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-surface);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+  box-shadow: var(--mm-shadow);
+  font-family: inherit;
+}
+
+.sg-rail__media {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mm-surface-2);
+  display: grid;
+  place-items: center;
+}
+
+.sg-rail__media :deep(.mm-menu-img) {
+  width: 100%;
+  height: 100%;
+}
+
+.sg-rail__media :deep(.mm-menu-img__img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sg-rail__body {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.sg-rail__body em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--mm-accent);
+}
+
+.sg-rail__body strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-rail__body b {
+  font-size: 0.78rem;
+  font-weight: 750;
+  opacity: 0.85;
+}
+
+.sg-rail__add.mm-product-card__add {
+  /* product-card add styles applied globally; keep scoped hook for layout */
+  align-self: center;
+}
+</style>

@@ -1,0 +1,50 @@
+<template>
+  <header class="mm-menu-header">
+    <button
+      v-if="showThemeToggle"
+      type="button"
+      class="mm-icon-btn"
+      :aria-label="isDark ? 'حالت روشن' : 'حالت تاریک'"
+      @click="$emit('toggle-theme')"
+    >
+      <Sun v-if="isDark" size="18" class="mm-icon-btn__icon" aria-hidden="true" />
+      <Moon v-else size="18" class="mm-icon-btn__icon" aria-hidden="true" />
+    </button>
+
+    <div class="mm-menu-header__end">
+      <span
+        v-if="tableLabel"
+        class="mm-menu-header__table"
+        :title="tableLabel"
+      >
+        <span class="mm-menu-header__table-dot" aria-hidden="true" />
+        {{ tableLabel }}
+      </span>
+
+      <button
+        type="button"
+        class="mm-icon-btn mm-menu-header__burger"
+        aria-label="منو"
+        :aria-expanded="menuOpen ? 'true' : 'false'"
+        @click="$emit('open-menu')"
+      >
+        <span class="mm-burger" aria-hidden="true">
+          <i /><i /><i />
+        </span>
+      </button>
+    </div>
+  </header>
+</template>
+
+<script setup>
+import { Sun, Moon } from '@lucide/vue';
+
+defineProps({
+  isDark: { type: Boolean, default: false },
+  showThemeToggle: { type: Boolean, default: true },
+  tableLabel: { type: String, default: '' },
+  menuOpen: { type: Boolean, default: false },
+});
+
+defineEmits(['toggle-theme', 'open-menu']);
+</script>

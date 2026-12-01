@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@drawable/voice_test_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FFF7F5"
+            android:text="آزمایش گفتار به متن فارسی (Vosk آفلاین + Whisper سروری)"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/voice_glass_surface_warm"
+            android:padding="12dp"
+            android:textColor="#FFF1F2"
+            android:text="شبیه‌سازی محلی؛ هیچ سفارش واقعی ثبت یا ارسال نمی‌شود."
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_home_assistant_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/voice_glass_surface"
+            android:padding="12dp"
+            android:text="دستیار صوتی آمادهٔ آزمایش است."
+            android:textColor="#FFF7F5" />
+
+        <Button
+            android:id="@+id/btn_open_assistant"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_assistant_button"
+            android:text="باز کردن دستیار صوتی"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_engine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_glass_surface"
+            android:padding="10dp"
+            android:textColor="#FFF7F5"
+            android:text="موتور: Vosk فارسی | مجوز مدل: Apache-2.0" />
+
+        <Spinner
+            android:id="@+id/spinner_engine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="سرور Whisper (موتور آنلاین)"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_asr_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="نشانی اندپوینت تشخیص (https://…/asr/v1/transcribe)"
+            android:inputType="textUri"
+            android:singleLine="true" />
+
+        <EditText
+            android:id="@+id/et_asr_token"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="توکن X-ASR-Token"
+            android:inputType="textNoSuggestions"
+            android:singleLine="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_save_asr"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ذخیره تنظیمات" />
+
+            <Button
+                android:id="@+id/btn_test_asr"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="تست دسترسی سرور" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_model_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="وضعیت مدل: بررسی…" />
+
+        <ProgressBar
+            android:id="@+id/progress_model"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_install_model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="دریافت و نصب مدل آفلاین (حدود ۵۳ مگابایت)" />
+
+        <Spinner
+            android:id="@+id/spinner_test_sentence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tv_selected_sentence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btn_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="شروع ضبط گفتار" />
+
+        <Button
+            android:id="@+id/btn_stop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="توقف ضبط" />
+
+        <TextView
+            android:id="@+id/tv_recording"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ضبطی انتخاب نشده است."
+            android:textIsSelectable="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_play"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:text="پخش ضبط" />
+
+            <Button
+                android:id="@+id/btn_delete_recording"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:text="حذف فایل صوتی" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_use_sample"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="بارگذاری نمونهٔ فارسی همراه Vosk" />
+
+        <Button
+            android:id="@+id/btn_recognize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="تبدیل ضبط به متن (خودکار در مکالمه)" />
+
+        <Button
+            android:id="@+id/btn_compare_engines"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="مقایسهٔ هر دو موتور روی همین ضبط" />
+
+        <TextView
+            android:id="@+id/tv_compare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/voice_glass_surface"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:textColor="#FFF7F5"
+            android:text="نتیجهٔ مقایسهٔ موتورها (WER و جزئیات خطا) اینجا نمایش داده می‌شود."
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:id="@+id/tv_partial_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_glass_surface"
+            android:padding="12dp"
+            android:textColor="#FFF7F5"
+            android:text="متن زنده در این بخش نمایش داده می‌شود." />
+
+        <TextView
+            android:id="@+id/tv_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_glass_surface_warm"
+            android:minHeight="64dp"
+            android:padding="12dp"
+            android:textColor="#FFF7F5"
+            android:text="متن نهایی تشخیص‌شده"
+            android:textIsSelectable="true"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/tv_benchmark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_glass_surface"
+            android:padding="12dp"
+            android:textColor="#FFF7F5"
+            android:text="زمان راه‌اندازی، زمان پردازش، RTF و حافظه پس از آزمون نمایش داده می‌شود."
+            android:textIsSelectable="true" />
+
+        <EditText
+            android:id="@+id/et_reference_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="top|start"
+            android:hint="متن مرجع گفته‌شده"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <EditText
+            android:id="@+id/et_corrected_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top|start"
+            android:hint="متن تشخیص‌شدهٔ اصلاح‌شده (اختیاری)"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <Button
+            android:id="@+id/btn_save_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="ثبت نتیجه در CSV" />
+
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/voice_glass_surface"
+            android:padding="12dp"
+            android:textColor="#FFF7F5"
+            android:text="آماده"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:id="@+id/tv_privacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="موتور Vosk کاملاً روی گوشی اجرا می‌شود؛ موتور Whisper صدا را به سرور garcon.pro می‌فرستد. فایل صوتی تا حذف دستی در فضای اختصاصی اپ باقی می‌ماند."
+            android:textColor="#C5B9BE"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

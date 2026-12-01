@@ -1,0 +1,11 @@
+﻿const fs = require("fs");
+const s = fs.readFileSync("C:/xampp/htdocs/garcon/core/resources/js/components/menu/CartDrawer.vue", "utf8");
+const marker = "mm-profile-name";
+const i = s.indexOf(marker);
+fs.writeFileSync("C:/xampp/htdocs/garcon/core/_extract_who.txt", s.slice(Math.max(0, i - 900), i + 2800), "utf8");
+const birthCss = s.indexOf(".mm-birth-picker");
+fs.writeFileSync("C:/xampp/htdocs/garcon/core/_extract_birth_css.txt", s.slice(birthCss, birthCss + 1200), "utf8");
+const css = fs.readFileSync("C:/xampp/htdocs/garcon/core/resources/js/styles/menu-app.css", "utf8");
+const ni = css.indexOf(".mm-nav-sheet-overlay");
+fs.writeFileSync("C:/xampp/htdocs/garcon/core/_extract_nav_css.txt", css.slice(ni, ni + 5000), "utf8");
+console.log("ok", i, birthCss, ni);

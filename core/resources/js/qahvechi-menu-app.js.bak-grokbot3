@@ -1,0 +1,119 @@
+import { createApp } from 'vue';
+import QahvechiMenuApp from './components/menu/QahvechiMenuApp.vue';
+import './styles/menu-app.css';
+import './styles/qahvechi-menu.css';
+import { setupSessionRecovery } from './utils/sessionRecovery';
+import { applyBrandColor } from './composables/useMenuTheme';
+import { readMenuBoot } from './composables/useMenuBootstrap';
+
+const LOCALE_SEGMENT = 'fa|en|ar|ku|tr|de|fr|ru|zh|es|it|pt|az|hy|ur';
+
+const resolveAssetBase = () => {
+  const stripLocale = (value = '') => String(value)
+    .replace(new RegExp(`/(?:${LOCALE_SEGMENT})(?=/|$)`, 'i'), '')
+    .replace(/\/+$/g, '');
+
+  const site = String(globalThis.siteurl || '').replace(/\/+$/g, '');
+  if (site) {
+    try {
+      const path = stripLocale(new URL(site, window.location.origin).pathname);
+      if (path && path !== '/') return path;
+    } catch {
+      // fall through
+    }
+  }
+
+  const fromBoot = window.__MENU_BOOT__?.assetBase || window.__MENU_BOOT__?.assetsBase;
+  if (fromBoot) return String(fromBoot).replace(/\/$/, '');
+
+  const appBase = window.APP_BASE_URL || window.siteurl;
+  if (appBase) {
+    try {
+      return String(appBase).replace(/\/$/, '');
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  try {
+    const path = String(window.location.pathname || '');
+    const match = path.match(/^(\/[^/]+)(?:\/|$)/);
+    if (match && match[1] && match[1] !== '/') {
+      return `${window.location.origin}${match[1]}`;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+
+  return window.location.origin;
+};
+
+const injectBbcFonts = () => {
+  if (document.getElementById('qahvechi-bbc-fonts')) return;
+  const base = `${resolveAssetBase()}/assets/fonts/bbc-reith-qalam`;
+  const style = document.createElement('style');
+  style.id = 'qahvechi-bbc-fonts';
+  style.textContent = `
+    @font-face {
+      font-family: 'BBC Reith Qalam';
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+      src: url('${base}/light/bbc-reight-qalam-light.woff2') format('woff2'),
+           url('${base}/light/bbc-reight-qalam-light.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'BBC Reith Qalam';
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      src: url('${base}/normal/bbc-reight-qalam-normal.woff2') format('woff2'),
+           url('${base}/normal/bbc-reight-qalam-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'BBC Reith Qalam';
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+      src: url('${base}/bold/bbc-reight-qalam-bold.woff2') format('woff2'),
+           url('${base}/bold/bbc-reight-qalam-bold.woff') format('woff');
+    }
+    .mm-app,
+    .mm-app *,
+    .mm-sheet-overlay,
+    .mm-sheet,
+    .mm-dock,
+    .mem-overlay,
+    .mem-sheet,
+    .dms-overlay,
+    .dms-sheet,
+    .qh-welcome,
+    .qh-welcome * {
+      font-family: 'BBC Reith Qalam', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+setupSessionRecovery({ inertia: false });
+injectBbcFonts();
+
+const boot = readMenuBoot();
+applyBrandColor('#102A1E');
+
+// Dark-only private theme: pin before Vue mounts (useMenuTheme reads localStorage).
+try {
+  localStorage.setItem('theme', 'dark');
+} catch (_) { /* ignore */ }
+document.documentElement.setAttribute('data-theme', 'dark');
+document.documentElement.classList.add('qh-app');
+document.documentElement.style.colorScheme = 'dark';
+if (document.body) {
+  document.body.setAttribute('data-theme', 'dark');
+}
+
+
+const mountTarget = document.getElementById('app');
+if (mountTarget) {
+  createApp(QahvechiMenuApp).mount(mountTarget);
+}

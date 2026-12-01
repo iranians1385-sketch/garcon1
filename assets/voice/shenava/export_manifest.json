@@ -1,0 +1,81 @@
+{
+  "created_at_utc": "2026-06-26T04:51:11Z",
+  "source_repo": "Reza2kn/Shenava-Koochik-v1.0",
+  "source_nemo": "/Users/Ajab/conductor/workspaces/visualears/stockholm/.artifacts/cascade_quant/koochik/shenava-koochik-1.0.nemo",
+  "source_nemo_sha256": "f7b5124a9fd2d50c15bf070abdc0f80ec2449d64948c5657adb79a7e91dd1d16",
+  "model_key": "shenava_koochik_1_0",
+  "att_context_size": [
+    70,
+    13
+  ],
+  "latency_ms": 1040,
+  "opset": 18,
+  "ir_version": 10,
+  "cast_nodes_retargeted_float_to_float16": 8,
+  "inputs": [
+    {
+      "name": "processed_signal",
+      "dtype": "float16",
+      "shape": [
+        "batch",
+        80,
+        2005
+      ]
+    },
+    {
+      "name": "processed_signal_length",
+      "dtype": "int64",
+      "shape": [
+        "batch"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "logits",
+      "dtype": "float16",
+      "shape": [
+        "batch",
+        252,
+        1025
+      ]
+    },
+    {
+      "name": "encoded_lengths",
+      "dtype": "int64",
+      "shape": [
+        "batch"
+      ]
+    }
+  ],
+  "files": {
+    "shenava_koochik_1_0_ctc_fixed2005_len_att70_13_fp16_full_io.onnx": {
+      "bytes": 11315277,
+      "sha256": "cf951f651546fc6a4e76352d4a314fba15e4766937d351ecf3ce8987616a3679"
+    },
+    "shenava_koochik_1_0_ctc_fixed2005_len_att70_13_fp16_full_io.onnx.data": {
+      "bytes": 218835458,
+      "sha256": "0c09a99e820245a8ec7b9bb09d4bba7b05297ceb9d79b75575d4207a12c5710e"
+    },
+    "shenava_koochik_1_0_ctc_fixed2005_len_att70_13_fp16_full_io_embedded.onnx": {
+      "bytes": 230075609,
+      "sha256": "17ed7b16604823bb0dcccb32363f4bd8a183fc57bfb67bca58be6603c44ef9de"
+    },
+    "shenava_koochik_1_0_ctc_fixed2005_len_att70_13_fp32_full_io.onnx": {
+      "bytes": 458874102,
+      "sha256": "904c9d73c95b9f8587f653d5195ac73b43a2287cee02d67975531bfb8686828b"
+    },
+    "tokens.json": {
+      "bytes": 15490,
+      "sha256": "64f5ad8a9d070e4eff20e5e392f97fa1bcf88b9b0043ebfa8b94f3bdeec78303"
+    },
+    "preprocessor.json": {
+      "bytes": 1064,
+      "sha256": "f4b023f48dc0956204a026df1f93d8d0a663e4df531da26f61e32ecbcf1cf288"
+    },
+    "mel_filters_slaney_80x257.json": {
+      "bytes": 91115,
+      "sha256": "327ad485dfcf1cbd9405ea6512aa0a788990a5c98ef14ba8585896cdc9749866"
+    }
+  }
+}

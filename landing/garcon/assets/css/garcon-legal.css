@@ -1,0 +1,437 @@
+/* Garcon secondary legal pages — continuous canvas + dark/light tokens */
+
+html:has(.garcon-page-body),
+.garcon-page-body {
+  background-color: var(--at-neutral-0);
+  color: var(--at-common-black);
+}
+
+.garcon-page-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--at-neutral-0);
+  color: var(--at-common-black);
+}
+
+/* Same top-center glow as content, extended behind the header */
+.garcon-page-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 560px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 58% at 50% 0%,
+    rgba(227, 38, 82, 0.14) 0%,
+    rgba(34, 211, 238, 0.07) 40%,
+    transparent 74%
+  );
+}
+
+html[data-bs-theme="light"] .garcon-page-glow {
+  background: radial-gradient(
+    ellipse 72% 58% at 50% 0%,
+    rgba(227, 38, 82, 0.09) 0%,
+    rgba(79, 70, 229, 0.07) 40%,
+    transparent 74%
+  );
+}
+
+.garcon-page-shell > .garcon-page-main,
+.garcon-page-shell > .garcon-page-footer,
+.garcon-page-shell > .garcon-skip-link {
+  position: relative;
+  z-index: 1;
+}
+
+.garcon-page-shell > header {
+  z-index: 9;
+}
+
+.garcon-page-shell > .at-offcanvas-area,
+.garcon-page-shell > .body-overlay {
+  z-index: 99;
+}
+
+.garcon-page-main {
+  position: relative;
+  z-index: 1;
+  min-height: 60vh;
+  padding-top: 108px;
+  padding-bottom: 4rem;
+  background: transparent;
+  color: inherit;
+}
+
+/* Keep header on the same canvas (no separate band) */
+.garcon-page-body .at-header-area.header-transparent {
+  background: transparent;
+}
+
+.garcon-legal {
+  position: relative;
+}
+
+/* Glow now lives on the page shell */
+.garcon-legal__glow {
+  display: none;
+}
+
+.garcon-legal__hero {
+  max-width: 42rem;
+  margin: 0 auto 2.75rem;
+  text-align: center;
+}
+
+.garcon-legal__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--at-common-black), 0.1);
+  background: rgba(var(--at-common-white), 0.72);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--at-neutral-500);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.garcon-legal__badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.75);
+}
+
+.garcon-legal__brand {
+  display: block;
+  margin-bottom: 0.65rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e32652;
+}
+
+.garcon-legal__title {
+  margin: 0 0 1rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: clamp(1.85rem, 4.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color:var(--at-common-black);
+}
+
+.garcon-legal__lead {
+  margin: 0 auto;
+  max-width: 36rem;
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--at-neutral-500);
+}
+
+.garcon-legal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  margin-top: 1.15rem;
+  font-size: 0.8rem;
+  color: var(--at-neutral-500);
+}
+
+.garcon-legal__layout {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 992px) {
+  .garcon-legal__layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.garcon-legal__toc {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .garcon-legal__toc {
+    display: block;
+  }
+}
+
+.garcon-legal__toc-inner {
+  position: sticky;
+  top: 88px;
+  padding: 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(var(--at-common-black), 0.08);
+  background: rgba(var(--at-common-white), 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.garcon-legal__toc-title {
+  margin: 0 0 0.75rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color:var(--at-common-black);
+}
+
+.garcon-legal__toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.garcon-legal__toc-list a {
+  display: block;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.55rem;
+  border-inline-start: 2px solid transparent;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-decoration: none;
+  color: var(--at-neutral-500);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.garcon-legal__toc-list a:hover,
+.garcon-legal__toc-list a:focus-visible {
+  background: rgba(227, 38, 82, 0.08);
+  color: var(--at-common-black);
+}
+
+.garcon-legal__toc-list a.is-active {
+  background: rgba(227, 38, 82, 0.12);
+  border-inline-start-color: #e32652;
+  color: #e32652;
+  font-weight: 700;
+}
+
+.garcon-legal__panel {
+  padding: 1.5rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(var(--at-common-black), 0.08);
+  background: rgba(var(--at-common-white), 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 576px) {
+  .garcon-legal__panel {
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .garcon-legal__panel {
+    padding: 2.5rem;
+  }
+}
+
+.garcon-legal__section + .garcon-legal__section {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(var(--at-common-black), 0.08);
+}
+
+.garcon-legal__section h2 {
+  margin: 0 0 1rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: clamp(1.1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color:var(--at-common-black);
+  scroll-margin-top: 100px;
+}
+
+.garcon-legal__section h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--at-common-black);
+}
+
+.garcon-legal__section p {
+  margin: 0 0 0.75rem;
+  font-size: 0.94rem;
+  line-height: 1.95;
+  color: var(--at-neutral-500);
+}
+
+.garcon-legal__section ul {
+  margin: 0 0 0.75rem;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+  font-size: 0.94rem;
+  line-height: 1.9;
+  color: var(--at-neutral-500);
+}
+
+.garcon-legal__section li + li {
+  margin-top: 0.45rem;
+}
+
+.garcon-legal__section li::marker {
+  color: rgba(227, 38, 82, 0.65);
+}
+
+.garcon-legal__section a {
+  color: #e32652;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.garcon-legal__section a:hover {
+  opacity: 0.88;
+}
+
+.garcon-legal__section strong {
+  color: rgba(var(--at-common-black), 0.92);
+  font-weight: 700;
+}
+
+.garcon-legal__section code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: rgba(227, 38, 82, 0.1);
+  color: #e32652;
+}
+
+.garcon-legal__table-wrap {
+  margin-top: 1.15rem;
+  overflow-x: auto;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(var(--at-common-black), 0.08);
+}
+
+.garcon-legal__table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.84rem;
+}
+
+.garcon-legal__table th {
+  padding: 0.8rem 0.9rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-weight: 700;
+  background: var(--at-neutral-50);
+  color:var(--at-common-black);
+  border-bottom: 1px solid rgba(var(--at-common-black), 0.08);
+}
+
+.garcon-legal__table td {
+  padding: 0.8rem 0.9rem;
+  vertical-align: top;
+  line-height: 1.7;
+  color: var(--at-neutral-500);
+  border-bottom: 1px solid rgba(var(--at-common-black), 0.06);
+}
+
+.garcon-legal__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.garcon-legal__chip {
+  display: inline-flex;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(34, 211, 238, 0.14);
+  color: #22d3ee;
+}
+
+.garcon-legal__chip--essential {
+  background: rgba(227, 38, 82, 0.14);
+  color: #e32652;
+}
+
+.garcon-legal__chip--preference {
+  background: rgba(251, 146, 60, 0.16);
+  color: #fb923c;
+}
+
+.garcon-legal__note {
+  margin-top: 1.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(227, 38, 82, 0.16);
+  background: rgba(227, 38, 82, 0.06);
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--at-neutral-500);
+}
+
+.garcon-legal__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  margin-top: 2rem;
+}
+
+.garcon-page-footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(var(--at-common-black), 0.08);
+  background: transparent;
+  padding: 1.25rem 0 1.75rem;
+}
+
+.garcon-page-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.8rem;
+  color: var(--at-neutral-500);
+}
+
+.garcon-page-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garcon-page-footer__links a {
+  color: var(--at-neutral-500);
+  text-decoration: none;
+}
+
+.garcon-page-footer__links a:hover,
+.garcon-page-footer__links a.is-active {
+  color: var(--at-common-black);
+}

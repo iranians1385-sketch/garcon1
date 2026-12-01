@@ -1,0 +1,6 @@
+/*
+Theme Name: Gozar Private Theme
+Theme URI: https://bylancer.com/
+Author: Bylancer
+Description: Private Gozar restaurant menu theme ported from React to Vue.
+*/

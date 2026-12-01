@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0F0F17" />
+    <meta name="color-scheme" content="dark" />
+    <title>Garcon</title>
+    <link rel="stylesheet" href="/src/styles/shell.css" />
+  </head>
+  <body>
+    <div id="app-loader" class="loader-screen" role="status" aria-live="polite">
+      <div class="loader-atmosphere" aria-hidden="true"></div>
+      <div class="loader-stage">
+        <div class="loader-orb" aria-hidden="true">
+          <div class="loader-ring"></div>
+          <div class="loader-ring loader-ring--soft"></div>
+        </div>
+        <p id="loader-label" class="loader-label">در حال آماده‌سازی…</p>
+        <div id="loader-actions" class="loader-actions" hidden>
+          <button type="button" id="loader-retry" class="retry-btn">تلاش مجدد</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

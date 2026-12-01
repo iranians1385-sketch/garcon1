@@ -1,0 +1,39 @@
+{
+    "private": true,
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "voice:evaluate": "node scripts/evaluate-voice.mjs",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@capacitor/app": "^6.0.3",
+        "@capacitor/core": "^6.2.1",
+        "@capacitor/push-notifications": "^6.0.5",
+        "@capacitor/splash-screen": "^6.0.4",
+        "@capacitor/status-bar": "^6.0.3",
+        "@inertiajs/inertia": "^0.11.1",
+        "@inertiajs/inertia-vue3": "^0.6.0",
+        "@inertiajs/progress": "^0.2.7",
+        "@lucide/vue": "^1.17.0",
+        "apexcharts": "^5.10.0",
+        "gsap": "^3.15.0",
+        "lenis": "^1.3.23",
+        "lucide-vue-next": "^1.0.0",
+        "nprogress": "^0.2.0",
+        "onnxruntime-web": "^1.21.0",
+        "vosk-browser": "^0.0.8",
+        "vue-feather-icons": "^5.1.0",
+        "vue3-apexcharts": "^1.11.1"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^4.1.0",
+        "autoprefixer": "^10.5.0",
+        "axios": "^1.1.2",
+        "laravel-vite-plugin": "^0.7.2",
+        "postcss": "^8.5.15",
+        "tailwindcss": "^3.4.19",
+        "vite": "^4.0.0",
+        "vitest": "^0.34.6"
+    }
+}

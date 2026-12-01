@@ -1,0 +1,177 @@
+/* Hide desktop-only chrome when running inside the Capacitor WebView */
+html.capacitor-app .desktop-only,
+body.capacitor-app .desktop-only,
+html.capacitor-app .sidebar,
+body.capacitor-app .sidebar,
+html.capacitor-app .top-nav-desktop,
+body.capacitor-app .top-nav-desktop {
+  display: none !important;
+}
+
+html.capacitor-app,
+body.capacitor-app {
+  /* Do NOT set touch-action on html/body — Android WebView then often
+     refuses to scroll the page at all. Keep overscroll soft so pull-to-
+     refresh does not fight nested lists. */
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: light;
+  background: #FEFEFE;
+  /* Document must remain the scroll root for AppLayout pages. */
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Interactive chrome can still skip the 300ms delay without locking pan. */
+body.capacitor-app button,
+body.capacitor-app a,
+body.capacitor-app [role='button'] {
+  touch-action: manipulation;
+}
+
+html.capacitor-app[data-theme='dark'],
+body.capacitor-app[data-theme='dark'] {
+  color-scheme: dark;
+  background: #0C0C0C;
+}
+
+body.capacitor-app .app-shell {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Theme helpers and menu plugins must never freeze the Capacitor WebView. */
+html.capacitor-app.mm-blocking,
+html.capacitor-app.mm-blocking body,
+body.capacitor-app.mm-blocking {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  position: static !important;
+  height: auto !important;
+}
+
+html.capacitor-app .layout-wrapper,
+html.capacitor-app .layout-container,
+html.capacitor-app .layout-page,
+html.capacitor-app .content-wrapper,
+html.capacitor-app #app {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Optional: compact header for mobile shell */
+body.capacitor-app .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Prevent Android WebView from force-darkening light UI */
+html.capacitor-app:not([data-theme='dark']) .app-shell,
+html.capacitor-app:not([data-theme='dark']) .app-main,
+html.capacitor-app:not([data-theme='dark']) .app-page-frame {
+  background: #FEFEFE;
+  color: #1D1D1D;
+}
+
+html.capacitor-app:not([data-theme='dark']) input,
+html.capacitor-app:not([data-theme='dark']) select,
+html.capacitor-app:not([data-theme='dark']) textarea {
+  background: #FEFEFE;
+  color: #1D1D1D;
+  border-color: #CDCCCC;
+}
+
+/* In-app push banner — chat-style fallback when app is open */
+body.capacitor-app .push-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  left: 0.85rem;
+  right: 0.85rem;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(76, 64, 247, 0.18);
+  box-shadow:
+    0 18px 40px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  animation: push-banner-in 0.35s ease-out;
+}
+
+body.capacitor-app[data-theme='dark'] .push-banner {
+  background: #1a1d24;
+  color: #e2e8f0;
+  border-color: rgba(96, 165, 250, 0.25);
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+}
+
+body.capacitor-app .push-banner strong {
+  display: block;
+  font-size: 0.92rem;
+  margin-bottom: 0.2rem;
+  color: #4c40f7;
+}
+
+body.capacitor-app[data-theme='dark'] .push-banner strong {
+  color: #93c5fd;
+}
+
+body.capacitor-app .push-banner p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #334155;
+  white-space: pre-line;
+}
+
+body.capacitor-app[data-theme='dark'] .push-banner p {
+  color: #cbd5e1;
+}
+
+body.capacitor-app .push-banner-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4c40f7 0%, #3b31d4 100%);
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  box-shadow: 0 8px 18px rgba(76, 64, 247, 0.28);
+}
+
+body.capacitor-app .push-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+body.capacitor-app .push-banner-close {
+  margin-right: auto;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+@keyframes push-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

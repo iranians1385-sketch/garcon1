@@ -1,0 +1,28 @@
+.garcon-root {
+  --g-radius: 14px;
+  --g-radius-sm: 10px;
+  --g-font: 'BBC Reith Qalam', Vazirmatn, vazir, Tahoma, sans-serif;
+  font-family: var(--g-font);
+  color: var(--g-text);
+  background: var(--g-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.garcon-root *,
+.garcon-root *::before,
+.garcon-root *::after {
+  box-sizing: border-box;
+}
+
+.garcon-root button,
+.garcon-root input,
+.garcon-root select,
+.garcon-root textarea {
+  font-family: inherit;
+}
+
+.garcon-root button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}

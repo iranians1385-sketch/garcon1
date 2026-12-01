@@ -1,0 +1,145 @@
+/**
+ * Shared modal overlay backdrop for Vue admin panel.
+ * Matches the menu page (RestaurantMenu / MenuExtrasModal) look.
+ */
+.panel-modal-overlay {
+  --pmo-bg: rgba(15, 23, 42, 0.38);
+  --panel-bg: #ffffff;
+  --panel-border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --input-bg: #ffffff;
+  --btn-soft-bg: #f8fafc;
+  --btn-border: #e2e8f0;
+  --nav-hover: #f1f5f9;
+  --dropdown-bg: #ffffff;
+  --pmo-surface: #ffffff;
+  --pmo-surface-border: rgba(255, 255, 255, 0.5);
+  --pmo-surface-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--pmo-bg);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  overscroll-behavior: contain;
+  color: var(--text-main);
+  color-scheme: light;
+}
+
+.panel-modal-overlay[data-theme='dark'] {
+  --pmo-bg: rgba(2, 6, 23, 0.55);
+  --panel-bg: #141414;
+  --panel-border: #2d2d2d;
+  --text-main: #efefef;
+  --text-muted: #b3b3b3;
+  --input-bg: #141414;
+  --btn-soft-bg: #212121;
+  --btn-border: #404040;
+  --nav-hover: #212121;
+  --dropdown-bg: #141414;
+  --pmo-surface: #141414;
+  --pmo-surface-border: #2d2d2d;
+  --pmo-surface-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* Solid modal surfaces — UiCard defaults to glass and looks broken on overlays */
+.panel-modal-overlay .ui-card,
+.panel-modal-overlay .inventory-modal-card,
+.panel-modal-overlay .panel-modal-card,
+.panel-modal-overlay .price-sheet,
+.panel-modal-overlay .content-sheet,
+.panel-modal-overlay .request-sheet {
+  background: var(--pmo-surface) !important;
+  border: 1px solid var(--pmo-surface-border) !important;
+  box-shadow: var(--pmo-surface-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--text-main);
+}
+
+.panel-modal-overlay .inventory-modal-title,
+.panel-modal-overlay .panel-modal-title {
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.panel-modal-overlay .inventory-field label,
+.panel-modal-overlay label {
+  color: var(--text-main);
+}
+
+.panel-modal-overlay .inventory-modal-meta {
+  background: color-mix(in srgb, var(--panel-border) 45%, transparent);
+  color: var(--text-muted);
+}
+
+.panel-modal-overlay .inventory-modal-meta strong {
+  color: var(--text-main);
+}
+
+.panel-modal-overlay--scroll {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) 1rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel-modal-overlay--center {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.panel-modal-overlay--sheet {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-modal-overlay--drawer-end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-modal-overlay--drawer-start {
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.panel-modal-fade-enter-active {
+  transition: opacity 0.28s ease;
+}
+
+.panel-modal-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.panel-modal-fade-enter-from,
+.panel-modal-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-modal-fade-enter-active,
+  .panel-modal-fade-leave-active {
+    transition: none !important;
+  }
+}

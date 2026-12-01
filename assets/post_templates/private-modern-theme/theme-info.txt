@@ -1,0 +1,6 @@
+/*
+Theme Name: Private Modern Theme
+Theme URI: https://bylancer.com/
+Author: Bylancer
+Description: A private modern restaurant template available only to assigned restaurants.
+*/

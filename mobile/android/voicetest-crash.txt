@@ -1,0 +1,1221 @@
+--------- beginning of main
+11-03 21:35:41.925 I/facebook.katan(26029): Method exceeds compiler instruction limit: 18764 in long X.01L8.A03(long)
+11-03 21:35:41.926 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.facebook.katana/com.facebook.video.heroplayer.service.HeroKeepAliveService and for client com.facebook.katana
+11-03 21:35:41.926 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.facebook.katana/com.facebook.video.heroplayer.service.HeroKeepAliveServiceare :1
+11-03 21:35:41.926 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : com.facebook.katanaare :2
+11-03 21:35:41.928 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:41.928 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:41.928 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:41.929 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.facebook.katana/com.facebook.video.heroplayer.service.HeroKeepAliveService
+11-03 21:35:41.930 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10247, uidState = 11
+11-03 21:35:41.932 W/fb4a.AppComponentFactory(26029): Instantiating Service
+11-03 21:35:41.940 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10247, uidState = 20
+11-03 21:35:41.947 I/stagram.androi(26146): Method exceeds compiler instruction limit: 16770 in com.instagram.feed.media.Media X.06cl.A0C(X.06cg, boolean)
+11-03 21:35:41.973 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10247, uidState = 12
+11-03 21:35:41.975 W/fb4a.InitStatus(26029): Not blocking Provider (207935428)
+11-03 21:35:41.975 W/fb4a.InitStatus(26029): Not blocking Provider (207935428)
+11-03 21:35:42.003 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:42.003 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:42.003 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:42.028 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.029 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.033 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#beginTransaction
+11-03 21:35:42.033 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.034 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.036 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#endTransaction
+11-03 21:35:42.036 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:42.036 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.08xK.invoke(:1236)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.0BTC.invoke(:102)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.02ek.A00(:13)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.06pq.A06(:51)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.0231.invoke(:551)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.0BTC.invoke(:102)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.06pp.A01(:17)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.0274.A03(:739)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.08xg.A00(:68)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.01mz.A02(:69)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.01mz.A01(:4)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.0274.A03(:42)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.08xg.A00(:68)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.03gw.A02(:137)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.03gw.A03(:16)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.04jl.A00(:253)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.04jl.A03(:152)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at X.04sr.run(:208)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:42.036 W/IgMetaConfig(26146): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:42.037 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:42.037 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.08xK.invoke(:1251)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.0BTC.invoke(:102)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.02ek.A00(:13)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.06pq.A06(:51)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.0231.invoke(:551)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.0BTC.invoke(:102)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.06pp.A01(:17)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.0274.A03(:739)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.08xg.A00(:68)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.01mz.A02(:69)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.01mz.A01(:4)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.0274.A03(:42)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.08xg.A00(:68)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.03gw.A02(:137)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.03gw.A03(:16)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.04jl.A00(:253)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.04jl.A03(:152)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at X.04sr.run(:208)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:462)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:301)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:42.037 W/IgMetaConfig(26146): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:42.038 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.038 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.044 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#beginTransaction
+11-03 21:35:42.108 W/CombinedTP5(26029): type=1400 audit(0.0:297710): avc: granted { execute } for path="/data/data/com.facebook.katana/lib-compressed/libmonitorcontention.so" dev="sda11" ino=3628156 scontext=u:r:untrusted_app:s0:c247,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c247,c256,c512,c768 tclass=file
+11-03 21:35:42.044 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.045 I/chatty  ( 7332): uid=10264(com.lenovo.anyshare.gps) WM.task-1 identical 2 lines
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#beginTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#endTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#beginTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#endTransaction
+11-03 21:35:42.045 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#endTransaction
+11-03 21:35:42.047 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#query
+11-03 21:35:42.047 E/CrashFixLancet( 7332): androidx.room.RoomDatabase#assertNotSuspendingTransaction
+11-03 21:35:42.071 W/Profilo/TraceControl(26029): Loom client config id: 7974834662846334120
+11-03 21:35:42.073 I/stagram.androi(26146): Method exceeds compiler instruction limit: 16770 in com.instagram.feed.media.Media X.06cl.A0C(X.06cg, boolean)
+11-03 21:35:42.117 E/monitorcontention(26029): Couldn't find Runtime::Current
+11-03 21:35:42.121 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.143 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.165 W/VideoCapabilities(26029): Unsupported mime image/vnd.android.heic
+11-03 21:35:42.167 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:42.167 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:42.168 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:42.200 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:42.200 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:42.200 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:42.200 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:42.212 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.GmsApiService and for client com.google.android.gm
+11-03 21:35:42.214 D/BoundBrokerSvc(21656): onUnbind: Intent { act=com.google.android.mobstore.service.START pkg=com.google.android.gms }
+11-03 21:35:42.219 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.GmsApiService and for client com.google.android.gm
+11-03 21:35:42.219 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.google.android.gms/.chimera.GmsApiServiceafter removal is 1
+11-03 21:35:42.219 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: com.google.android.gmafter removal is 5
+11-03 21:35:42.220 D/BoundBrokerSvc(21656): onUnbind: Intent { act=com.google.android.gms.mdisync.service.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+11-03 21:35:42.222 W/SoLoader(26029): Loading bwemanager on the main thread
+11-03 21:35:42.223 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:42.237 D/MobileSignalController( 2114): onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=-91 ber=2147483647 rscp=-91 ecno=-12 miuiLevel=4 level=2,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=2147483647 rsrp=2147483647 rsrq=2147483647 rssnr=2147483647 cqi=2147483647 ta=2147483647 miuiLevel=0 level=0,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthWcdma}
+11-03 21:35:42.237 D/NetworkController.MobileSignalController(4)( 2114): 4G level = 4
+11-03 21:35:42.242 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.268 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.292 I/SensorService( 1562): check list, getPackageName  X.09r9
+11-03 21:35:42.312 I/sensors-hal(  779): batch:229, android.sensor.linear_acceleration/101, period=66667000, max_latency=0
+11-03 21:35:42.312 I/sensors-hal(  779): batch:240, android.sensor.linear_acceleration/101, period=66667000, max_latency=0 request completed
+11-03 21:35:42.313 I/sensors-hal(  779): activate:194, android.sensor.linear_acceleration/101 en=1
+11-03 21:35:42.336 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.343 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.358 I/sensors-hal(  779): activate:207, android.sensor.linear_acceleration/101 en=1 completed
+11-03 21:35:42.359 I/sensors-hal(  779): activate:194, android.sensor.linear_acceleration/101 en=0
+11-03 21:35:42.362 I/sensors-hal(  779): activate:207, android.sensor.linear_acceleration/101 en=0 completed
+11-03 21:35:42.362 D/SensorService( 1562): uid 10247, handle 101, is disable by sensor controlled
+11-03 21:35:42.393 I/OMXClient(26029): IOmx service obtained
+11-03 21:35:42.394 I/OMXMaster( 1109): makeComponentInstance(OMX.qcom.video.decoder.avc) in android.hardwar process
+11-03 21:35:42.464 E/        ( 1109): Service not available yet
+--------- beginning of system
+11-03 21:35:42.464 W/BpBinder(26029): Slow Binder: BpBinder transact took 203ms, interface=android.app.IActivityManager, code=85 oneway=false
+11-03 21:35:42.466 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.467 D/PlatformConfig( 1109): getConfigStoreBool: vpp/enable not found(4294967295)
+11-03 21:35:42.468 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:42.468 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:42.468 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:42.511 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32 Config name: vidc_dec_log_in value: 0
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32 Config name: vidc_dec_log_out value: 0
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32 Config name: vidc_disable_hdr value: 3
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.512 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.512 I/OMX-VDEC-1080P( 1109): component_init: OMX.qcom.video.decoder.avc : fd=8
+11-03 21:35:42.513 I/stagram.androi(26146): Method exceeds compiler instruction limit: 16770 in com.instagram.feed.media.Media X.06cl.A0C(X.06cg, boolean)
+11-03 21:35:42.518 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.518 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.518 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.518 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.518 I/OMX-VDEC-1080P( 1109): omx_vdec::component_init() success : fd=8
+11-03 21:35:42.529 I/OMX-VDEC-1080P( 1109): omx_vdec::component_deinit() complete
+11-03 21:35:42.530 I/OMX-VDEC-1080P( 1109): Exit OMX vdec Destructor: fd=8
+11-03 21:35:42.551 I/OMXClient(26029): IOmx service obtained
+11-03 21:35:42.551 I/OMXMaster( 1109): makeComponentInstance(OMX.qcom.video.decoder.avc) in android.hardwar process
+11-03 21:35:42.562 I/ndroid.systemu( 2114): NativeAlloc concurrent copying GC freed 163526(8516KB) AllocSpace objects, 12(700KB) LOS objects, 49% free, 21MB/42MB, paused 147us total 320.374ms
+11-03 21:35:42.578 E/        ( 1109): Service not available yet
+11-03 21:35:42.580 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.581 D/PlatformConfig( 1109): getConfigStoreBool: vpp/enable not found(4294967295)
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@2c73f4b]
+11-03 21:35:42.584 D/MultipleRenderable( 2114): remove: null
+11-03 21:35:42.584 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 5 lines
+11-03 21:35:42.584 D/MultipleRenderable( 2114): remove: null
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@2c73f4b size:1
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@2c73f4b]
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@2c73f4b size:1
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e731a86]
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e731a86 size:1
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e731a86]
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e731a86 size:1
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e3d84b6]
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e3d84b6 size:1
+11-03 21:35:42.584 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e3d84b6]
+11-03 21:35:42.584 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e3d84b6 size:1
+11-03 21:35:42.585 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.585 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e432830]
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32 Config name: vidc_dec_log_in value: 0
+11-03 21:35:42.585 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e432830 size:1
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32 Config name: vidc_dec_log_out value: 0
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@e432830]
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@e432830 size:1
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32 Config name: vidc_disable_hdr value: 3
+11-03 21:35:42.585 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.585 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.585 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.585 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 1 line
+11-03 21:35:42.587 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.587 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@173f389]
+11-03 21:35:42.588 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@173f389 size:1
+11-03 21:35:42.588 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@173f389]
+11-03 21:35:42.588 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@173f389 size:1
+11-03 21:35:42.588 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.588 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 1 line
+11-03 21:35:42.588 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.589 I/OMX-VDEC-1080P( 1109): component_init: OMX.qcom.video.decoder.avc : fd=8
+11-03 21:35:42.598 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.598 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.598 D/PlatformConfig( 1109): getInstance: Enter
+11-03 21:35:42.598 D/PlatformConfig( 1109): getInt32: Returning default
+11-03 21:35:42.598 I/OMX-VDEC-1080P( 1109): omx_vdec::component_init() success : fd=8
+11-03 21:35:42.598 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.598 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@702632a]
+11-03 21:35:42.599 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@702632a size:1
+11-03 21:35:42.599 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@702632a]
+11-03 21:35:42.599 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@702632a size:1
+11-03 21:35:42.599 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.602 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 7 lines
+11-03 21:35:42.602 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.602 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@cce4b36]
+11-03 21:35:42.602 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@cce4b36 size:1
+11-03 21:35:42.602 D/FancyDrawable( 2114): cleanUp:   [miui.maml.FancyDrawable@cce4b36]
+11-03 21:35:42.602 D/RendererCore( 2114): remove: miui.maml.FancyDrawable@cce4b36 size:1
+11-03 21:35:42.602 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.603 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 6 lines
+11-03 21:35:42.603 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.603 D/LifecycleResourceManager( 2114): begin check cache... 
+11-03 21:35:42.603 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.603 I/chatty  ( 2114): uid=1000(system) FinalizerDaemon identical 1 line
+11-03 21:35:42.604 W/System  ( 2114): A resource failed to call close. 
+11-03 21:35:42.622 I/OMXClient(26029): IOmx service obtained
+11-03 21:35:42.622 I/OMXMaster( 1109): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+11-03 21:35:42.629 I/OMXClient(26029): IOmx service obtained
+11-03 21:35:42.629 I/OMXMaster( 1109): makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+11-03 21:35:42.768 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:42.768 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:42.768 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:42.774 W/DirectSQLiteDiskIO(26146): Retrieving the inbox from SQLite took 4220 ms
+11-03 21:35:42.822 W/DirectSQLiteDiskIO(26146): retrieveRemainingInboxFromDisk
+11-03 21:35:42.840 W/DirectSQLiteDiskIO(26146): Fetched 10 raw threads and 26 messages from disk for mode = null, load stage=_remaining_load, loadPendingInboxOnly=false
+11-03 21:35:42.855 D/        (  755): readbrightness,out:1347.
+11-03 21:35:42.870 E/PSITrigger(  552): get PSI events detail failed!! errno=25
+11-03 21:35:42.879 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.908 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.PersistentDirectBootAwareApiService and for client com.google.android.gms
+11-03 21:35:42.924 I/stagram.androi(26146): Method exceeds compiler instruction limit: 18596 in com.instagram.user.model.User X.02de.A03(com.instagram.common.session.UserSession, X.06cg, java.lang.String, java.util.AbstractMap, int, int, int, boolean)
+11-03 21:35:42.938 I/stagram.androi(26146): Method exceeds compiler instruction limit: 16770 in com.instagram.feed.media.Media X.06cl.A0C(X.06cg, boolean)
+11-03 21:35:42.946 D/LocationPolicy( 1562): checkUidLocationOp [uid = 1000, op = 1
+11-03 21:35:43.034 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10247, uidState = 16
+11-03 21:35:43.069 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:43.069 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:43.069 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:43.071 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:43.071 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:43.071 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:43.094 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.instagram.android/com.facebook.video.heroplayer.service.HeroKeepAliveService and for client com.instagram.android
+11-03 21:35:43.094 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.instagram.android/com.facebook.video.heroplayer.service.HeroKeepAliveServiceare :1
+11-03 21:35:43.094 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : com.instagram.androidare :2
+11-03 21:35:43.095 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:43.095 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:43.095 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:43.096 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.instagram.android/com.facebook.video.heroplayer.service.HeroKeepAliveService
+11-03 21:35:43.134 W/PLogCrashRecoveryNeedInit(26146): recoverPreviousSession returned
+11-03 21:35:43.138 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297711): avc: granted { execute } for path="/data/data/com.instagram.android/lib-compressed/libfb_mboost.so" dev="sda11" ino=3638485 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:43.149 D/MobileBoostJNI(26146): Successfully hooked _ZN3art4LICM3RunEv
+11-03 21:35:43.192 I/vo.anyshare.gp( 7332): Background concurrent copying GC freed 535(144MB) AllocSpace objects, 0(0B) LOS objects, 7% free, 297MB/321MB, paused 244us total 3.035s
+11-03 21:35:43.192 I/vo.anyshare.gp( 7332): WaitForGcToComplete blocked Alloc on HeapTrim for 3.035s
+11-03 21:35:43.192 I/vo.anyshare.gp( 7332): Starting a blocking GC Alloc
+11-03 21:35:43.233 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:43.242 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:43.243 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:43.243 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:43.244 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:43.238 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297712): avc: granted { execute } for path="/data/data/com.instagram.android/lib-compressed/librtc.so" dev="sda11" ino=3638697 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:43.369 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:43.369 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:43.369 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:43.391 W/Profilo/TraceControl(26146): Loom client config id: -4907231651835202866
+11-03 21:35:43.392 D/BoundBrokerSvc(21656): onUnbind: Intent { act=com.google.android.gms.auth.service.START pkg=com.google.android.gms }
+11-03 21:35:43.393 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.auth.api.proxy.AuthService and for client com.google.android.gm
+11-03 21:35:43.394 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.google.android.gms/.auth.api.proxy.AuthServiceafter removal is 0
+11-03 21:35:43.394 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: com.google.android.gmafter removal is 4
+11-03 21:35:43.394 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): destroyService is called for service : com.google.android.gms/.auth.api.proxy.AuthService
+11-03 21:35:43.410 E/ActionQueryTaskListener(26146): 1 onTaskStart BACKGROUND modules: [pytorch] actions: [LOAD=[pytorch],COMPLETE_SUCCESS=[pytorch]]
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): Max Try reached for binding to FbnsAIDLService, threadId 168774
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): Fbns AIDL request got RemoteException
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): android.os.RemoteException: AIDLService is not bound
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): 	at X.08tH.call(:422)
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:43.588 E/FbnsAIDLClientManager(26146): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:43.590 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.facebook.services/com.facebook.oxygen.services.fbns.PreloadedFbnsService and for client com.instagram.android
+11-03 21:35:43.590 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.facebook.services/com.facebook.oxygen.services.fbns.PreloadedFbnsServiceafter removal is 2
+11-03 21:35:43.670 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:43.670 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:43.670 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): Max Try reached for binding to FbnsAIDLService, threadId 168775
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): Fbns AIDL request got RemoteException
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): android.os.RemoteException: AIDLService is not bound
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): 	at X.08tH.call(:422)
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:43.707 E/FbnsAIDLClientManager(26146): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:43.709 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.facebook.services/com.facebook.oxygen.services.fbns.PreloadedFbnsService and for client com.instagram.android
+11-03 21:35:43.709 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: com.instagram.androidafter removal is 1
+11-03 21:35:43.857 D/        (  755): readbrightness,out:1347.
+11-03 21:35:43.877 E/ActionQueryTaskListener(26146): 0 onLoadBatchStart FOREGROUND modules: [proxyservice] actions: [LOAD=[proxyservice],COMPLETE_SUCCESS=[proxyservice]]
+11-03 21:35:43.891 W/FbVoltronModuleLoader(26146): loadSplitWithRetry: main split=proxyservice
+11-03 21:35:43.891 W/SoLoader(26146): Registering application split proxyservice split_proxyservice.apk
+11-03 21:35:43.895 W/SoLoader(26146): Prepending SoSource proxyservice-asset-libs: SuperpackSoSource[root = /data/data/com.instagram.android/modules/proxyservice_e33752a1ce287bfbbf7208656a4c9a146528cc09464cc07560f4932daad6146c/lib-compressed/arm64-v8a/1100805375/asset-libs flags = 1 split = dynamic split:proxyservice compressedPath = assets/proxyservice/libs.spo identity = proxyservice]
+11-03 21:35:43.897 D/IconCustomizer(27832): Content Ratio = -1.0
+11-03 21:35:43.902 W/FbVoltronModuleLoader(26146): Split loaded: proxyservice
+11-03 21:35:43.903 D/AudioManager(26146): getStreamVolume isRestricted mode = 0
+11-03 21:35:43.905 E/ActionQueryTaskListener(26146): 0 onLoadBatchComplete exception: null FOREGROUND modules: [proxyservice] actions: [LOAD=[proxyservice],COMPLETE_SUCCESS=[proxyservice]]
+11-03 21:35:43.952 D/IconCustomizer(27832): Content Ratio = -1.0
+11-03 21:35:43.971 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:43.971 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:43.971 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:43.972 D/IconCustomizer(27832): Content Ratio = -1.0
+11-03 21:35:43.986 D/IconCustomizer(27832): Content Ratio = -1.0
+11-03 21:35:44.054 D/NetUtils( 7332): getNation:IR
+11-03 21:35:44.111 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:44.111 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:44.111 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:44.126 D/NetUtils( 7332): getNation:IR
+11-03 21:35:44.151 E/ResolverController(  639): No valid NAT64 prefix (404, <unspecified>/0)
+11-03 21:35:44.241 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:44.249 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:44.250 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:44.250 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:44.251 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:44.271 E/ANDR-PERF-LM(  795): StatsProvider: stats_nl_error_callback() 110: NL SOC receive error: No such process
+11-03 21:35:44.271 E/ANDR-PERF-LM(  795): StatsProvider: sendRecvData() 267: nl_recvmsgs failed return=-12
+11-03 21:35:44.271 E/ANDR-PERF-LM(  795): StatsProvider: getPIDStats() 119: sendRecvData returned error = -4
+11-03 21:35:44.299 I/ActivityTaskManager( 1562): START u0 {flg=0x10000000 cmp=ir.callbell.voicetest/.VoiceTestActivity} from uid 2000
+11-03 21:35:44.314 D/MiuiMultiWindowAdapter( 1562): MiuiMultiWindowAdapter::getFreeformBlackList::sSmallWindowBlackList = [com.miui.securitycenter, com.miui.weather2, com.miui.miservice, com.android.calendar, com.xiaomi.calendar, com.android.contacts, com.miui.mishare.connectivity, com.android.settings, com.android.printspooler, com.miui.backup, com.miui.huanji, com.miui.calculator, com.android.deskclock, com.android.thememanager, com.mfashiongallery.emag, com.miui.virtualsim, com.miui.smarttravel, com.mi.health, com.android.camera, com.lbe.security.miui, com.miui.cleanmaster, com.miui.newhome, com.miui.voiceassist, com.android.phone, com.miui.yellowpage, com.android.updater, com.miui.tsmclient, com.miui.securitycore, com.xiaomi.account, com.xiaomi.shop, com.xiaomi.smarthome, com.mipay.wallet, com.xiaomi.youpin, com.xiaomi.hm.health, com.miui.bugreport, com.xiaomi.mibrain.speech, com.xiaomi.mimoji, com.xiaomi.scanner, com.duokan.phone.remotecontroller, com.miui.hybrid, com.android.incallui, com.miui.video, com.miui.videoplayer, com.miui.player, com.miui.fm, com.miui.packageinstaller, com.mi.android.globallauncher, com.mi.android.globallauncher-poco, com.google.android.dialer, com.google.android.apps.magazines, com.miui.compass, com.miui.greenguard, com.kiteguard, com.google.android.apps.prodcasts, com.google.ar.lens, com.xiangkan.android, com.android.bankabc, com.sohu.inputmethod.sogou, com.tencent.mtt, com.shyz.toutiao, com.netease.mc.mi, com.outfit7.talkingtomgoldrun.mi, com.doudz.mi, com.wepie.snake.new.mi, cn.jj, com.standddz002.mi, com.miHoYo.bh3.mi, com.qqgame.hlddz, com.happyelements.AndroidAnimal, com.minitech.miniworld.TMobile.mi, com.mfp.jelly.xiaomi, com.lilithgames.afk.mi, com.tencent.peng, com.teenpatti.hd.gold, blockpuzzle.jewelgames.jewelslegend, com.playgendary.tanks, com.chillingo.robberybobfree.android.row, com.episodeinteractive.android.catalog, com.playrix.township, com.ansangha.drdriving, com.google.android.youtube, com.gbits.atm.mi, com.tencent.tetris, com.sukhavati.gotoplaying.bubble.BubbleShooter.mint, com.block.puzzle.game.hippo.mi, com.youzu.bs.mi, com.appsomniacs.da2, com.miHoYo.Yuanshen, com.baidu.BaiduMap, com.google.android.googlequicksearchbox]
+11-03 21:35:44.324 E/ANDR-PERF-JNI( 1562): com_qualcomm_qtiperformance_native_perf_io_prefetch_start
+11-03 21:35:44.343 E/ANDR-IOP(  793): io prefetch is disabled
+11-03 21:35:44.346 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:44.346 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:44.346 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:44.348 D/ActivityTrigger( 1562): ActivityTrigger activityPauseTrigger 
+11-03 21:35:44.383 E/system_server( 1562): Invalid ID 0x00000000.
+11-03 21:35:44.410 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.google.android.gms/.measurement.service.MeasurementBrokerService and for client com.mi.android.globallauncher
+11-03 21:35:44.410 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.google.android.gms/.measurement.service.MeasurementBrokerServiceare :1
+11-03 21:35:44.410 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : com.mi.android.globallauncherare :2
+11-03 21:35:44.411 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:44.411 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:44.411 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:44.412 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.google.android.gms/.measurement.service.MeasurementBrokerService
+11-03 21:35:44.418 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10692, uidState = 20
+11-03 21:35:44.418 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10186, uidState = 2
+11-03 21:35:44.428 D/BoundBrokerSvc(21656): onBind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+11-03 21:35:44.428 D/BoundBrokerSvc(21656): Loading bound service for intent: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+11-03 21:35:44.433 D/Zygote  (  641): Forked child process 26771
+11-03 21:35:44.435 D/Boost   ( 1562): hostingType=activity, hostingName={ir.callbell.voicetest/ir.callbell.voicetest.VoiceTestActivity}, callerPackage=com.android.shell, isSystem=true, isBoostNeeded=false.
+11-03 21:35:44.438 D/OemNetd (  639): setPidForPackage: packageName=ir.callbell.voicetest, pid=26771, pid=10692
+11-03 21:35:44.440 I/ActivityManager( 1562): Start proc 26771:ir.callbell.voicetest/u0a692 for activity {ir.callbell.voicetest/ir.callbell.voicetest.VoiceTestActivity} caller=com.android.shell
+11-03 21:35:44.445 W/connectivity_prober(26146): Attempt failed with (Failed to connect to i.instagram.com/2001:4188:2:600:10:10:34:35:443).
+11-03 21:35:44.449 I/lbell.voicetes(26771): Late-enabling -Xcheck:jni
+11-03 21:35:44.455 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:44.455 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.02gv.A01(:9)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.02gv.A04(:4)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.06mc.run(:7)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at android.os.Handler.handleCallback(Handler.java:883)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:44.455 W/IgMetaConfig(26146): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+11-03 21:35:44.484 E/lbell.voicetes(26771): Unknown bits set in runtime_flags: 0x48000
+11-03 21:35:44.560 I/bqwu    (21735): onPause
+11-03 21:35:44.562 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:44.562 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:44.562 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:44.568 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:44.568 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:44.568 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:44.568 D/ActivityTaskManagerServiceInjector( 1562): Begin to report package foreground events...
+11-03 21:35:44.570 I/ProcessMonitor(24416): onForegroundInfoChanged: ForegroundInfo{mForegroundPackageName='ir.callbell.voicetest', mForegroundUid=10692, mForegroundPid=26771, mLastForegroundPackageName='com.mi.android.globallauncher', mLastForegroundUid=10075, mLastForegroundPid=27832, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=1}
+11-03 21:35:44.572 D/AutoInstallService(24325): onForegroundInfoChanged: ir.callbell.voicetest
+11-03 21:35:44.577 D/PerfEngineController(24506): ForegroundInfo{mForegroundPackageName='ir.callbell.voicetest', mForegroundUid=10692, mForegroundPid=26771, mLastForegroundPackageName='com.mi.android.globallauncher', mLastForegroundUid=10075, mLastForegroundPid=27832, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=1}
+11-03 21:35:44.577 I/GameBoosterService(24416): onForegroundInfoChanged: Cur=ir.callbell.voicetest	 last=com.mi.android.globallauncher
+11-03 21:35:44.591 I/Timeline( 1562): Timeline: App_transition_ready time:586130481
+11-03 21:35:44.598 D/GameBoosterService(24416): onGameStatusChange foreground:ForegroundInfo{mForegroundPackageName='ir.callbell.voicetest', mForegroundUid=10692, mForegroundPid=26771, mLastForegroundPackageName='com.mi.android.globallauncher', mLastForegroundUid=10075, mLastForegroundPid=27832, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=1}
+11-03 21:35:44.601 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10692, uidState = 2
+11-03 21:35:44.604 D/ProcessObserverV10( 4747): onForegroundActivitiesChanged:pid = 26771,activity-uid=10692,foregroundActivities=true
+11-03 21:35:44.628 I/VideoBoxUtils(24416): isSupportVideoBox: true
+11-03 21:35:44.628 I/VideoToolBoxService(24416): vtb is closed!!!
+11-03 21:35:44.634 D/PkgUtil ( 4747): getTopFromFocusedTask error: java.lang.NoSuchMethodException: android.app.IActivityTaskManager$Stub$Proxy.getFocusedRootTaskInfo []
+11-03 21:35:44.725 V/ClearcutMetricXmitter(21735): Transmission is done.
+11-03 21:35:44.850 E/PSITrigger(  552): get PSI events detail failed!! errno=25
+11-03 21:35:44.857 D/        (  755): readbrightness,out:1347.
+11-03 21:35:44.963 I/Perf    (26771): Connecting to perf service.
+11-03 21:35:45.020 I/FeatureParser(26771): can't find citrus.xml in assets/device_features/,it may be in /vendor/etc/device_features
+11-03 21:35:45.023 D/EventBus( 2114): [2114, u0] send(AppTransitionFinishedEvent)
+11-03 21:35:45.029 D/EventBus( 2114): [2114, u0]  -> ForcedResizableInfoActivityController [0x643adaf, P1] onBusEvent(AppTransitionFinishedEvent)
+11-03 21:35:45.043 E/msys    (26146): E[N mns:TigonMNS]onResolverSuccess(379)=>Cache refresh succeeded with system DNS resolver. IP count: 2
+11-03 21:35:45.050 E/libc    (26771): Access denied finding property "ro.vendor.df.effect.conflict"
+11-03 21:35:45.050 E/libc    (26771): Access denied finding property "ro.vendor.knock.type"
+11-03 21:35:45.038 W/lbell.voicetest(26771): type=1400 audit(0.0:297713): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=14820 scontext=u:r:untrusted_app:s0:c180,c258,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+11-03 21:35:45.048 W/lbell.voicetest(26771): type=1400 audit(0.0:297714): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=14820 scontext=u:r:untrusted_app:s0:c180,c258,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+11-03 21:35:45.056 D/EventBus( 2114): [2114, u0] onBusEvent(AppTransitionFinishedEvent) duration: 27343 microseconds, avg: 1921
+11-03 21:35:45.086 D/AndroidRuntime(26771): Shutting down VM
+--------- beginning of crash
+11-03 21:35:45.092 E/AndroidRuntime(26771): FATAL EXCEPTION: main
+11-03 21:35:45.092 E/AndroidRuntime(26771): Process: ir.callbell.voicetest, PID: 26771
+11-03 21:35:45.092 E/AndroidRuntime(26771): java.lang.RuntimeException: Unable to instantiate activity ComponentInfo{ir.callbell.voicetest/ir.callbell.voicetest.VoiceTestActivity}: java.lang.ClassNotFoundException: Didn't find class "ir.callbell.voicetest.VoiceTestActivity" on path: DexPathList[[zip file "/data/app/ir.callbell.voicetest-q7Vr2UMO28DuxzY66Y2_pQ==/base.apk"],nativeLibraryDirectories=[/data/app/ir.callbell.voicetest-q7Vr2UMO28DuxzY66Y2_pQ==/lib/arm64, /system/lib64, /product/lib64]]
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3246)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3471)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2058)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.092 E/AndroidRuntime(26771): Caused by: java.lang.ClassNotFoundException: Didn't find class "ir.callbell.voicetest.VoiceTestActivity" on path: DexPathList[[zip file "/data/app/ir.callbell.voicetest-q7Vr2UMO28DuxzY66Y2_pQ==/base.apk"],nativeLibraryDirectories=[/data/app/ir.callbell.voicetest-q7Vr2UMO28DuxzY66Y2_pQ==/lib/arm64, /system/lib64, /product/lib64]]
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:230)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.AppComponentFactory.instantiateActivity(AppComponentFactory.java:95)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at androidx.core.app.CoreComponentFactory.instantiateActivity(CoreComponentFactory.java:44)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.Instrumentation.newActivity(Instrumentation.java:1251)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3234)
+11-03 21:35:45.092 E/AndroidRuntime(26771): 	... 11 more
+11-03 21:35:45.110 D/OOMEventManagerFK(26771): checkEventAndDumpForJE: 0
+11-03 21:35:45.115 W/ActivityTaskManager( 1562):   Force finishing activity ir.callbell.voicetest/.VoiceTestActivity
+11-03 21:35:45.115 I/DropBoxManagerService( 1562): add tag=data_app_crash isTagEnabled=true flags=0x2
+11-03 21:35:45.118 D/ActivityTrigger( 1562): ActivityTrigger activityPauseTrigger 
+11-03 21:35:45.130 W/DropBoxManagerService( 1562): Dropping: data_app_crash (2416 > 0 bytes)
+11-03 21:35:45.138 W/ContextImpl( 1562): Calling a method in the system process without a qualified user: android.app.ContextImpl.bindService:1659 android.content.ContextWrapper.bindService:715 miui.os.DropBoxManager.bindService:361 miui.os.DropBoxManager.addEntry:350 miui.os.DropBoxManager.addText:314 
+11-03 21:35:45.153 W/BroadcastQueue( 1562): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+11-03 21:35:45.161 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:45.161 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:45.161 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:45.171 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.miui.core/com.miui.internal.server.CoreService and for client system
+11-03 21:35:45.171 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.miui.core/com.miui.internal.server.CoreServiceare :1
+11-03 21:35:45.171 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : systemare :12
+11-03 21:35:45.174 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:45.174 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:45.174 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:45.176 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.miui.core/com.miui.internal.server.CoreService
+11-03 21:35:45.180 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:45.180 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:45.180 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:45.183 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.google.android.gms/.chimera.PersistentIntentOperationService
+11-03 21:35:45.195 W/Binder  ( 1562): Outgoing transactions from this process must be FLAG_ONEWAY
+11-03 21:35:45.195 W/Binder  ( 1562): java.lang.Throwable
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.os.BinderProxy.transact(BinderProxy.java:481)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at com.miui.internal.server.IDropBoxManagerService$Stub$Proxy.add(IDropBoxManagerService.java:159)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at miui.os.DropBoxManager$2.onServiceConnected(DropBoxManager.java:286)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.app.LoadedApk$ServiceDispatcher.doConnected(LoadedApk.java:1964)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:1996)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.os.Handler.handleCallback(Handler.java:883)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at com.android.server.SystemServer.run(SystemServer.java:567)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at com.android.server.SystemServer.main(SystemServer.java:366)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.195 W/Binder  ( 1562): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:928)
+11-03 21:35:45.203 W/IgHeroServiceController(26146): mediaPreload. Skipping prefetch due to already executed
+11-03 21:35:45.204 W/DropBoxManagerService(24325): Dropping: fc_anr (2742 > 0 bytes)
+11-03 21:35:45.206 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.miui.core/com.miui.internal.server.CoreService and for client system
+11-03 21:35:45.206 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.miui.core/com.miui.internal.server.CoreServiceafter removal is 0
+11-03 21:35:45.206 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: systemafter removal is 11
+11-03 21:35:45.211 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): destroyService is called for service : com.miui.core/com.miui.internal.server.CoreService
+11-03 21:35:45.215 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10547, uidState = 12
+11-03 21:35:45.215 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10146, uidState = 11
+11-03 21:35:45.229 I/SCTaskStackListener(24416): onTaskStackChanged! inSplit = false
+11-03 21:35:45.229 I/SCTaskStackListener(24416): onTaskStackChanged! inSplit = false
+11-03 21:35:45.248 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:45.249 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:45.249 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:45.250 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): startService() is called for servicecom.google.android.gms/.stats.service.DropBoxEntryAddedService
+11-03 21:35:45.278 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.google.android.gms/.chimera.PersistentDirectBootAwareApiService and for client com.google.android.gms
+11-03 21:35:45.278 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.google.android.gms/.chimera.PersistentDirectBootAwareApiServiceare :30
+11-03 21:35:45.278 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : com.google.android.gmsare :5
+11-03 21:35:45.283 W/PackageManager( 2114): Failure retrieving resources for ir.callbell.voicetest: Resource ID #0x7f0c0000
+11-03 21:35:45.285 W/PackageManager( 2114): Failure retrieving resources for ir.callbell.voicetest: Resource ID #0x7f0c0000
+11-03 21:35:45.287 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:45.290 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:45.291 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:45.292 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:45.292 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:45.306 I/DropBoxUtil(21656): (REDACTED) Reading dropbox entry with tag %s and timestamp %d
+11-03 21:35:45.363 E/DropBoxUtil(21656): [AppErrors] null InputStream [CONTEXT service_id=254 ]
+11-03 21:35:45.363 E/DropBoxUtil(21656): java.io.IOException: null InputStream
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at fdrk.c(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):205)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at fdpr.l(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):4)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at fdpf.apply(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):39)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at aixs.apply(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):5)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at aiyg.apply(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):47)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdfy.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):3)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gqsl.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):17)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzel.d(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):3)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzen.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):45)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgb.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.f(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.hI(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):37)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdfq.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):39)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gqsk.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):17)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgi.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):20)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzim.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):3)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzhn.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):18)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzio.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):5)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgk.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):44)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgb.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgk.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):69)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.f(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.hI(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):37)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgm.b(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):33)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdfu.i(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):26)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdgc.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):10)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gqsl.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):17)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzel.d(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):3)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzen.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):45)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgb.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.f(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.hI(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):37)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdga.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):39)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gqsk.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):17)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgi.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):20)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzim.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):3)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzhn.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):18)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzio.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):5)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgk.run(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):44)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgb.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgk.execute(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):69)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.f(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):1)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzeb.hI(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):37)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gzgm.b(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):33)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdgi.b(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):62)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at gdgi.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):18)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at aiyp.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):38)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at com.google.android.gms.stats.service.DropBoxEntryAddedChimeraService.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):413)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at com.google.android.gms.framework.tracing.wrapper.TracingIntentService.onHandleIntent(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):13)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at adza.handleMessage(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):7)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.363 E/DropBoxUtil(21656): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+11-03 21:35:45.370 I/DropBoxUtil(21656): (REDACTED) Reading dropbox entry with tag %s and timestamp %d
+11-03 21:35:45.370 E/DropBoxUtil(21656): [AppDoctor] null InputStream [CONTEXT service_id=254 ]
+11-03 21:35:45.370 E/DropBoxUtil(21656): java.io.IOException: null InputStream
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at fdrk.c(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):205)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at fdpr.l(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):4)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at fdpc.apply(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):37)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at com.google.android.gms.stats.service.DropBoxEntryAddedChimeraService.a(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):522)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at com.google.android.gms.framework.tracing.wrapper.TracingIntentService.onHandleIntent(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):13)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at adza.handleMessage(:com.google.android.gms@264231013@26.42.31 (100400-1005867181):7)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.370 E/DropBoxUtil(21656): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+11-03 21:35:45.371 W/Looper  ( 1562): Slow dispatch took 155ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@3b9af60 m=0
+11-03 21:35:45.380 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): destroyService is called for service : com.google.android.gms/.stats.service.DropBoxEntryAddedService
+11-03 21:35:45.382 D/EventBus( 2114): [2114, u0] send(AppTransitionFinishedEvent)
+11-03 21:35:45.382 D/EventBus( 2114): [2114, u0]  -> ForcedResizableInfoActivityController [0x643adaf, P1] onBusEvent(AppTransitionFinishedEvent)
+11-03 21:35:45.382 D/EventBus( 2114): [2114, u0] onBusEvent(AppTransitionFinishedEvent) duration: 27 microseconds, avg: 1921
+11-03 21:35:45.443 W/System  (26146): A resource failed to call close. 
+11-03 21:35:45.506 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.506 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.06pq.A02(:45)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.506 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.507 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.507 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06pq.A02(:70)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.507 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.507 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06pq.A02(:85)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.507 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.507 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06pq.A02(:100)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.507 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.508 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.508 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06pq.A02(:115)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.508 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.508 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06pq.A02(:130)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.508 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.508 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06pq.A02(:145)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.07NV.invoke(:5)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06o4.invoke(:694)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.00G0.getValue(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.06qc.run(:8)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.508 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.511 W/IgMetaConfig(26146): Could not obtain MC: not_user_session session=X.05x4@8df1358
+11-03 21:35:45.511 W/IgMetaConfig(26146): java.lang.RuntimeException: Could not obtain MC, call-site will receive default values
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.01tf.A05(:22)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.01tf.A04(:8)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.01tf.A02(:2)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.06pq.A05(:45)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.06tl.invoke(:192)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at com.facebook.pando.primaryexecution.tigon.PandoTigonConfig.getHeaders(:10)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at com.facebook.pando.PandoGraphQLServiceJNI.initiateWithNodeStoreResponsesNative(Native Method)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at com.facebook.pando.PandoGraphQLServiceJNI.initiateWithNodeStoreResponses(:9)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at com.facebook.pando.PandoGraphQLServiceJNI.initiate(:212)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.06p1.invoke(:1178)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.06qc.run(:28)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.02fl.run(:2)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.02fn.run(:25)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.02fm.run(:16)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.01og.A00(:122)
+11-03 21:35:45.511 W/IgMetaConfig(26146): 	at X.01og.run(:133)
+11-03 21:35:45.519 E/msys    (26146): E[N mns:TigonMNS]onResolverSuccess(379)=>Cache refresh succeeded with system DNS resolver. IP count: 2
+11-03 21:35:45.529 W/AMessage(26029): failed to deliver message as target handler 1 is gone.
+11-03 21:35:45.540 D/KeyguardUpdateMonitor( 2114): received broadcast android.intent.action.BATTERY_CHANGED
+11-03 21:35:45.542 I/PowerSaveService(24416): onReceive: android.intent.action.BATTERY_CHANGED
+11-03 21:35:45.542 D/PowerCheckerService(24506): onBatteryChanged, mBatteryLevel = 26, status = 2, level = 26, plug = 2, scale = 100
+11-03 21:35:45.545 I/PowerNoticeUI(24416): handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 26 mBatteryLevel 26 temperature 357
+11-03 21:35:45.545 I/ChargerBatteryIntelligenceReceiver(24416): onBatteryChanged temperature：35,plugType:2
+11-03 21:35:45.545 I/PowerFeatureUtils(24416): getVendorName:qcom
+11-03 21:35:45.583 E/ActionQueryTaskListener(26146): 1 onLoadBatchStart BACKGROUND modules: [pytorch] actions: [LOAD=[pytorch],COMPLETE_SUCCESS=[pytorch]]
+11-03 21:35:45.597 W/DexLibLoader(26146): Preloading class com.facebook.common.dextricks.DexManifest$Dex
+11-03 21:35:45.599 W/DexLibLoader(26146): ignoring dex metadata pragma [.locator_id 22]
+11-03 21:35:45.608 W/DexLibLoader(26146): Build id used for apk identification
+11-03 21:35:45.617 W/ActivityTaskManager( 1562): Activity top resumed state loss timeout for ActivityRecord{2496f5d u0 ir.callbell.voicetest/.VoiceTestActivity t1662 f}
+11-03 21:35:45.620 W/ActivityTaskManager( 1562): Activity pause timeout for ActivityRecord{2496f5d u0 ir.callbell.voicetest/.VoiceTestActivity t1662 f}
+11-03 21:35:45.622 E/PowerKeeper.Event(24506): oops, parse AM_RESTART_ACTIVITY_AI parameter error
+11-03 21:35:45.625 W/AMessage(26029): failed to deliver message as target handler 6 is gone.
+11-03 21:35:45.629 W/stagram.androi(26146): Opening an oat file without a class loader. Are you using the deprecated DexFile APIs?
+11-03 21:35:45.629 D/AutoInstallService(24325): onForegroundInfoChanged: com.mi.android.globallauncher
+11-03 21:35:45.630 I/ProcessMonitor(24416): onForegroundInfoChanged: ForegroundInfo{mForegroundPackageName='com.mi.android.globallauncher', mForegroundUid=10075, mForegroundPid=27832, mLastForegroundPackageName='ir.callbell.voicetest', mLastForegroundUid=10692, mLastForegroundPid=26771, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=0}
+11-03 21:35:45.630 D/PerfEngineController(24506): ForegroundInfo{mForegroundPackageName='com.mi.android.globallauncher', mForegroundUid=10075, mForegroundPid=27832, mLastForegroundPackageName='ir.callbell.voicetest', mLastForegroundUid=10692, mLastForegroundPid=26771, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=0}
+11-03 21:35:45.631 I/GameBoosterService(24416): onForegroundInfoChanged: Cur=com.mi.android.globallauncher	 last=ir.callbell.voicetest
+11-03 21:35:45.631 D/GameBoosterService(24416): onGameStatusChange foreground:ForegroundInfo{mForegroundPackageName='com.mi.android.globallauncher', mForegroundUid=10075, mForegroundPid=27832, mLastForegroundPackageName='ir.callbell.voicetest', mLastForegroundUid=10692, mLastForegroundPid=26771, mMultiWindowForegroundPackageName='null', mMultiWindowForegroundUid=-1, mFlags=0}
+11-03 21:35:45.632 I/VideoBoxUtils(24416): isSupportVideoBox: true
+11-03 21:35:45.632 I/VideoToolBoxService(24416): vtb is closed!!!
+11-03 21:35:45.634 I/Timeline( 1562): Timeline: App_transition_ready time:586131524
+11-03 21:35:45.636 I/Timeline( 1562): Timeline: App_transition_ready time:586131526
+11-03 21:35:45.640 D/StatusBar( 2114): disable<e i a s b h r c s > disable2<q i n g r >
+11-03 21:35:45.643 W/ClassLoaderConfiguration(26146): 9 suppressed exceptions were found in BaseDexClassLoader.
+11-03 21:35:45.643 W/ClassLoaderConfiguration(26146): Dex file: /data/data/com.instagram.android/modules/pytorch_4984d4b2db164daa899c1cdc7595c5d93d267a81fe75a5ed7661b134c14f576d/dex/prog-9c37b64887fca54bcd5cba284300eec51ab73289.dex
+11-03 21:35:45.643 I/Timeline( 1562): Timeline: App_transition_ready time:586131533
+11-03 21:35:45.644 D/PhoneStatusBar/NavigationBarView( 2114): setDisabledFlags back:false home:false recent:false
+11-03 21:35:45.644 D/StatusBarClock( 2114):  isNormalMode= true clock visible=true
+11-03 21:35:45.648 I/Timeline( 1562): Timeline: App_transition_ready time:586131538
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_arservicesforpersonsegmentation.apk
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.650 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_config.xxhdpi.apk
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.651 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_executorch.apk
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.652 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumcore.apk
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.653 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumiab.apk
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.655 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.656 I/Timeline( 1562): Timeline: App_transition_ready time:586131546
+11-03 21:35:45.657 D/PhoneStatusBar/NavigationBarView( 2114): onDraw
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_i18n_en_GB.apk
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.659 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_proxyservice.apk
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.660 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_pytorch.apk
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.661 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): Suppressed exception:
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): java.io.IOException: No original dex files found for dex location /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_spm.apk
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFileNative(Native Method)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.openDexFile(DexFile.java:369)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:107)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexFile.<init>(DexFile.java:80)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.loadDexFile(DexPathList.java:457)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.makeDexElements(DexPathList.java:403)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.DexPathList.<init>(DexPathList.java:164)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:126)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.BaseDexClassLoader.<init>(BaseDexClassLoader.java:101)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at dalvik.system.PathClassLoader.<init>(PathClassLoader.java:74)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:87)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ClassLoaderFactory.createClassLoader(ClassLoaderFactory.java:116)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoader(ApplicationLoaders.java:114)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ApplicationLoaders.getClassLoaderWithSharedLibraries(ApplicationLoaders.java:60)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:855)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:954)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.LoadedApk.getResources(LoadedApk.java:1192)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2474)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ContextImpl.createAppContext(ContextImpl.java:2466)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6478)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.access$1400(ActivityThread.java:229)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1901)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.os.Looper.loop(Looper.java:226)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at android.app.ActivityThread.main(ActivityThread.java:7592)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at java.lang.reflect.Method.invoke(Native Method)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:539)
+11-03 21:35:45.664 W/ClassLoaderConfiguration(26146): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+11-03 21:35:45.666 I/Timeline( 1562): Timeline: App_transition_ready time:586131556
+11-03 21:35:45.667 W/DexLibLoader(26146): DexStore loads dex files into dalvik.system.PathClassLoader[DexPathList[[zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/base.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_arservicesforpersonsegmentation.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_config.xxhdpi.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_executorch.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumcore.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumiab.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_i18n_en_GB.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_proxyservice.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_pytorch.apk", zip file "/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_spm.apk", dex file "/data/data/com.instagram.android/modules/pytorch_4984d4b2db164daa899c1cdc7595c5d93d267a81fe75a5ed7661b134c14f576d/dex/prog-9c37b64887fca54bcd5cba284300eec51ab73289.dex"],nativeLibraryDirectories=[/data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/lib/arm64, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/base.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_arservicesforpersonsegmentation.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_config.xxhdpi.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_executorch.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumcore.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_heliumiab.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_i18n_en_GB.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_proxyservice.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_pytorch.apk!/lib/arm64-v8a, /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_spm.apk!/lib/arm64-v8a, /system/lib64, /product/lib64]]], using vanilla class loader=true
+11-03 21:35:45.682 W/FbVoltronModuleLoader(26146): loadSplitWithRetry: main split=pytorch
+11-03 21:35:45.683 W/SoLoader(26146): Registering application split pytorch split_pytorch.apk
+11-03 21:35:45.685 W/SoLoader(26146): No asset libraries in pytorch split_pytorch.apk
+11-03 21:35:45.686 W/FbVoltronModuleLoader(26146): Split registration failed even though file exists: pytorch -> /data/app/com.instagram.android-nZg2vebK-lhcxHMVzb0AEg==/split_pytorch.apk
+11-03 21:35:45.686 W/FbVoltronModuleLoader(26146): Split loaded without native lib: pytorch
+11-03 21:35:45.686 E/ActionQueryTaskListener(26146): 1 onLoadBatchComplete exception: null BACKGROUND modules: [pytorch] actions: [LOAD=[pytorch],COMPLETE_SUCCESS=[pytorch]]
+11-03 21:35:45.695 I/Timeline( 1562): Timeline: App_transition_ready time:586131585
+11-03 21:35:45.714 I/Timeline( 1562): Timeline: App_transition_ready time:586131604
+11-03 21:35:45.736 D/ConnectivityService( 1562): requestNetwork for uid/pid:10547/26146 NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ]
+11-03 21:35:45.737 D/WIFI_AWARE_FACTORY( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:45.738 D/WifiNetworkFactory( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:45.738 D/UntrustedWifiNetworkFactory( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:45.738 D/Ethernet( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:45.739 I/SCTaskStackListener(24416): onTaskStackChanged! inSplit = false
+11-03 21:35:45.740 D/PhoneSwitcherNetworkRequstListener( 2361): got request NetworkRequest [ TRACK_DEFAULT id=48763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:45.741 W/proxy_service(26146): Successfully downloaded ProxyService module.
+11-03 21:35:45.742 I/SCTaskStackListener(24416): onTaskStackChanged! inSplit = false
+11-03 21:35:45.743 E/ActionQueryTaskListener(26146): 0 onTaskComplete [true,false,] FOREGROUND modules: [proxyservice] actions: [LOAD=[proxyservice],COMPLETE_SUCCESS=[proxyservice]]
+11-03 21:35:45.743 E/ActionQueryTaskListener(26146): 1 onTaskComplete [true,false,] BACKGROUND modules: [pytorch] actions: [LOAD=[pytorch],COMPLETE_SUCCESS=[pytorch]]
+11-03 21:35:45.768 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297715): avc: granted { execute } for path="/data/data/com.instagram.android/lib-compressed/libarfxmerged.so" dev="sda11" ino=3638357 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:45.796 W/proxy_service(26146): Building proxy service.
+11-03 21:35:45.800 E/PSITrigger(  552): get PSI events detail failed!! errno=25
+11-03 21:35:45.828 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297716): avc: granted { execute } for path="/data/data/com.instagram.android/lib-compressed/libardmerged.so" dev="sda11" ino=3638337 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:45.843 W/SoLoader[NativeDeps](26146): Couldn't find libgojni.so in native deps file
+11-03 21:35:45.843 W/SoLoader[NativeDeps](26146): Falling back to custom ELF parsing when loading libgojni.so, this can be slow
+11-03 21:35:45.838 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297717): avc: granted { execute } for path="/data/data/com.instagram.android/lib-compressed/libtorchmerged.so" dev="sda11" ino=3639808 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:45.856 I/bqwu    (21735): onResume
+11-03 21:35:45.858 I/Timeline( 1562): Timeline: App_transition_ready time:586131748
+11-03 21:35:45.859 D/EventBus( 2114): [2114, u0] send(AppTransitionFinishedEvent)
+11-03 21:35:45.859 D/        (  755): readbrightness,out:1347.
+11-03 21:35:45.859 D/EventBus( 2114): [2114, u0]  -> ForcedResizableInfoActivityController [0x643adaf, P1] onBusEvent(AppTransitionFinishedEvent)
+11-03 21:35:45.860 D/EventBus( 2114): [2114, u0] onBusEvent(AppTransitionFinishedEvent) duration: 41 microseconds, avg: 1921
+11-03 21:35:45.860 E/PSITrigger(  552): get PSI events detail failed!! errno=25
+11-03 21:35:45.860 D/EventBus( 2114): [2114, u0] send(AppTransitionFinishedEvent)
+11-03 21:35:45.860 D/EventBus( 2114): [2114, u0]  -> ForcedResizableInfoActivityController [0x643adaf, P1] onBusEvent(AppTransitionFinishedEvent)
+11-03 21:35:45.860 D/EventBus( 2114): [2114, u0] onBusEvent(AppTransitionFinishedEvent) duration: 30 microseconds, avg: 1921
+11-03 21:35:45.861 I/Timeline( 1562): Timeline: Activity_windows_visible id: ActivityRecord{ab26e3a u0 com.mi.android.globallauncher/com.miui.home.launcher.Launcher t1} time:586131751
+11-03 21:35:45.861 I/Timeline( 1562): Timeline: App_transition_stopped time:586131751
+11-03 21:35:45.863 D/StatusBar( 2114): disable<e i a s b h r c s > disable2<q i n g r >
+11-03 21:35:45.873 D/PhoneStatusBar/NavigationBarView( 2114): setDisabledFlags back:false home:false recent:false
+11-03 21:35:45.873 D/StatusBarClock( 2114):  isNormalMode= true clock visible=true
+11-03 21:35:45.874 D/PhoneStatusBar/NavigationBarView( 2114): onDraw
+11-03 21:35:45.882 D/EventBus( 2114): [2114, u0] send(AppTransitionFinishedEvent)
+11-03 21:35:45.882 D/EventBus( 2114): [2114, u0]  -> ForcedResizableInfoActivityController [0x643adaf, P1] onBusEvent(AppTransitionFinishedEvent)
+11-03 21:35:45.882 D/EventBus( 2114): [2114, u0] onBusEvent(AppTransitionFinishedEvent) duration: 35 microseconds, avg: 1921
+11-03 21:35:45.896 D/ProcessObserverV10( 4747): onForegroundActivitiesChanged:pid = 26771,activity-uid=10692,foregroundActivities=false
+11-03 21:35:45.897 I/MiuiNetworkPolicy( 1562): updateUidState uid = 10692, uidState = 19
+11-03 21:35:45.978 D/LocationPolicy( 1562): checkUidLocationOp [uid = 1000, op = 1
+11-03 21:35:45.997 E/ActionQueryTaskListener(26146): 2 onTaskStart BACKGROUND modules: [executorch] actions: [LOAD=[executorch],COMPLETE_SUCCESS=[executorch]]
+11-03 21:35:45.988 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297718): avc: granted { execute } for path="/data/data/com.instagram.android/modules/proxyservice_e33752a1ce287bfbbf7208656a4c9a146528cc09464cc07560f4932daad6146c/lib-compressed/arm64-v8a/1100805375/asset-libs/libgojni.so" dev="sda11" ino=3646201 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:46.034 W/proxy_service(26146): Start proxying.
+11-03 21:35:46.068 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297719): avc: denied { read } for name="cap_last_cap" dev="proc" ino=120182464 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:proc:s0 tclass=file permissive=0
+11-03 21:35:46.104 D/ConnectivityService( 1562): requestNetwork for uid/pid:10547/26146 NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ]
+11-03 21:35:46.105 D/WIFI_AWARE_FACTORY( 1562): got request NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:46.105 D/Ethernet( 1562): got request NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:46.106 D/PhoneSwitcherNetworkRequstListener( 2361): got request NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:46.106 D/WifiNetworkFactory( 1562): got request NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:46.106 D/UntrustedWifiNetworkFactory( 1562): got request NetworkRequest [ REQUEST id=48764, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10547] ] with score 60 and serial -1
+11-03 21:35:46.167 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:46.167 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:46.167 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:46.192 D/DurationCollector( 7332): updateRecord. beginDate = 2026-11-03, isSameDay = true, infos = [{"appVerCode":4062758,"beginTime":1793651408832,"delayTickCount":1,"duration":7863961},{"appVerCode":4062758,"beginTime":1793659718331,"delayTickCount":0,"duration":135527},{"appVerCode":4062758,"beginTime":1793659863770,"delayTickCount":2,"duration":5760285},{"appVerCode":4062758,"beginTime":1793666762129,"delayTickCount":0,"duration":180408},{"appVerCode":4062758,"beginTime":1793667023490,"delayTickCount":0,"duration":90381},{"appVerCode":4062758,"beginTime":1793670330659,"delayTickCount":0,"duration":450845},{"appVerCode":4062758,"beginTime":1793673931517,"delayTickCount":0,"duration":720836},{"appVerCode":4062758,"beginTime":1793674660335,"delayTickCount":8,"duration":27972201},{"appVerCode":4062758,"beginTime":1793702769255,"delayTickCount":0,"duration":390671},{"appVerCode":4062758,"beginTime":1793711934762,"delayTickCount":0,"duration":177},{"appVerCode":4062758,"beginTime":1793714023279,"delayTickCount":0,"duration":43},{"appVerCode":4062758,"beginTime":1793714026695,"delayTickCount":0,"duration":149},{"appVerCode":4062758,"beginTime":1793714035833,"delayTickCount":0,"duration":49},{"appVerCode":4062758,"beginTime":1793717145447,"delayTickCount":0,"duration":149712},{"appVerCode":4062758,"beginTime":1793717335204,"delayTickCount":1,"duration":6812097},{"appVerCode":4062758,"beginTime":1793724337916,"delayTickCount":0,"duration":90215},{"appVerCode":4062758,"beginTime":1793724459126,"delayTickCount":0,"duration":4687040}]
+11-03 21:35:46.215 I/vo.anyshare.gp( 7332): Alloc concurrent copying GC freed 67695(3013KB) AllocSpace objects, 7(132KB) LOS objects, 7% free, 296MB/320MB, paused 459us total 3.022s
+11-03 21:35:46.215 I/vo.anyshare.gp( 7332): WaitForGcToComplete blocked HeapTrim on HeapTrim for 1.059s
+11-03 21:35:46.215 I/vo.anyshare.gp( 7332): Waiting for a blocking GC Alloc
+11-03 21:35:46.215 I/vo.anyshare.gp( 7332): Starting a blocking GC Alloc
+11-03 21:35:46.251 I/vo.anyshare.gp( 7332): Alloc young concurrent copying GC freed 2069(112KB) AllocSpace objects, 1(20KB) LOS objects, 7% free, 296MB/320MB, paused 257us total 35.199ms
+11-03 21:35:46.251 I/vo.anyshare.gp( 7332): Starting a blocking GC Alloc
+11-03 21:35:46.296 W/proxy_service(26146): Attach session scoped listener.
+11-03 21:35:46.305 E/ActionQueryTaskListener(26146): 2 onLoadBatchStart BACKGROUND modules: [executorch] actions: [LOAD=[executorch],COMPLETE_SUCCESS=[executorch]]
+11-03 21:35:46.313 W/FbVoltronModuleLoader(26146): loadSplitWithRetry: main split=executorch
+11-03 21:35:46.313 W/SoLoader(26146): Registering application split executorch split_executorch.apk
+11-03 21:35:46.315 W/SoLoader(26146): Prepending SoSource executorch-asset-libs: SuperpackSoSource[root = /data/data/com.instagram.android/modules/executorch_a6d793df99d82e931a03295828c6e6bc993086ec1c9caa411d1b23d650cc28ef/lib-compressed/arm64-v8a/1100805375/asset-libs flags = 1 split = dynamic split:executorch compressedPath = assets/executorch/libs.spo identity = executorch]
+11-03 21:35:46.322 W/FbVoltronModuleLoader(26146): Split loaded: executorch
+11-03 21:35:46.318 W/Thread-40(26146): type=1400 audit(0.0:297720): avc: denied { read } for name="somaxconn" dev="proc" ino=120182542 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0
+11-03 21:35:46.322 E/ActionQueryTaskListener(26146): 2 onLoadBatchComplete exception: null BACKGROUND modules: [executorch] actions: [LOAD=[executorch],COMPLETE_SUCCESS=[executorch]]
+11-03 21:35:46.329 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:46.329 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:46.331 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:46.331 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:46.331 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:46.826 D/KeyguardUpdateMonitor( 2114): received broadcast android.intent.action.BATTERY_CHANGED
+11-03 21:35:46.827 I/PowerSaveService(24416): onReceive: android.intent.action.BATTERY_CHANGED
+11-03 21:35:46.828 D/PowerCheckerService(24506): onBatteryChanged, mBatteryLevel = 26, status = 2, level = 26, plug = 2, scale = 100
+11-03 21:35:46.830 I/PowerNoticeUI(24416): handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 26 mBatteryLevel 26 temperature 356
+11-03 21:35:46.830 I/ChargerBatteryIntelligenceReceiver(24416): onBatteryChanged temperature：35,plugType:2
+11-03 21:35:46.830 I/PowerFeatureUtils(24416): getVendorName:qcom
+11-03 21:35:46.860 D/        (  755): readbrightness,out:1347.
+11-03 21:35:47.029 I/Mantle  (26146): IGMantleJni::initHybrid is called.
+11-03 21:35:47.030 I/Mantle  (26146): IGMantleJni::IGMantleJni is called.
+11-03 21:35:47.044 W/proxy_service(26146): onListeningSocksProxyPort 42879
+11-03 21:35:47.044 W/proxy_service(26146): onListeningHttpProxyPort 40743
+11-03 21:35:47.044 E/ActionQueryTaskListener(26146): 2 onTaskComplete [true,false,] BACKGROUND modules: [executorch] actions: [LOAD=[executorch],COMPLETE_SUCCESS=[executorch]]
+11-03 21:35:47.046 W/SoLoader[NativeDeps](26146): Couldn't find libdynamic_executorch.so in native deps file
+11-03 21:35:47.047 W/SoLoader[NativeDeps](26146): Falling back to custom ELF parsing when loading libdynamic_executorch.so, this can be slow
+11-03 21:35:47.058 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297721): avc: granted { execute } for path="/data/data/com.instagram.android/modules/executorch_a6d793df99d82e931a03295828c6e6bc993086ec1c9caa411d1b23d650cc28ef/lib-compressed/arm64-v8a/1100805375/asset-libs/libdynamic_executorch.so" dev="sda11" ino=3647455 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:app_data_file:s0:c35,c258,c512,c768 tclass=file
+11-03 21:35:47.068 W/SWPool3_t1of1(26146): type=1400 audit(0.0:297722): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=14820 scontext=u:r:untrusted_app:s0:c35,c258,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+11-03 21:35:47.075 E/libc    (26146): Access denied finding property "ro.hardware.chipname"
+11-03 21:35:47.134 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.PersistentApiService and for client com.google.android.gms
+11-03 21:35:47.211 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:47.211 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:47.211 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:47.213 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.PersistentApiService and for client com.google.android.gm
+11-03 21:35:47.214 D/BoundBrokerSvc(21656): onUnbind: Intent { act=com.google.android.gms.auth.aang.events.services.START dat=chimera-action: cmp=com.google.android.gms/.chimera.PersistentApiService }
+11-03 21:35:47.342 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:47.342 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:47.343 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:47.343 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:47.351 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:47.484 W/connectivity_prober(26146): Probe attempt: 1.
+11-03 21:35:47.742 I/.miui.analytic( 7270): Explicit concurrent copying GC freed 1479(194KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 1565KB/2087KB, paused 148us total 57.300ms
+11-03 21:35:47.813 E/msys    (26146): E[N mns:DGWClient]onResolverSuccess(379)=>Cache refresh succeeded with system DNS resolver. IP count: 2
+11-03 21:35:47.861 D/        (  755): readbrightness,out:1347.
+11-03 21:35:47.972 E/fb4a.FbnsAIDLClientManager(26029): Max Try reached for binding to FbnsAIDLService, threadId 168660
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): Fbns AIDL request got RemoteException
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): android.os.RemoteException: AIDLService is not bound
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): 	at X.00QX.call(:322)
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:48.018 E/fb4a.FbnsAIDLClientManager(26029): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:48.019 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.facebook.services/com.facebook.oxygen.services.fbns.PreloadedFbnsService and for client com.facebook.katana
+11-03 21:35:48.020 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.facebook.services/com.facebook.oxygen.services.fbns.PreloadedFbnsServiceafter removal is 1
+11-03 21:35:48.020 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: com.facebook.katanaafter removal is 1
+11-03 21:35:48.044 E/msys    (26146): E[N mns:DGWClient]onResolverSuccess(379)=>Cache refresh succeeded with system DNS resolver. IP count: 2
+11-03 21:35:48.218 D/CompatibilityInfo( 1562): mCompatibilityFlags - 0
+11-03 21:35:48.218 D/CompatibilityInfo( 1562): applicationDensity - 440
+11-03 21:35:48.218 D/CompatibilityInfo( 1562): applicationScale - 1.0
+11-03 21:35:48.353 I/AudioManager(24276): In isBluetoothScoOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:48.353 I/AS.AudioDeviceBroker( 1562): In isBluetoothScoOnForApp(), mForcedUseForCommExt: 0
+11-03 21:35:48.354 I/AudioManager(24276): In isSpeakerphoneOn(), calling application: com.huaqin.sarcontroller
+11-03 21:35:48.354 I/AS.AudioDeviceBroker( 1562): In isSpeakerphoneOn(), mForcedUseForCommExt: 0
+11-03 21:35:48.393 D/AudioManager(26029): getStreamVolume isRestricted mode = 0
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): Unable to create output stream
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): java.net.ConnectException: Failed to connect to graph.facebook.com/2001:4188:2:600:10:10:34:36:443
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:147)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.connect(HttpURLConnectionImpl.java:131)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getOutputStream(HttpURLConnectionImpl.java:262)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getOutputStream(DelegatingHttpsURLConnection.java:219)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getOutputStream(HttpsURLConnectionImpl.java:30)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.facebook.rti.common.a.a.c.a(AnalyticsService.java:82)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.facebook.rti.common.a.a.c.a(AnalyticsService.java:60)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.facebook.rti.common.a.a.a.a(AnalyticsHttpClient.java:46)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at com.facebook.rti.common.a.a.g$b.run(CounterAnalytics.java:144)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-03 21:35:48.437 E/fbservices-stub:c( 3405): 	at java.lang.Thread.run(Thread.java:919)
+11-03 21:35:48.437 E/fbservices-stub:g( 3405): Unsuccessful upload. response code=-1
+11-03 21:35:48.656 E/ResolverController(  639): No valid NAT64 prefix (404, <unspecified>/0)
+11-03 21:35:48.668 I/Finsky  (26573): [168566] Device is ineligible for platform Cronet and will use embedded Cronet instead.
+11-03 21:35:48.691 W/Settings(26573): Setting download_manager_max_bytes_over_mobile has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 21:35:48.695 I/Finsky  (26573): [168565] SettingNotFoundException for download_manager_max_bytes_over_mobile
+11-03 21:35:48.695 W/Settings(26573): Setting download_manager_recommended_max_bytes_over_mobile has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+11-03 21:35:48.701 I/Finsky  (26573): [168591] ApplicationRestrictions: {}
+11-03 21:35:48.717 I/Finsky  (26573): [168565] registerListener
+11-03 21:35:48.727 W/linker  (26573): Warning: "/data/app/com.android.vending-8oa5pJJKCglOPJh07aGNFw==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libcronet.157.0.8103.14.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+11-03 21:35:48.730 I/Finsky  (26573): [168565] DFS: Listener added for uuz@61ec1f6
+11-03 21:35:48.730 I/Finsky  (26573): [168565] registerListener
+11-03 21:35:48.740 E/PSITrigger(  552): get PSI events detail failed!! errno=25
+11-03 21:35:48.765 I/Finsky  (26573): [168591] Triggered update for experiment package com.google.android.finsky.stable.
+11-03 21:35:48.770 I/cn_CronetLibraryLoader(26573): Cronet version: 157.0.8103.14, arch: aarch64, source: Statically Linked
+11-03 21:35:48.773 D/ConnectivityService( 1562): requestNetwork for uid/pid:10175/26573 NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ]
+11-03 21:35:48.774 D/WIFI_AWARE_FACTORY( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ] with score 60 and serial -1
+11-03 21:35:48.774 D/WifiNetworkFactory( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ] with score 60 and serial -1
+11-03 21:35:48.774 D/Ethernet( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ] with score 60 and serial -1
+11-03 21:35:48.774 D/UntrustedWifiNetworkFactory( 1562): got request NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ] with score 60 and serial -1
+11-03 21:35:48.774 D/PhoneSwitcherNetworkRequstListener( 2361): got request NetworkRequest [ TRACK_DEFAULT id=48765, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10175] ] with score 60 and serial -1
+11-03 21:35:48.776 I/Finsky  (26573): [168581] CronetEngine is present. Using Cronet for the networking stack.
+11-03 21:35:48.787 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): unbindService is called for service : com.google.android.gms/.chimera.PersistentDirectBootAwareApiService and for client com.google.android.gm
+11-03 21:35:48.787 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of service connections for service: com.google.android.gms/.chimera.PersistentDirectBootAwareApiServiceafter removal is 29
+11-03 21:35:48.787 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): size of client connections for client: com.google.android.gmafter removal is 3
+11-03 21:35:48.819 I/Finsky  (26573): [168580] Component class com.google.android.finsky.wearsupport.WearSupportService disabled via PackageManager.
+11-03 21:35:48.819 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): bindService is called for service : com.google.android.gms/.chimera.GmsApiService and for client com.android.vending
+11-03 21:35:48.819 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for service : com.google.android.gms/.chimera.GmsApiServiceare :2
+11-03 21:35:48.819 I//vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service(  805): total connections for client : com.android.vendingare :3
+11-03 21:35:48.820 I/Finsky  (26573): [168580] Component class com.google.android.finsky.wearsupport.WearChangeListenerService disabled via PackageManager.
+11-03 21:35:48.822 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu0 to 1420800
+11-03 21:35:48.822 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu1 to 1420800
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu2 to 1420800
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu3 to 1420800
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu4 to 1536000
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu5 to 1536000
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu6 to 1536000
+11-03 21:35:48.823 I//system/vendor/bin/mi_thermald( 1022): thermal_cpu_set_level: set cpu freq of cpu7 to 1536000
+11-03 21:35:48.831 D/BoundBrokerSvc(21656): onBind: Intent { act=com.google.android.gms.potokens.service.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+11-03 21:35:48.831 D/BoundBrokerSvc(21656): Loading bound service for intent: Intent { act=com.google.android.gms.potokens.service.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+11-03 21:35:48.853 I/Finsky  (26573): [168578] CronetEngine is present. Using Cronet for the networking stack.
+11-03 21:35:48.863 D/        (  755): readbrightness,out:1347.
+11-03 21:35:48.940 D/MobileSignalController( 2114): onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=-89 ber=2147483647 rscp=-90 ecno=-13 miuiLevel=5 level=2,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=2147483647 rsrp=2147483647 rsrq=2147483647 rssnr=2147483647 cqi=2147483647 ta=2147483647 miuiLevel=0 level=0,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthWcdma}
+11-03 21:35:48.940 D/NetworkController.MobileSignalController(4)( 2114): 4G level = 5

@@ -1,0 +1,84 @@
+hone"
+                  >
+                    تغییر شماره
+                  </button>
+                </p>
+                <p v-else class="mm-form-hint">برای تایید هویت و باشگاه مشتریان الزامی است</p>
+              </template>
+
+              <template v-if="phase === 'profile'">
+                <div class="mm-profile-intro">
+                  <p class="mm-profile-intro__title">
+                    {{ needsBirthFields ? 'به باشگاه مشتریان خوش آمدید' : 'نامتان را تکمیل کنید' }}
+                  </p>
+                  <p class="mm-profile-intro__copy">
+                    {{ needsBirthFields
+                      ? 'نام و تاریخ تولد شمسی‌تان را وارد کنید تا هدیه تولد و امتیاز باشگاه برایتان فعال شود.'
+                      : 'برای ثبت سفارش فقط نام نمایشی‌تان لازم است.' }}
+                  </p>
+                </div>
+
+                <label class="mm-form-label" for="mm-profile-name">نام</label>
+                <input
+                  id="mm-profile-name"
+                  v-model="form.name"
+                  class="mm-input"
+                  required
+                  autocomplete="name"
+                  placeholder="مثلاً سارا محمدی"
+                >
+
+                <template v-if="needsBirthFields">
+                  <div class="mm-birth-picker">
+                    <div class="mm-birth-picker__head">
+                      <span class="mm-birth-picker__label">تاریخ تولد (شمسی)</span>
+                      <span v-if="birthSummary" class="mm-birth-picker__summary pelak">{{ birthSummary }}</span>
+                    </div>
+
+                    <p class="mm-birth-picker__step">۱. ماه را انتخاب کنید</p>
+                    <div class="mm-birth-months" role="listbox" aria-label="ماه تولد">
+                      <button
+                        v-for="month in birthMonths"
+                        :key="month.value"
+                        type="button"
+                        class="mm-birth-chip"
+                        :class="{ 'is-active': form.birthMonth === month.value }"
+                        role="option"
+                        :aria-selected="form.birthMonth === month.value"
+                        @click="selectBirthMonth(month.value)"
+                      >
+                        {{ month.label }}
+                      </button>
+                    </div>
+
+                    <template v-if="form.birthMonth">
+                      <p class="mm-birth-picker__step">۲. روز را انتخاب کنید</p>
+                      <div class="mm-birth-days" role="listbox" aria-label="روز تولد">
+                        <button
+                          v-for="day in birthDayOptions"
+                          :key="day"
+                          type="button"
+                          class="mm-birth-day"
+                          :class="{ 'is-active': form.birthDay === day }"
+                          role="option"
+                          :aria-selected="form.birthDay === day"
+                          @click="form.birthDay = day"
+                        >
+                          {{ formatNumber(day) }}
+                        </button>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+              </template>
+
+              <div v-if="phase === 'otp'" class="mm-otp-block">
+                <p class="mm-otp-block__copy">
+                  کد ۶ رقمی ارسال‌شده به
+                  <strong dir="ltr">{{ form.phoneNumber }}</strong>
+                  را وارد کنید
+                </p>
+                <button
+                  type="button"
+                  class="mm-otp-edit-phone"
+          

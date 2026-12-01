@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Services\Loyalty;
+
+use App\Models\LoyaltyTier;
+use App\Models\RestaurantCustomer;
+
+class TierService
+{
+    public function recalculate(RestaurantCustomer $customer): ?LoyaltyTier
+    {
+        // Owner set the level manually: keep it until switched back to automatic.
+        if ($customer->tier_locked) {
+            return $customer->tier_id ? LoyaltyTier::find($customer->tier_id) : null;
+        }
+
+        $tier = LoyaltyTier::where('restaurant_id', $customer->restaurant_id)
+            ->where('min_spend', '<=', (int) $customer->lifetime_spend)
+            ->orderByDesc('min_spend')
+            ->orderByDesc('sort_order')
+            ->first();
+
+        $customer->tier_id = $tier?->id;
+        if ($customer->isDirty('tier_id')) {
+            $customer->save();
+        }
+
+        return $tier;
+    }
+}

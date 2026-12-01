@@ -1,0 +1,40 @@
+{
+  "default": "default",
+  "sounds": [
+    {
+      "key": "default",
+      "label": "پیش‌فرض گارسون",
+      "hint": "همان صدای فعلی"
+    },
+    {
+      "key": "alert_bell",
+      "label": "زنگ سرویس",
+      "hint": "دو ضربه واضح، مناسب پیشخوان",
+      "file": "global/audio/alerts/alert_bell.wav"
+    },
+    {
+      "key": "alert_chime",
+      "label": "زنگ ملایم",
+      "hint": "آرام، برای سالن خلوت",
+      "file": "global/audio/alerts/alert_chime.wav"
+    },
+    {
+      "key": "alert_kitchen",
+      "label": "زنگ آشپزخانه",
+      "hint": "کوتاه و تیز",
+      "file": "global/audio/alerts/alert_kitchen.wav"
+    },
+    {
+      "key": "alert_pulse",
+      "label": "نبض هشدار",
+      "hint": "سه ضربه، برای شلوغی",
+      "file": "global/audio/alerts/alert_pulse.wav"
+    },
+    {
+      "key": "alert_soft",
+      "label": "صدای آرام",
+      "hint": "کوتاه و کم‌حجم",
+      "file": "global/audio/alerts/alert_soft.wav"
+    }
+  ]
+}

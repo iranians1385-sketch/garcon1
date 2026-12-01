@@ -1,0 +1,77 @@
+# Garcon waiter voice assistant (دستیار صوتی گارسون)
+
+This assistant runs on the Floor (`/garcon/{id}`) and Orders pages. It is free, works offline after the first load, and uses no server GPU and no paid AI.
+
+## Architecture
+
+```
+mic → AudioWorklet (16-bit float chunks, energy VAD) ─┐
+                                                      ├─ Vosk WASM in a Web Worker (vosk-browser 0.0.8)
+model (assets/voice/*.vmodel, ~53 MB, IndexedDB cache)┘   + runtime grammar (menu, tables, numbers, verbs)
+          │ text
+          ▼
+resources/js/voice/nlu.js        deterministic Persian intent engine (no ML): items, quantities, variants, table, order id, context
+resources/js/voice/executor.js   builds a previewable plan and runs it through the EXISTING endpoints
+          │                      (venues.createOrder / venues.updateOrder / venues.updateOrderStatus / venues.deleteOrder)
+          ▼
+VoiceAssistant.vue               orb, push-to-talk, confirmation card, undo, errors
+backend (thin)                   GET  garcon/{restaurant}/voice/context  → menu, tables, active orders, journeys, permissions, URLs
+                                 POST garcon/{restaurant}/voice/log      → audit log (laravel.log, "[voice-assistant]")
+```
+
+* Speech recognition and NLU both run **on the device**. Audio never leaves the browser.
+* All business rules stay server-side: prices, journeys, payments, permissions and service fees. Voice cannot record payments or cancel a whole order. It points the waiter to the order card instead.
+* Mutations always show a confirmation card. Auto-confirm (3 s) is opt-in in ⚙️. Undo is available for 8 s.
+* The optional Web Speech fallback (Chrome/Edge cloud) is **off by default**.
+
+## Using it
+
+* Tap the orb (bottom-left) and speak. Recording stops on silence.
+* Or hold the orb, or hold **Alt+V**, for push-to-talk.
+* `Enter` confirms, `Esc` cancels, and you can also type a command.
+* Examples:
+  * «برای میز چهار دو تا لاته اضافه کن»
+  * «میز شش سه تا کروسان شکلاتی»
+  * «سفارش میز سه رو بفرست برای آماده‌سازی»
+  * «وضعیت سفارش میز پنج رو بگو»
+  * «یک اسپرسو به این سفارش اضافه کن» (needs an open order sheet or edit modal)
+  * «لاته رو از سفارش میز چهار حذف کن»
+  * «سفارش ۴۹۲ آماده شد»
+
+## Adding a command
+
+1. Add the intent to `INTENTS` in `resources/js/voice/nlu.js` (id, label, trigger phrases). If needed, add a rule in `detectIntent()`.
+2. Add a planner with the same id in `executor.js` (`planners`). It returns `{ kind, title, verb, lines, speak, run(freshCtx) → { undo } }` and must call an existing endpoint.
+3. Add phrasings to `tests/js/voice/nlu.test.js` and run `npm test` (Vitest).
+
+New words in phrases, menu names, variant labels and table names go into the recognizer grammar automatically.
+
+## Model hosting
+
+* File: `assets/voice/vosk-model-small-fa-0.42.vmodel`. This is the official `vosk-model-small-fa-0.42` zip (Apache-2.0, alphacephei.com/vosk/models) repacked as tar.gz.
+* The `.vmodel` extension is deliberate. Download managers common in Iran (IDM) intercept `*.tar.gz` and `*.zip` requests from the browser and return an empty `204`, which breaks loading.
+* `push.sh` deploys it with the rest of the project. You can override it with `VOICE_MODEL_URL` (a CDN, same-origin or CORS-enabled) and `VOICE_MODEL_VERSION`.
+* **Rename the file whenever its content changes.** The worker caches by URL, permanently, in IndexedDB.
+* nginx (add to `deploy/cloud/nginx-garcon.conf` server block):
+
+```nginx
+location ^~ /assets/voice/ {
+    types { application/octet-stream vmodel; }
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    gzip off;            # already compressed
+    access_log off;
+    try_files $uri =404;
+}
+```
+
+## Mobile app (Capacitor)
+
+`mobile/android/app/src/main/AndroidManifest.xml` now declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`. Capacitor's `BridgeWebChromeClient` then asks for the runtime permission on the first mic tap.
+
+**Remaining step:** rebuild and publish the APK (`cd mobile && npx cap sync android`, then build the release in Android Studio or Gradle). The web side needs nothing more, because the app loads the live panel over HTTPS.
+
+## Limits
+
+* Small model: about 53 MB download once per device. A cached start takes about 2 s per page session, after which the model stays loaded until 5 min idle.
+* Grammar-constrained recognition is accurate for menu/table/number words. Any out-of-vocabulary speech is forced onto the nearest in-grammar words, so the card shows "شنیدم: …" and low-confidence warnings. Nothing runs without confirmation unless auto-confirm is on, and auto-confirm is disabled whenever there is a warning.
+* The microphone needs HTTPS (or localhost).

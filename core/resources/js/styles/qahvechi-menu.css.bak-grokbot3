@@ -1,0 +1,1862 @@
+html[data-private-template=qahvechi] {
+  --qh-green-deep: #102A1E;
+  --qh-green-mid: #1D4A38;
+  --qh-green-soft: #2F6B52;
+  --qh-accent: #527262;
+  --qh-cream: #F7F6F1;
+  --qh-cream-2: #EFEFE9;
+  --qh-surface-2-hex: #E2E2DC;
+  --qh-ink: #252825;
+  --qh-ink-muted: #66706A;
+  --qh-coffee: #734434;
+  --qh-dark-accent: #4A2C24;
+  --qh-border-hex: #D1D1CB;
+  --qh-on-green: #F5F0E8;
+  --qh-on-green-muted: rgba(245, 240, 232, .72);
+  --qh-radius: 22px;
+  --qh-radius-sm: 16px;
+  --qh-matte: #102A1E;
+  --theme-color-1: #102A1E;
+  --mm-radius: var(--qh-radius);
+  --mm-radius-sm: var(--qh-radius-sm);
+  --qh-noise-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  --qh-bg-image: var(--qh-noise-image), radial-gradient(120% 72% at 50% -10%, var(--qh-glow-a) 0%, transparent 58%), radial-gradient(78% 52% at 108% 102%, var(--qh-glow-b) 0%, transparent 54%), radial-gradient(70% 48% at -10% 90%, var(--qh-glow-c) 0%, transparent 50%), radial-gradient(ellipse 80% 70% at 50% 40%, transparent 42%, var(--qh-vignette) 100%), linear-gradient(180deg, var(--qh-grad-top) 0%, var(--qh-grad-mid) 48%, var(--qh-grad-bot) 100%)
+}
+
+html[data-private-template=qahvechi][data-theme=light],html[data-private-template=qahvechi][data-theme=light] body {
+  --qh-bg: #EFEFE9;
+  --qh-bg-elevated: #F7F6F1;
+  --qh-surface: #F7F6F1;
+  --qh-surface-2: #E2E2DC;
+  --qh-text: #252825;
+  --qh-text-secondary: #66706A;
+  --qh-text-on-surface: #252825;
+  --qh-text-on-surface-muted: #66706A;
+  --qh-border: #D1D1CB;
+  --qh-border-on-surface: #D1D1CB;
+  --qh-primary: #102A1E;
+  --qh-primary-hover: #1D4A38;
+  --qh-grad-top: #F7F6F1;
+  --qh-grad-mid: #EFEFE9;
+  --qh-grad-bot: #E8E8E2;
+  --qh-glow-a: rgba(82, 114, 98, .1);
+  --qh-glow-b: rgba(123, 90, 78, .06);
+  --qh-glow-c: rgba(16, 42, 30, .05);
+  --qh-vignette: rgba(115, 68, 52, .04);
+  --qh-welcome-ink: #252825;
+  --qh-welcome-muted: #66706A;
+  --mm-bg: var(--qh-bg);
+  --mm-bg-elevated: var(--qh-bg-elevated);
+  --mm-surface: var(--qh-surface);
+  --mm-surface-2: var(--qh-surface-2);
+  --mm-text: var(--qh-text);
+  --mm-text-muted: var(--qh-text-secondary);
+  --mm-border: var(--qh-border);
+  --mm-border-strong: rgba(37, 40, 37, .18);
+  --mm-shadow: 0 10px 28px rgba(16, 42, 30, .07);
+  --mm-shadow-lg: 0 20px 48px rgba(16, 42, 30, .12);
+  --mm-accent: #527262;
+  --mm-accent-soft: rgba(82, 114, 98, .14);
+  --mm-accent-glow: rgba(29, 74, 56, .18);
+  --mm-overlay: rgba(16, 42, 30, .36);
+  color-scheme: light
+}
+
+html[data-private-template=qahvechi][data-theme=dark],html[data-private-template=qahvechi]:not([data-theme]),html[data-private-template=qahvechi][data-theme=dark] body,html[data-private-template=qahvechi]:not([data-theme]) body {
+  --qh-bg: #0B1A14;
+  --qh-bg-elevated: #102A1E;
+  --qh-surface: #122820;
+  --qh-surface-2: #18352A;
+  --qh-text: #F5F0E8;
+  --qh-text-secondary: #C5D1CB;
+  --qh-text-on-surface: #F5F0E8;
+  --qh-text-on-surface-muted: #C5D1CB;
+  --qh-border: rgba(245, 240, 232, .14);
+  --qh-border-on-surface: rgba(245, 240, 232, .12);
+  --qh-primary: #102A1E;
+  --qh-primary-hover: #1D4A38;
+  --qh-grad-top: #143226;
+  --qh-grad-mid: #0F241C;
+  --qh-grad-bot: #081410;
+  --qh-glow-a: rgba(82, 114, 98, .18);
+  --qh-glow-b: rgba(115, 68, 52, .14);
+  --qh-glow-c: rgba(29, 74, 56, .2);
+  --qh-vignette: rgba(0, 0, 0, .38);
+  --qh-welcome-ink: #F5F0E8;
+  --qh-welcome-muted: rgba(245, 240, 232, .72);
+  --mm-bg: var(--qh-bg);
+  --mm-bg-elevated: var(--qh-bg-elevated);
+  --mm-surface: var(--qh-surface);
+  --mm-surface-2: var(--qh-surface-2);
+  --mm-text: var(--qh-text);
+  --mm-text-muted: var(--qh-text-secondary);
+  --mm-border: var(--qh-border);
+  --mm-border-strong: rgba(245, 240, 232, .24);
+  --mm-shadow: 0 10px 30px rgba(0, 0, 0, .32);
+  --mm-shadow-lg: 0 20px 54px rgba(0, 0, 0, .42);
+  --mm-accent: #6A8A7A;
+  --mm-accent-soft: rgba(82, 114, 98, .3);
+  --mm-accent-glow: rgba(82, 114, 98, .38);
+  --mm-overlay: rgba(0, 0, 0, .58);
+  color-scheme: dark
+}
+
+html[data-private-template=qahvechi] {
+  background-color: var(--qh-bg);
+  isolation: isolate
+}
+
+/* Painted as its own layer — not background-attachment:fixed.
+   Fixed attachment on an ancestor of backdrop-filter fails to composite in Chrome
+   until DevTools forces a repaint (the "looks better in Inspect" bug). */
+html[data-private-template=qahvechi]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--qh-bg);
+  background-image: var(--qh-bg-image);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 180px 180px, cover, cover, cover, cover, cover
+}
+
+html[data-private-template=qahvechi],html[data-private-template=qahvechi] body,html[data-private-template=qahvechi] .mm-app {
+  min-height: 100%;
+  margin: 0;
+  color: var(--qh-text);
+  background-image: none !important;
+  background-attachment: scroll !important
+}
+
+html[data-private-template=qahvechi] body,html[data-private-template=qahvechi] .mm-app {
+  background-color: transparent !important
+}
+
+html[data-private-template=qahvechi].qh-welcome-lock,html[data-private-template=qahvechi].qh-welcome-lock body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation
+}
+
+html[data-private-template=qahvechi] .mm-card,html[data-private-template=qahvechi] .mm-menu-card,html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+  color: var(--qh-text-on-surface)
+}
+
+html[data-private-template=qahvechi] .mm-cta-btn--primary:hover,html[data-private-template=qahvechi] .mm-dock__btn--primary:hover {
+  /* background:linear-gradient(180deg,#233f3380 96%,#7344346e 20%)!important; */
+}
+
+html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome {
+  color: var(--qh-text);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+html[data-private-template=qahvechi] .mm-icon-btn {
+  background: color-mix(in srgb,var(--qh-text) 8%,transparent);
+  border-color: var(--qh-border);
+  color: var(--qh-text);
+  box-shadow: none
+}
+
+html[data-private-template=qahvechi] .mm-icon-btn:hover {
+  background: color-mix(in srgb,var(--qh-text) 14%,transparent)
+}
+
+html[data-private-template=qahvechi] .mm-menu-header__table {
+  background: color-mix(in srgb,var(--qh-text) 8%,transparent);
+  border: 1px solid var(--qh-border);
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-menu-header__table-dot {
+  background: #8fbfa4
+}
+
+html[data-private-template=qahvechi] .mm-browse-head__eyebrow,html[data-private-template=qahvechi] .mm-browse-head__hint,html[data-private-template=qahvechi] .mm-browse-section__label,html[data-private-template=qahvechi] .mm-search-results__label {
+  color: var(--qh-text-secondary)
+}
+
+html[data-private-template=qahvechi] .mm-browse-head__title,html[data-private-template=qahvechi] .mm-brand {
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-browse-head__badge {
+  background: color-mix(in srgb,var(--qh-text) 8%,transparent);
+  color: var(--qh-text);
+  border: 1px solid var(--qh-border)
+}
+
+html[data-private-template=qahvechi] .mm-search,html[data-private-template=qahvechi] .mm-browse-search {
+  background: var(--qh-surface);
+  border-color: var(--qh-border-on-surface);
+  color: var(--qh-text-on-surface);
+  box-shadow: var(--mm-shadow)
+}
+
+html[data-private-template=qahvechi] .mm-search__input {
+  color: var(--qh-text-on-surface)
+}
+
+html[data-private-template=qahvechi] .mm-search__input::-moz-placeholder {
+  color: var(--qh-text-on-surface-muted)
+}
+
+html[data-private-template=qahvechi] .mm-search__input::placeholder {
+  color: var(--qh-text-on-surface-muted)
+}
+
+html[data-private-template=qahvechi] .mm-chip,html[data-private-template=qahvechi] .mm-cat-pill,html[data-private-template=qahvechi] [class*=cat-pill],html[data-private-template=qahvechi] [class*=category-chip] {
+  background: color-mix(in srgb,var(--qh-text) 7%,transparent);
+  border: 1px solid var(--qh-border);
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-chip.is-active,html[data-private-template=qahvechi] .mm-cat-pill.is-active,html[data-private-template=qahvechi] [class*=cat-pill].is-active,html[data-private-template=qahvechi] [class*=category-chip].is-active,html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active {
+  background: var(--qh-primary)!important;
+  color: var(--qh-on-green)!important;
+  border-color: var(--qh-primary)!important
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .mm-chip.is-active,html[data-private-template=qahvechi][data-theme=dark] .mm-cat-pill.is-active,html[data-private-template=qahvechi][data-theme=dark] [class*=cat-pill].is-active,html[data-private-template=qahvechi][data-theme=dark] [class*=category-chip].is-active,html[data-private-template=qahvechi][data-theme=dark] .mm-category-tabs--chips .mm-category-tabs__tab.is-active {
+  background: var(--qh-surface-2)!important;
+  color: var(--qh-text)!important;
+  border-color: var(--qh-accent)!important
+}
+
+html[data-private-template=qahvechi] .mm-dock {
+  background: color-mix(in srgb,var(--qh-bg-elevated) 90%,transparent);
+  border-color: var(--qh-border);
+  color: var(--qh-text);
+  box-shadow: var(--mm-shadow-lg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px)
+}
+
+html[data-private-template=qahvechi][data-theme=light] .mm-dock {
+  background: color-mix(in srgb,var(--qh-cream) 94%,#fff)
+}
+
+html[data-private-template=qahvechi] .mm-dock__hand,html[data-private-template=qahvechi] .mm-dock__cart {
+  background: color-mix(in srgb,var(--qh-text) 7%,transparent);
+  border: 1px solid var(--qh-border);
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled {
+  color: #f7f6f1
+}
+
+html[data-private-template=qahvechi] .mm-card,html[data-private-template=qahvechi] .mm-menu-card,html[data-private-template=qahvechi] .mm-browse-result {
+  background: var(--qh-surface);
+  color: var(--qh-text-on-surface);
+  border-color: var(--qh-border-on-surface)
+}
+
+html[data-private-template=qahvechi] .mm-card .mm-text-muted,html[data-private-template=qahvechi] .mm-menu-card .mm-text-muted,html[data-private-template=qahvechi] .mm-browse-result-tag {
+  color: var(--qh-text-on-surface-muted)
+}
+
+.qh-welcome {
+  --qh-ease: cubic-bezier(.22, 1, .36, 1);
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  overflow: hidden;
+  color: var(--qh-welcome-ink);
+  background-color: var(--qh-bg);
+  background-image: var(--qh-bg-image);
+  background-repeat: repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-size: 180px 180px,cover,cover,cover,cover,cover;
+  background-attachment: scroll
+}
+
+html[data-private-template=qahvechi][data-theme=light] .qh-welcome__theme-btn,html[data-private-template=qahvechi]:not([data-theme]) .qh-welcome__theme-btn {
+  background: color-mix(in srgb,#252825 8%,transparent)!important;
+  border: 1px solid rgba(37,40,37,.14)!important;
+  color: #252825!important
+}
+
+html[data-private-template=qahvechi][data-theme=light] .qh-welcome__theme-btn:hover,html[data-private-template=qahvechi]:not([data-theme]) .qh-welcome__theme-btn:hover {
+  background: color-mix(in srgb,#252825 14%,transparent)!important
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .qh-welcome__theme-btn {
+  background: color-mix(in srgb,#f7f6f1 12%,transparent)!important;
+  border: 1px solid rgba(245,240,232,.22)!important;
+  color: #f5f0e8!important
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .qh-welcome__theme-btn:hover {
+  background: color-mix(in srgb,#f7f6f1 20%,transparent)!important
+}
+
+.qh-welcome__skeleton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  background: transparent;
+  color: var(--qh-welcome-ink)
+}
+
+.qh-welcome-skeleton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0;
+  background: transparent
+}
+
+.qh-welcome-skeleton__stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none
+}
+
+.qh-welcome-skeleton__logo {
+  width: min(72vw,420px);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  margin-top: -4.5vh;
+  transform: translateY(-2.5vh)
+}
+
+.qh-welcome-skeleton__copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline:auto 0;padding: 0 clamp(1.25rem,5vw,2rem) .45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem
+}
+
+.qh-welcome-skeleton__line {
+  height: 1.15rem;
+  width: min(62%,13rem);
+  border-radius: .65rem
+}
+
+.qh-welcome-skeleton__line--sub {
+  height: .85rem;
+  width: min(78%,16rem);
+  opacity: .75
+}
+
+.qh-welcome-skeleton__cta {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - (2*clamp(1.25rem,5vw,2rem)));
+  max-width: 28rem;
+  height: 3.35rem;
+  margin: 1rem clamp(1.25rem,5vw,2rem) calc(1.35rem + env(safe-area-inset-bottom,0px)) auto;
+  border-radius: 18px
+}
+
+html[data-private-template=qahvechi][data-theme=light] .qh-skel,html[data-private-template=qahvechi]:not([data-theme]) .qh-skel {
+  background: linear-gradient(90deg,rgba(37,40,37,.06) 0%,rgba(37,40,37,.12) 45%,rgba(37,40,37,.06) 100%);
+  background-size: 200% 100%;
+  animation: qh-skel-shimmer 1.35s ease-in-out infinite
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .qh-skel {
+  background: linear-gradient(90deg,rgba(245,240,232,.08) 0%,rgba(245,240,232,.18) 45%,rgba(245,240,232,.08) 100%);
+  background-size: 200% 100%;
+  animation: qh-skel-shimmer 1.35s ease-in-out infinite
+}
+
+@keyframes qh-skel-shimmer {
+  0% {
+      background-position: 100% 0
+  }
+
+  to {
+      background-position: -100% 0
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-skel {
+      animation: none
+  }
+}
+
+.qh-welcome__stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity .45s var(--qh-ease);
+  pointer-events: none
+}
+
+.qh-welcome__stage.is-visible {
+  opacity: 1
+}
+
+.qh-logo-video {
+  position: relative;
+  width: min(88vw,520px);
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  margin-top: -4.5vh;
+  transform: translateY(-2.5vh)
+}
+
+.qh-logo-video__el,.qh-logo-video__freeze {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: contain;
+  object-fit: contain;
+  background: transparent
+}
+
+.qh-logo-video__el {
+  opacity: 1;
+  transition: opacity .25s ease
+}
+
+.qh-logo-video.is-frozen .qh-logo-video__el {
+  opacity: 0
+}
+
+.qh-logo-video__freeze {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease
+}
+
+.qh-logo-video.is-frozen .qh-logo-video__freeze,.qh-logo-video__freeze.is-shown {
+  opacity: 1
+}
+
+.qh-welcome__copy {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  margin-inline:auto 0;padding: 0 clamp(1.25rem,5vw,2rem) .35rem;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .4s var(--qh-ease),transform .4s var(--qh-ease);
+  pointer-events: none;
+  min-height: 4.6em
+}
+
+.qh-welcome__copy.is-visible {
+  opacity: 1;
+  transform: translateY(0)
+}
+
+.qh-welcome__line {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.55
+}
+
+.qh-welcome__line--1 {
+  font-size: clamp(1.15rem,4.6vw,1.45rem);
+  color: var(--qh-welcome-ink);
+  letter-spacing: .01em
+}
+
+.qh-welcome__line--2 {
+  margin-top: .35rem;
+  font-size: clamp(.92rem,3.6vw,1.08rem);
+  color: var(--qh-welcome-muted);
+  min-height: 1.55em
+}
+
+.qh-welcome__cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: .95em;
+  margin-inline-start:.1em;vertical-align: -.08em;
+  background: currentColor;
+  opacity: .45;
+  border-radius: 1px;
+  animation: qh-welcome-caret 1.05s steps(1,end) infinite
+}
+
+.qh-welcome__line--2 .qh-welcome__cursor {
+  opacity: .4
+}
+
+@keyframes qh-welcome-caret {
+  0%,46% {
+      opacity: .45
+  }
+
+  47%,to {
+      opacity: 0
+  }
+}
+
+.qh-welcome__cta-wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 1rem clamp(1.25rem,5vw,2rem) calc(1.35rem + env(safe-area-inset-bottom,0px));
+  opacity: 0;
+  transform: translateY(110%);
+  transition: opacity .28s var(--qh-ease),transform .28s var(--qh-ease)
+}
+
+.qh-welcome__cta-wrap.is-visible {
+  opacity: 1;
+  transform: translateY(0)
+}
+
+.qh-welcome__cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  border: 1px solid rgba(245, 240, 232, .14);
+  border-radius: 12px;
+  padding: .95rem 1.25rem;
+  background: #274338ab;
+  color: #F5F0E8;
+  font-family: 'BBC Reith Qalam', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  cursor: pointer;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, box-shadow .22s ease, filter .2s ease
+}
+
+.qh-welcome__cta:hover {
+  filter: brightness(1.08);
+  background: #245843;
+  box-shadow: none
+}
+
+.qh-welcome__cta:active {
+  transform: scale(.975);
+  filter: brightness(.98);
+  box-shadow:
+    0 8px 18px rgba(16, 42, 30, .36),
+    inset 0 1px 0 rgba(245, 240, 232, .14),
+    inset 0 2px 6px rgba(0, 0, 0, .28)
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .qh-welcome__cta {
+  box-shadow: none
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-welcome__copy,.qh-welcome__cta-wrap,.qh-welcome__stage {
+      transition: none
+  }
+
+  .qh-welcome__copy,.qh-welcome__cta-wrap {
+      transform: none
+  }
+
+  .qh-welcome__cursor {
+      display: none;
+      animation: none
+  }
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab {
+  background: color-mix(in srgb,var(--qh-text) 7%,transparent);
+  border: 1px solid var(--qh-border);
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__dot {
+  background: color-mix(in srgb,var(--qh-text) 35%,transparent)
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active .mm-category-tabs__dot {
+  background: #8fbfa4
+}
+
+html[data-private-template=qahvechi][data-theme=light] .mm-browse-head,html[data-private-template=qahvechi][data-theme=light] .mm-hscroll-fade {
+  --mm-bg: #EFEFE9
+}
+
+html[data-private-template=qahvechi][data-theme=dark] .mm-browse-head,html[data-private-template=qahvechi][data-theme=dark] .mm-hscroll-fade {
+  --mm-bg: #0B1A14
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled .mm-dock__cart-price,html[data-private-template=qahvechi] .mm-dock__cart.is-filled {
+  color: #f7f6f1
+}
+
+html[data-private-template=qahvechi],html[data-private-template=qahvechi].qh-app {
+  --qh-glass-blur: 20px;
+  --qh-glass-saturate: 1.4;
+  --qh-glass-blur-chrome: 22px;
+  --qh-glass-fill: rgba(22, 53, 40, .55);
+  --qh-glass-fill-soft: rgba(22, 53, 40, .38);
+  --qh-glass-fill-chrome: rgba(11, 26, 20, .55);
+  --qh-glass-fill-fallback: rgba(22, 53, 40, .92);
+  --qh-glass-fill-chrome-fallback: rgba(16, 42, 30, .94);
+  --qh-glass-border: rgba(245, 240, 232, .16);
+  --qh-glass-border-strong: rgba(245, 240, 232, .22);
+  --qh-glass-border-soft: rgba(245, 240, 232, .1);
+  --qh-glass-highlight: rgba(245, 240, 232, .16);
+  --qh-glass-sheen: linear-gradient( 155deg, rgba(245, 240, 232, .14) 0%, rgba(245, 240, 232, .04) 36%, transparent 68% );
+  --qh-glass-shadow: 0 14px 36px rgba(0, 0, 0, .28), 0 2px 8px rgba(0, 0, 0, .18);
+  --qh-glass-inset: inset 0 1px 0 var(--qh-glass-highlight), inset 0 -1px 0 rgba(0, 0, 0, .22);
+  --qh-glass-sheet-fill: rgba(11, 26, 20, .62);
+  --qh-glass-sheet-fill-soft: rgba(16, 42, 30, .48);
+  --qh-glass-sheet-fallback: rgba(11, 26, 20, .94);
+  --qh-glass-sheet-overlay: rgba(5, 14, 11, .55);
+  --qh-glass-sheet-shadow: 0 -8px 40px rgba(0, 0, 0, .45), 0 14px 36px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(245, 240, 232, .14), inset 0 -1px 0 rgba(0, 0, 0, .28)
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee,html[data-private-template=qahvechi] .mm-product-card,html[data-private-template=qahvechi] .mm-menu-card,html[data-private-template=qahvechi] .mm-card,html[data-private-template=qahvechi] .mm-browse-result,html[data-private-template=qahvechi] .sg-rail__card,html[data-private-template=qahvechi] .mm-browse-search,html[data-private-template=qahvechi] .mm-search {
+  background: var(--qh-glass-sheen),var(--qh-glass-fill-fallback);
+  border: 1px solid var(--qh-glass-border);
+  box-shadow: var(--qh-glass-shadow),var(--qh-glass-inset);
+  color: var(--qh-text-on-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee:hover,html[data-private-template=qahvechi] .mm-product-card:hover,html[data-private-template=qahvechi] .sg-rail__card:hover {
+  border-color: var(--qh-glass-border-strong);
+  box-shadow: 0 18px 44px #00000057,0 4px 12px #0003,var(--qh-glass-inset)
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee .mm-product-card__media,html[data-private-template=qahvechi] .sg-rail__media {
+  background: color-mix(in srgb,var(--qh-surface-2) 78%,#0b1a14);
+  border: 1px solid rgba(245,240,232,.08);
+  box-shadow: inset 0 1px #f5f0e814
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee .mm-product-card__name,html[data-private-template=qahvechi] .mm-product-card--coffee .mm-product-card__price,html[data-private-template=qahvechi] .sg-rail__body strong,html[data-private-template=qahvechi] .sg-rail__body b {
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee .mm-product-card__desc,html[data-private-template=qahvechi] .sg-rail__copy small {
+  color: var(--qh-text-secondary)
+}
+
+html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome,html[data-private-template=qahvechi] .mm-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky {
+  border-bottom: 1px solid transparent;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important
+}
+
+html[data-private-template=qahvechi] .mm-icon-btn,html[data-private-template=qahvechi] .mm-menu-header__table,html[data-private-template=qahvechi] .mm-browse-head__badge,html[data-private-template=qahvechi] .mm-chip,html[data-private-template=qahvechi] .mm-cat-pill,html[data-private-template=qahvechi] [class*=cat-pill],html[data-private-template=qahvechi] [class*=category-chip],html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab,html[data-private-template=qahvechi] .mm-dock__hand,html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled) {
+  background: linear-gradient(160deg,rgba(245,240,232,.1),rgba(245,240,232,.02)),rgba(245,240,232,.07);
+  border: 1px solid var(--qh-glass-border);
+  box-shadow: inset 0 1px #f5f0e81f,0 6px 16px #00000029;
+  color: var(--qh-text)
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active {
+  background: linear-gradient(160deg,rgba(143,191,164,.22),rgba(29,74,56,.55)),var(--qh-surface-2)!important;
+  color: var(--qh-text)!important;
+  border-color: #8fbfa473!important;
+  box-shadow: inset 0 1px #f5f0e82e,0 8px 20px #00000047
+}
+
+html[data-private-template=qahvechi] .sg-rail__mark {
+  background: linear-gradient(160deg,rgba(245,240,232,.12),rgba(82,114,98,.18));
+  border: 1px solid var(--qh-glass-border);
+  box-shadow: inset 0 1px #f5f0e824;
+  color: #b7d4c4
+}
+
+html[data-private-template=qahvechi][data-theme=light] .mm-dock {
+  background: var(--qh-glass-sheen),color-mix(in srgb,var(--qh-cream) 88%,transparent)
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-product-card--coffee,html[data-private-template=qahvechi] .mm-product-card,html[data-private-template=qahvechi] .mm-menu-card,html[data-private-template=qahvechi] .mm-card,html[data-private-template=qahvechi] .mm-browse-result,html[data-private-template=qahvechi] .sg-rail__card,html[data-private-template=qahvechi] .mm-browse-search,html[data-private-template=qahvechi] .mm-search {
+      background:var(--qh-glass-sheen),var(--qh-glass-fill-soft);
+      -webkit-backdrop-filter: blur(var(--qh-glass-blur)) saturate(var(--qh-glass-saturate));
+      backdrop-filter: blur(var(--qh-glass-blur)) saturate(var(--qh-glass-saturate))
+  }
+
+  html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome,html[data-private-template=qahvechi] .mm-dock {
+      -webkit-backdrop-filter: blur(var(--qh-glass-blur-chrome)) saturate(var(--qh-glass-saturate))
+  }
+
+  html[data-private-template=qahvechi] .mm-icon-btn,html[data-private-template=qahvechi] .mm-menu-header__table,html[data-private-template=qahvechi] .mm-browse-head__badge,html[data-private-template=qahvechi] .mm-chip,html[data-private-template=qahvechi] .mm-cat-pill,html[data-private-template=qahvechi] [class*=cat-pill],html[data-private-template=qahvechi] [class*=category-chip],html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab,html[data-private-template=qahvechi] .mm-dock__hand,html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled) {
+      background: linear-gradient(160deg,rgba(245,240,232,.12),rgba(245,240,232,.03)),rgba(16,42,30,.28);
+      -webkit-backdrop-filter: blur(12px) saturate(1.25);
+      backdrop-filter: blur(12px) saturate(1.25)
+  }
+
+  html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active {
+      background: linear-gradient(160deg,rgba(143,191,164,.28),rgba(29,74,56,.42)),rgba(28,63,50,.55)!important;
+      -webkit-backdrop-filter: blur(14px) saturate(1.35);
+      backdrop-filter: blur(14px) saturate(1.35)
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-private-template=qahvechi] .mm-product-card--coffee,html[data-private-template=qahvechi] .mm-product-card,html[data-private-template=qahvechi] .mm-menu-card,html[data-private-template=qahvechi] .mm-card,html[data-private-template=qahvechi] .mm-browse-result,html[data-private-template=qahvechi] .sg-rail__card,html[data-private-template=qahvechi] .mm-browse-search,html[data-private-template=qahvechi] .mm-search,html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome,html[data-private-template=qahvechi] .mm-dock {
+      background: var(--qh-glass-fill-fallback);
+      -webkit-backdrop-filter: none!important;
+      backdrop-filter: none!important
+  }
+
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck {
+      background: var(--qh-glass-fill-fallback) !important;
+      -webkit-backdrop-filter: none!important;
+      backdrop-filter: none!important
+  }
+}
+
+html[data-private-template=qahvechi] .mm-sheet-overlay,html[data-private-template=qahvechi] .mm-nav-sheet-overlay,html[data-private-template=qahvechi] .mm-waiter-overlay,html[data-private-template=qahvechi] .mm-jbirth-overlay,html[data-private-template=qahvechi] .mem-overlay,html[data-private-template=qahvechi] .panel-modal-overlay.panel-modal-overlay--sheet,html[data-private-template=qahvechi] .panel-modal-overlay--sheet {
+  background: var(--qh-glass-sheet-overlay, rgba(5, 14, 11, .55))!important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25)
+}
+
+html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mm-waiter-sheet,html[data-private-template=qahvechi] .mm-sheet--customizer,html[data-private-template=qahvechi] .mm-sheet--checkout,html[data-private-template=qahvechi] .mm-jbirth-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+  background: var(--qh-glass-sheen),var(--qh-glass-sheet-fallback, rgba(11, 26, 20, .94))!important;
+  color: var(--qh-text-on-surface, #F5F0E8)!important;
+  border: 1px solid var(--qh-glass-border, rgba(245, 240, 232, .16))!important;
+  border-bottom: none!important;
+  box-shadow: var(--qh-glass-sheet-shadow)!important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+html[data-private-template=qahvechi] .mm-sheet__handle,html[data-private-template=qahvechi] .mm-jbirth-sheet__grab {
+  background: rgba(245,240,232,.28)!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet__head,html[data-private-template=qahvechi] .mm-nav-sheet__head,html[data-private-template=qahvechi] .mm-waiter-sheet__head,html[data-private-template=qahvechi] .mm-jbirth-sheet__head,html[data-private-template=qahvechi] .mem-head {
+  border-bottom-color: var(--qh-glass-border-soft, rgba(245, 240, 232, .1))!important;
+  background: transparent;
+  color: var(--qh-text, #F5F0E8);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+html[data-private-template=qahvechi] .mm-sheet__head h3,html[data-private-template=qahvechi] .mm-nav-sheet__head h3,html[data-private-template=qahvechi] .mm-waiter-sheet__head h3,html[data-private-template=qahvechi] .mm-jbirth-sheet__title,html[data-private-template=qahvechi] .mem-head__title {
+  color: var(--qh-text, #F5F0E8)!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet__eyebrow,html[data-private-template=qahvechi] .mm-waiter-sheet__subtitle,html[data-private-template=qahvechi] .mm-jbirth-sheet__hint,html[data-private-template=qahvechi] .mem-head__eyebrow {
+  color: var(--qh-text-secondary, #C5D1CB)!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet__back,html[data-private-template=qahvechi] .mm-sheet__close,html[data-private-template=qahvechi] .mm-nav-sheet__close,html[data-private-template=qahvechi] .mm-jbirth-sheet__close,html[data-private-template=qahvechi] .mem-close {
+  background: linear-gradient(160deg,rgba(245,240,232,.12),rgba(245,240,232,.03)),rgba(16,42,30,.45)!important;
+  border: 1px solid var(--qh-glass-border, rgba(245, 240, 232, .16))!important;
+  color: var(--qh-text, #F5F0E8)!important;
+  box-shadow: inset 0 1px #f5f0e81f
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-input,html[data-private-template=qahvechi] .mm-nav-sheet .mm-input,html[data-private-template=qahvechi] .mm-waiter-sheet .mm-input,html[data-private-template=qahvechi] .mm-waiter-input,html[data-private-template=qahvechi] .mm-sheet textarea,html[data-private-template=qahvechi] .mm-sheet select,html[data-private-template=qahvechi] .mem-sheet input,html[data-private-template=qahvechi] .mem-sheet textarea,html[data-private-template=qahvechi] .mem-sheet select {
+  background: rgb(245 240 232 / 9%)!important;
+  border: 1px solid var(--qh-glass-border, rgba(245, 240, 232, .16))!important;
+  color: var(--qh-text, #F5F0E8)!important;
+  box-shadow: inset 0 1px #f5f0e80f
+}
+
+html[data-private-template=qahvechi] select.mm-waiter-select {
+  background-color: rgb(245 240 232 / 9%)!important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23c4b8a4' d='M1.4.6 6 5.2 10.6.6 12 2 6 8 0 2z'/%3E%3C/svg%3E")!important;
+  background-repeat: no-repeat!important;
+  background-position: left .95rem center!important;
+  background-size: 12px 8px!important;
+  color: var(--qh-text, #F5F0E8)!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-input::-moz-placeholder,html[data-private-template=qahvechi] .mm-waiter-input::-moz-placeholder {
+  color: #f5f0e86b!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-input::placeholder,html[data-private-template=qahvechi] .mm-waiter-input::placeholder {
+  color: #f5f0e86b!important
+}
+
+html[data-private-template=qahvechi] .mm-option,html[data-private-template=qahvechi] .mm-nav-sheet__tab,html[data-private-template=qahvechi] .mm-waiter-reasons button,html[data-private-template=qahvechi] .mm-jbirth-opt,html[data-private-template=qahvechi] .mem-tab,html[data-private-template=qahvechi] .mm-checkout-item,html[data-private-template=qahvechi] .mm-total-box,html[data-private-template=qahvechi] .mm-nav-profile__card,html[data-private-template=qahvechi] .mm-nav-about__row {
+  color: var(--qh-text, #F5F0E8);
+  background: rgb(118 154 125 / 0%)
+}
+
+html[data-private-template=qahvechi] .mm-option.is-active,html[data-private-template=qahvechi] .mm-option.is-selected,html[data-private-template=qahvechi] .mm-nav-sheet__tab.is-active,html[data-private-template=qahvechi] .mm-waiter-reasons button.is-active,html[data-private-template=qahvechi] .mm-jbirth-opt.is-active,html[data-private-template=qahvechi] .mem-tab.is-active {
+  background: linear-gradient(160deg,#2c3733e0,rgb(29 74 56 / 0%)),rgb(16 42 30 / 0%)!important;
+  border-color: #8fbfa466!important;
+  color: #f5f0e8!important
+}
+
+html[data-private-template=qahvechi] .mm-jbirth-col__list {
+  background: rgba(8,20,16,.4)!important;
+  border: 1px solid var(--qh-glass-border-soft, rgba(245, 240, 232, .1));
+  border-radius: 14px
+}
+
+html[data-private-template=qahvechi] .mm-sheet__footer,html[data-private-template=qahvechi] .mm-checkout-footer,html[data-private-template=qahvechi] .mem-footer,html[data-private-template=qahvechi] .mm-jbirth-sheet__actions {
+  background: linear-gradient(180deg,rgba(11,26,20,.2),rgba(11,26,20,.82)),rgba(11,26,20,.72)!important;
+  border-top: 1px solid var(--qh-glass-border-soft, rgba(245, 240, 232, .1))!important
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mm-waiter-sheet,html[data-private-template=qahvechi] .mm-sheet--customizer,html[data-private-template=qahvechi] .mm-sheet--checkout,html[data-private-template=qahvechi] .mm-jbirth-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+      background:var(--qh-glass-sheen),var(--qh-glass-sheet-fill-soft, rgba(16, 42, 30, .48))!important;
+      -webkit-backdrop-filter: blur(22px) saturate(1.45);
+      backdrop-filter: blur(22px) saturate(1.45)
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-private-template=qahvechi] .mm-sheet-overlay,html[data-private-template=qahvechi] .mm-nav-sheet-overlay,html[data-private-template=qahvechi] .mm-waiter-overlay,html[data-private-template=qahvechi] .mm-jbirth-overlay,html[data-private-template=qahvechi] .mem-overlay,html[data-private-template=qahvechi] .panel-modal-overlay--sheet {
+      -webkit-backdrop-filter: none!important;
+      backdrop-filter: none!important;
+      background: rgba(5,14,11,.78)!important
+  }
+
+  html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mm-waiter-sheet,html[data-private-template=qahvechi] .mm-sheet--customizer,html[data-private-template=qahvechi] .mm-sheet--checkout,html[data-private-template=qahvechi] .mm-jbirth-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+      background: #0B1A14!important;
+      -webkit-backdrop-filter: none!important;
+      backdrop-filter: none!important
+  }
+}
+
+html[data-private-template=qahvechi],html[data-private-template=qahvechi].qh-app {
+  --qh-special: #734434;
+  --qh-special-soft: rgba(115, 68, 52, .55);
+  --qh-special-border: rgba(115, 68, 52, .42);
+  --qh-glass-fill-chrome: rgba(11, 26, 20, .58);
+  --qh-glass-fill-chrome-fallback: rgba(11, 26, 20, .94);
+  --qh-glass-border: rgba(245, 240, 232, .14);
+  --qh-glass-border-strong: rgba(245, 240, 232, .22);
+  --qh-glass-border-soft: rgba(245, 240, 232, .1);
+  --qh-glass-highlight: rgba(245, 240, 232, .12);
+  --qh-glass-sheen: linear-gradient( 155deg, rgba(245, 240, 232, .1) 0%, rgba(245, 240, 232, .03) 34%, transparent 66% );
+  --qh-glass-sheet-fill: rgba(11, 26, 20, .72);
+  --qh-glass-sheet-fill-soft: rgba(16, 42, 30, .55);
+  --qh-glass-sheet-fallback: rgba(11, 26, 20, .96);
+  --qh-glass-sheet-overlay: rgba(5, 14, 11, .62);
+  --qh-glass-sheet-shadow: 0 -10px 42px rgba(0, 0, 0, .48), 0 14px 36px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(245, 240, 232, .1), inset 0 -1px 0 rgba(0, 0, 0, .3)
+}
+
+html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome {
+  color: var(--qh-text)
+}
+
+.mm-hscroll:after,[dir=rtl] .mm-hscroll:after {
+  background: transparent!important
+}
+
+.mm-browse-cats-sticky.mm-stagger-item {
+  margin-top: 0
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-menu-header,html[data-private-template=qahvechi] .mm-top-chrome {
+      -webkit-backdrop-filter:blur(22px) saturate(1.25)!important
+  }
+}
+
+html[data-private-template=qahvechi] .mm-icon-btn,html[data-private-template=qahvechi] .mm-menu-header__table,html[data-private-template=qahvechi] .mm-browse-head__badge {
+  background: linear-gradient(160deg,rgba(245,240,232,.12),rgba(245,240,232,.03)),rgba(16,42,30,.55)!important;
+  border: 1px solid rgba(245,240,232,.14)!important;
+  color: var(--qh-text)!important;
+  box-shadow: inset 0 1px #f5f0e81f,0 4px 12px #00000038!important
+}
+
+html[data-private-template=qahvechi] .mm-menu-header__table-dot {
+  background: #527262!important
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky {
+  background: transparent !important;
+  border-bottom: 1px solid transparent !important;
+  box-shadow: none !important;
+  padding-top: .5rem;
+  padding-bottom: .55rem;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck {
+  background: linear-gradient(180deg,rgba(245,240,232,.08) 0%,transparent 55%),rgba(11,26,20,.62)!important;
+  border-bottom: 1px solid var(--qh-glass-border)!important;
+  box-shadow: 0 8px 24px #00000038
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck {
+      background:linear-gradient(180deg,rgba(245,240,232,.1) 0%,transparent 52%),rgba(11,26,20,.55)!important;
+      -webkit-backdrop-filter: blur(20px) saturate(1.3)!important;
+      backdrop-filter: blur(20px) saturate(1.3)!important
+  }
+}
+
+.mm-sheet__footp {
+  background: #12282000!important
+}
+
+.mm-qty--stepper {
+  background: rgb(245 240 232 / 4%)!important
+}
+
+.mm-option__price {
+  background: rgba(245,240,232,.14)!important
+}
+
+.mm-search.mm-browse-search.mm-stagger-item {
+  background: rgba(255,255,255,.12)!important
+}
+
+.mm-product-card--coffee .mm-product-card__add {
+  background: rgba(245,240,232,.08)!important;
+  box-shadow: none
+}
+
+.mm-nav-about__row {
+  background: #0b1a1400!important
+}
+
+svg.lucide.lucide-plus-icon.lucide-plus {
+  color: #fff!important
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky__label {
+  color: #f5f0e89e!important;
+  font-size: .7rem!important;
+  font-weight: 800!important;
+  letter-spacing: .04em;
+  margin-bottom: .35rem!important
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky__label:after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  margin-top: .35rem;
+  background: linear-gradient(90deg,var(--qh-special),transparent);
+  opacity: .9
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__track {
+  gap: .5rem!important;
+  align-items: center!important;
+  padding-bottom: .15rem!important
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab,html[data-private-template=qahvechi] .mm-chip,html[data-private-template=qahvechi] .mm-cat-pill,html[data-private-template=qahvechi] [class*=cat-pill],html[data-private-template=qahvechi] [class*=category-chip] {
+  flex-direction: row!important;
+  align-items: center!important;
+  gap: .4rem!important;
+  padding: .48rem .9rem!important;
+  border-radius: 999px!important;
+  background: rgba(245,240,232,.06)!important;
+  border: 1px solid var(--qh-glass-border)!important;
+  color: #f5f0e8c7!important;
+  font-size: .86rem!important;
+  font-weight: 700!important;
+  box-shadow: inset 0 1px #f5f0e80f!important;
+  -webkit-backdrop-filter: none!important;
+  backdrop-filter: none!important;
+  transition: background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .15s ease
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__label {
+  color: inherit!important;
+  font-weight: inherit!important
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__dot {
+  width: .32rem!important;
+  height: .32rem!important;
+  border-radius: 50%!important;
+  background: rgba(245,240,232,.42)!important;
+  flex-shrink: 0;
+  transform: none!important
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active,html[data-private-template=qahvechi] .mm-chip.is-active,html[data-private-template=qahvechi] .mm-cat-pill.is-active,html[data-private-template=qahvechi] [class*=cat-pill].is-active,html[data-private-template=qahvechi] [class*=category-chip].is-active,html[data-private-template=qahvechi][data-theme=dark] .mm-category-tabs--chips .mm-category-tabs__tab.is-active,html[data-private-template=qahvechi][data-theme=dark] .mm-chip.is-active,html[data-private-template=qahvechi][data-theme=dark] .mm-cat-pill.is-active,html[data-private-template=qahvechi][data-theme=dark] [class*=cat-pill].is-active,html[data-private-template=qahvechi][data-theme=dark] [class*=category-chip].is-active {
+  background: linear-gradient(165deg,rgba(82,114,98,.55) 0%,#1D4A38 55%,#163a2c 100%)!important;
+  color: #f5f0e8!important;
+  border-color: #527262!important;
+  box-shadow: inset 0 1px #f5f0e82e,0 6px 18px #1d4a3859!important;
+  -webkit-backdrop-filter: none!important;
+  backdrop-filter: none!important
+}
+
+html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab.is-active .mm-category-tabs__dot {
+  background: #F5F0E8!important;
+  box-shadow: 0 0 0 1px #52726259
+}
+
+html[data-private-template=qahvechi] .mm-sheet-overlay,html[data-private-template=qahvechi] .mm-nav-sheet-overlay,html[data-private-template=qahvechi] .mm-waiter-overlay,html[data-private-template=qahvechi] .mm-jbirth-overlay,html[data-private-template=qahvechi] .mem-overlay,html[data-private-template=qahvechi] .panel-modal-overlay.panel-modal-overlay--sheet,html[data-private-template=qahvechi] .panel-modal-overlay--sheet {
+  background: rgba(5,14,11,.64)!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mm-waiter-sheet,html[data-private-template=qahvechi] .mm-sheet--customizer,html[data-private-template=qahvechi] .mm-sheet--checkout,html[data-private-template=qahvechi] .mm-jbirth-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+  background: linear-gradient(165deg,rgba(245,240,232,.07) 0%,transparent 38%),linear-gradient(180deg,#163528 0%,#122820 48%,#0B1A14 100%)!important;
+  border: 1px solid rgba(245,240,232,.14)!important;
+  border-top-color: #52726273!important;
+  box-shadow: var(--qh-glass-sheet-shadow)!important;
+  color: #f5f0e8!important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.15)!important;
+  backdrop-filter: blur(22px) saturate(1.15)!important
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-sheet,html[data-private-template=qahvechi] .mm-nav-sheet,html[data-private-template=qahvechi] .mm-waiter-sheet,html[data-private-template=qahvechi] .mm-sheet--customizer,html[data-private-template=qahvechi] .mm-sheet--checkout,html[data-private-template=qahvechi] .mm-jbirth-sheet,html[data-private-template=qahvechi] .mem-sheet,html[data-private-template=qahvechi] .dms-sheet,html[data-private-template=qahvechi] .mm-product-modal,html[data-private-template=qahvechi] .mm-cart-drawer {
+      background:linear-gradient(315deg,rgba(16,42,30,.72) 0%,rgba(11,26,20,.88) 100%)!important
+  }
+}
+
+html[data-private-template=qahvechi] .mm-sheet__handle,html[data-private-template=qahvechi] .mm-nav-sheet__handle,html[data-private-template=qahvechi] .mm-waiter-sheet__handle,html[data-private-template=qahvechi] .mem-sheet__handle,html[data-private-template=qahvechi] .dms-sheet__handle,html[data-private-template=qahvechi] [class*=sheet__handle],html[data-private-template=qahvechi] [class*=-handle]:not(button):not(a) {
+  background: #734434!important;
+  opacity: .95
+}
+
+html[data-private-template=qahvechi] .mm-sheet__header,html[data-private-template=qahvechi] .mm-nav-sheet__header,html[data-private-template=qahvechi] .mm-waiter-sheet__header,html[data-private-template=qahvechi] .mem-sheet__header,html[data-private-template=qahvechi] .mm-cart-drawer__header,html[data-private-template=qahvechi] .mm-product-modal__header {
+  background: transparent!important;
+  border-bottom: 1px solid rgba(245,240,232,.1)!important;
+  color: #f5f0e8!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-cta-btn--primary,html[data-private-template=qahvechi] .mm-nav-sheet .mm-cta-btn--primary,html[data-private-template=qahvechi] .mm-waiter-sheet .mm-cta-btn--primary,html[data-private-template=qahvechi] .mm-cart-drawer .mm-cta-btn--primary,html[data-private-template=qahvechi] .mm-product-modal .mm-cta-btn--primary,html[data-private-template=qahvechi] .mem-sheet .mm-cta-btn--primary {
+  color: #f5f0e8!important
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-cta-btn--primary:hover,html[data-private-template=qahvechi] .mm-nav-sheet .mm-cta-btn--primary:hover,html[data-private-template=qahvechi] .mm-cart-drawer .mm-cta-btn--primary:hover,html[data-private-template=qahvechi] .mm-product-modal .mm-cta-btn--primary:hover {
+  border-color: rgba(245, 240, 232, .24) !important
+}
+
+html[data-private-template=qahvechi] .mm-sheet .mm-chip,html[data-private-template=qahvechi] .mm-nav-sheet .mm-chip,html[data-private-template=qahvechi] .mm-cart-drawer .mm-chip,html[data-private-template=qahvechi] .mm-product-modal .mm-chip,html[data-private-template=qahvechi] .mm-sheet [class*=pill],html[data-private-template=qahvechi] .mm-nav-sheet [class*=pill] {
+  background: rgba(245,240,232,.06)!important;
+  border-color: rgba(245,240,232,.14)!important;
+  color: #f5f0e8!important
+}
+
+/* superseded by qahvechi CTA polish block at file end */
+html[data-private-template=qahvechi] .mm-dock__hand,html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled) {
+  background: linear-gradient(160deg,rgba(245,240,232,.12),rgba(245,240,232,.03)),rgba(16,42,30,.55)!important;
+  border: 1px solid rgba(245,240,232,.14)!important
+}
+.mm-nav-sheet__tabs{
+  background: #212f2a47 !important;
+}
+html[data-private-template=qahvechi] .mm-top-chrome,html[data-private-template=qahvechi] .mm-menu-header,html.qh-app .mm-top-chrome,html.qh-app .mm-menu-header {
+  position: static;
+  top: auto
+}
+
+html[data-private-template=qahvechi] .mm-product-grid--catalog,html.qh-app .mm-product-grid--catalog {
+  scroll-margin-top: calc(env(safe-area-inset-top,0px) + 3.1rem)
+}
+
+html[data-private-template=qahvechi] .mm-product-grid--catalog .mm-product-grid__section,html.qh-app .mm-product-grid--catalog .mm-product-grid__section {
+  scroll-margin-top: calc(env(safe-area-inset-top,0px) + 3.25rem)
+}
+
+/* ==========================================================================
+   Edge-to-edge glass chrome (cats + dock)
+   Pad content children — not the screen — so sticky cats / dock can be
+   true full-width glass bars without side gutters on small devices.
+   ========================================================================== */
+
+html[data-private-template=qahvechi] .mm-app #content:has(.mm-screen--browse),
+html.qh-app .mm-app #content:has(.mm-screen--browse) {
+  padding-inline: 0;
+}
+
+html[data-private-template=qahvechi] .mm-screen--browse,
+html.qh-app .mm-screen--browse {
+  --qh-page-inline: .75rem;
+  overflow-x: visible;
+  padding-inline: 0;
+  box-sizing: border-box;
+  gap: .2rem;
+}
+
+html[data-private-template=qahvechi] .mm-screen--browse > .mm-browse-greeting,
+html[data-private-template=qahvechi] .mm-screen--browse > .mm-browse-search,
+html[data-private-template=qahvechi] .mm-screen--browse > .mm-search,
+html[data-private-template=qahvechi] .mm-browse-content,
+html.qh-app .mm-screen--browse > .mm-browse-greeting,
+html.qh-app .mm-screen--browse > .mm-browse-search,
+html.qh-app .mm-screen--browse > .mm-search,
+html.qh-app .mm-browse-content {
+  padding-inline: var(--qh-page-inline, .75rem);
+  box-sizing: border-box;
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky,
+html.qh-app .mm-browse-cats-sticky {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 45;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0 calc(var(--qh-page-inline, .75rem) * -1) .35rem;
+  padding: .5rem var(--qh-page-inline, .75rem) .55rem;
+  border-radius: 0 !important;
+  border-inline: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+html.qh-app .mm-browse-cats-sticky.is-stuck {
+  border-bottom: 1px solid var(--qh-glass-border) !important;
+  background:
+    linear-gradient(180deg, rgba(245, 240, 232, .08) 0%, transparent 55%),
+    var(--qh-glass-fill-chrome-fallback, rgba(11, 26, 20, .94)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22) !important;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+  html.qh-app .mm-browse-cats-sticky.is-stuck {
+    background:
+      linear-gradient(180deg, rgba(245, 240, 232, .1) 0%, transparent 52%),
+      var(--qh-glass-fill-chrome, rgba(11, 26, 20, .55)) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+    backdrop-filter: blur(20px) saturate(1.3) !important;
+  }
+}
+
+.mm-browse-cats-sentinel {
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+html[data-private-template=qahvechi] .mm-dock,
+html.qh-app .mm-dock {
+  left: 0;
+  right: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  border-radius: 0 !important;
+  border-inline: 0 !important;
+  border-bottom: 0 !important;
+  border-top: 1px solid var(--qh-glass-border) !important;
+  padding-inline: max(.75rem, env(safe-area-inset-left, 0px))
+    max(.75rem, env(safe-area-inset-right, 0px));
+  padding-top: .65rem;
+  padding-bottom: calc(.65rem + env(safe-area-inset-bottom, 0px));
+  background:
+    linear-gradient(0deg, rgba(245, 240, 232, .06) 0%, transparent 55%),
+    var(--qh-glass-fill-chrome-fallback, rgba(11, 26, 20, .94)) !important;
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, .28) !important;
+  overflow: visible;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock {
+    background:
+      linear-gradient(0deg, rgba(245, 240, 232, .08) 0%, transparent 52%),
+      var(--qh-glass-fill-chrome, rgba(11, 26, 20, .55)) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+    backdrop-filter: blur(22px) saturate(1.3) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html[data-private-template=qahvechi] .mm-screen--browse,
+  html.qh-app .mm-screen--browse {
+    --qh-page-inline: .65rem;
+  }
+
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky,
+  html.qh-app .mm-browse-cats-sticky {
+    margin-inline: calc(var(--qh-page-inline, .65rem) * -1);
+    padding-inline: var(--qh-page-inline, .65rem);
+  }
+
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock {
+    padding-inline: max(.65rem, env(safe-area-inset-left, 0px))
+      max(.65rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* ==========================================================================
+   Mobile / touch scroll performance (qahvechi only)
+   Keep glass on sticky cats + dock. Drop blur only on scrolling cards.
+   ========================================================================== */
+
+/* Phone scroll perf lives in the max-width block at file end (after cascade lock).
+   Avoid (pointer:coarse) here — it breaks Windows touch laptops + DevTools. */
+
+/* Same solid path when user asks OS to reduce transparency */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+  html.qh-app .mm-browse-cats-sticky.is-stuck,
+  html[data-private-template=qahvechi] .mm-menu-header,
+  html[data-private-template=qahvechi] .mm-top-chrome,
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+  html.qh-app .mm-browse-cats-sticky.is-stuck {
+    background: rgba(11, 26, 20, .97) !important;
+  }
+
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock {
+    background: rgba(11, 26, 20, .97) !important;
+  }
+}
+
+/* ==========================================================================
+   Qahvechi polish: transparent header + richer CTAs (scoped, cascade-final)
+   No header backdrop-filter (mobile scroll perf). Reith on primary actions.
+   ========================================================================== */
+
+html[data-private-template=qahvechi] .mm-menu-header,
+html[data-private-template=qahvechi] .mm-top-chrome,
+html.qh-app .mm-menu-header,
+html.qh-app .mm-top-chrome {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep chrome icons readable over open page bg */
+html[data-private-template=qahvechi] .mm-menu-header,
+html[data-private-template=qahvechi] .mm-top-chrome {
+  color: var(--qh-on-green, #F5F0E8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 0 14px rgba(0, 0, 0, .18);
+}
+
+html[data-private-template=qahvechi] .mm-menu-header .mm-icon-btn,
+html[data-private-template=qahvechi] .mm-top-chrome .mm-icon-btn,
+html[data-private-template=qahvechi] .mm-menu-header__table {
+  color: #F5F0E8 !important;
+  text-shadow: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  html[data-private-template=qahvechi] .mm-menu-header,
+  html[data-private-template=qahvechi] .mm-top-chrome,
+  html.qh-app .mm-menu-header,
+  html.qh-app .mm-top-chrome {
+    background: transparent !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-private-template=qahvechi] .mm-menu-header,
+  html[data-private-template=qahvechi] .mm-top-chrome,
+  html.qh-app .mm-menu-header,
+  html.qh-app .mm-top-chrome {
+    background: transparent !important;
+    background-image: none !important;
+  }
+}
+
+/* Burger lives on the visual right even when the theme toggle is hidden. */
+html[data-private-template=qahvechi] .mm-menu-header {
+  direction: ltr;
+  justify-content: space-between;
+}
+
+html[data-private-template=qahvechi] .mm-menu-header__end {
+  margin-inline-start: auto;
+}
+
+html[data-private-template=qahvechi] .mm-menu-header__burger {
+  order: 2;
+}
+
+/* --- Primary CTAs: flat, 12px, no sheen --- */
+html[data-private-template=qahvechi] .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-cta-btn--inline.mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-checkout-cta,
+html[data-private-template=qahvechi] .mm-sheet .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-nav-sheet .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-waiter-sheet .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-cart-drawer .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-product-modal .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mem-sheet .mm-cta-btn--primary,
+html[data-private-template=qahvechi] .mm-dock__btn--primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(245, 240, 232, .12) !important;
+  border-radius: 12px !important;
+  color: #F5F0E8 !important;
+  font-family: 'BBC Reith Qalam', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 650;
+  letter-spacing: 0;
+  background: #1D4A38 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: background .18s ease, filter .18s ease, opacity .18s ease, transform .15s ease;
+}
+
+html[data-private-template=qahvechi] .qh-welcome__cta::after,
+html[data-private-template=qahvechi] .mm-cta-btn--primary::after,
+html[data-private-template=qahvechi] .mm-checkout-cta::after {
+  content: none;
+}
+
+html[data-private-template=qahvechi] .mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-cta-btn--inline.mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-checkout-cta:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-sheet .mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-nav-sheet .mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-cart-drawer .mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-product-modal .mm-cta-btn--primary:hover:not(:disabled),
+html[data-private-template=qahvechi] .mm-dock__btn--primary:hover:not(:disabled) {
+  filter: none;
+  transform: none;
+  background: #245843 !important;
+  border-color: rgba(245, 240, 232, .18) !important;
+  box-shadow: none !important;
+}
+
+html[data-private-template=qahvechi] .mm-cta-btn--primary:active:not(:disabled),
+html[data-private-template=qahvechi] .mm-cta-btn--inline.mm-cta-btn--primary:active:not(:disabled),
+html[data-private-template=qahvechi] .mm-checkout-cta:active:not(:disabled),
+html[data-private-template=qahvechi] .mm-sheet .mm-cta-btn--primary:active:not(:disabled),
+html[data-private-template=qahvechi] .mm-dock__btn--primary:active:not(:disabled) {
+  transform: scale(.975);
+  filter: brightness(.98);
+  box-shadow: none !important;
+}
+
+html[data-private-template=qahvechi] .mm-cta-btn--primary:disabled,
+html[data-private-template=qahvechi] .mm-cta-btn--primary[disabled],
+html[data-private-template=qahvechi] .mm-cta-btn--primary.is-disabled,
+html[data-private-template=qahvechi] .mm-cta-btn--primary.is-loading {
+  filter: none;
+  opacity: .55;
+  box-shadow: none !important;
+  background: #163528 !important;
+}
+
+/* Dock cart uses the same forest + cream as the rest of the theme, not the CTA green. */
+html[data-private-template=qahvechi] .mm-dock__cart,
+html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled) {
+  border-radius: 999px !important;
+  border: 1px solid rgba(245, 240, 232, .16) !important;
+  background:
+    linear-gradient(180deg, rgba(245, 240, 232, .08) 0%, transparent 42%),
+    rgba(16, 42, 30, .55) !important;
+  color: #F5F0E8 !important;
+  box-shadow: inset 0 1px 0 rgba(245, 240, 232, .12) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2) !important;
+  backdrop-filter: blur(16px) saturate(1.2) !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled {
+  border-radius: 999px !important;
+  border: 1px solid rgba(143, 191, 164, .42) !important;
+  background: linear-gradient(270deg, rgb(245 240 232 / 5%) 0%, transparent 40%), #1635282b !important;
+  color: #F5F0E8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(245, 240, 232, .18),
+    0 8px 20px rgba(8, 20, 16, .28) !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart-icon,
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled .mm-dock__cart-icon,
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled .mm-dock__cart-price,
+html[data-private-template=qahvechi] .mm-dock__cart-price {
+  color: #C9DDD0 !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled .mm-dock__cart-price {
+  padding: .12rem .45rem;
+  border-radius: 8px;
+  background: rgba(245, 240, 232, .1);
+  color: #F5F0E8 !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart.is-filled:hover {
+  background: linear-gradient(270deg, rgb(245 240 232 / 5%) 0%, transparent 40%), #1635282b !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled):hover {
+  border-color: rgba(201, 221, 208, .55) !important;
+  background:
+    linear-gradient(180deg, rgba(245, 240, 232, .12) 0%, transparent 40%),
+    #163528 !important;
+}
+
+html[data-private-template=qahvechi] .mm-dock__hand:active,
+html[data-private-template=qahvechi] .mm-dock__cart:active {
+  transform: scale(.975);
+}
+
+/* Table dropdown — flat, same surface green as the sheet */
+html[data-private-template=qahvechi] .mm-menu-select__trigger {
+  min-height: 2.85rem;
+  padding: .7rem .9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 240, 232, .14);
+  background: #122820;
+  color: #F5F0E8;
+  box-shadow: none;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__value.is-placeholder {
+  color: rgba(245, 240, 232, .45);
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__chevron {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: rgba(245, 240, 232, .55);
+  opacity: 1;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select.is-open .mm-menu-select__trigger,
+html[data-private-template=qahvechi] .mm-menu-select__trigger:focus-visible {
+  border-color: rgba(245, 240, 232, .28);
+  box-shadow: none;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__panel {
+  box-sizing: border-box;
+  padding: .35rem;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 240, 232, .12);
+  background: #122820;
+  color: #F5F0E8;
+  font-family: "BBC Reith Qalam", system-ui, sans-serif;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .32);
+  scrollbar-color: rgba(245, 240, 232, .28) transparent;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__cap {
+  display: none;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__panel::-webkit-scrollbar-thumb {
+  background: rgba(245, 240, 232, .22);
+  border-radius: 999px;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option {
+  gap: .65rem;
+  margin: 0;
+  padding: .62rem .7rem;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  font-weight: 600;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__mark {
+  flex: 0 0 .7rem;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 240, 232, .28);
+  background: transparent;
+  box-sizing: border-box;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__copy {
+  min-width: 0;
+  font-weight: 600;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option:hover:not(:disabled) {
+  background: rgba(245, 240, 232, .05);
+  border-color: transparent;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option.is-selected {
+  background: rgba(245, 240, 232, .08);
+  border-color: transparent;
+  color: #F5F0E8;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option.is-selected .mm-menu-select__mark {
+  border-color: #F5F0E8;
+  background: #F5F0E8;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option.is-selected .mm-menu-select__copy {
+  font-weight: 700;
+}
+
+html[data-private-template=qahvechi] .mm-menu-select__option.is-disabled,
+html[data-private-template=qahvechi] .mm-menu-select__option:disabled {
+  opacity: .4;
+}
+
+/* Order type / payment — selected choice is obvious */
+html[data-private-template=qahvechi] .mm-sheet--checkout .mm-checkout-choices .mm-option {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  align-items: center;
+  gap: .7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 240, 232, .16) !important;
+  background: rgba(245, 240, 232, .04) !important;
+  color: rgba(245, 240, 232, .78) !important;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--checkout .mm-checkout-choices .mm-option::before {
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 240, 232, .38);
+  background: transparent;
+  box-sizing: border-box;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--checkout .mm-checkout-choices .mm-option.is-selected {
+  border-color: #8fbfa4 !important;
+  background: rgba(47, 107, 82, .42) !important;
+  color: #F5F0E8 !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 191, 164, .4);
+}
+
+html[data-private-template=qahvechi] .mm-sheet--checkout .mm-checkout-choices .mm-option.is-selected::before {
+  border-color: #8d523c;
+  background: radial-gradient(circle at center, #8d523c 0 3.5px, #c9ddd000 4px 100%);
+}
+
+html[data-private-template=qahvechi] .mm-sheet--checkout .mm-checkout-choices .mm-option.is-selected .mm-option__label {
+  font-weight: 800;
+  color: #F5F0E8;
+}
+
+/* Waiter sheet scrollbar — thin sage, not the system bar */
+html[data-private-template=qahvechi] .mm-waiter-sheet,
+html[data-private-template=qahvechi] .mm-waiter-sheet__body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 191, 164, .55) transparent;
+}
+
+html[data-private-template=qahvechi] .mm-waiter-sheet::-webkit-scrollbar,
+html[data-private-template=qahvechi] .mm-waiter-sheet__body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-private-template=qahvechi] .mm-waiter-sheet::-webkit-scrollbar-track,
+html[data-private-template=qahvechi] .mm-waiter-sheet__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-private-template=qahvechi] .mm-waiter-sheet::-webkit-scrollbar-thumb,
+html[data-private-template=qahvechi] .mm-waiter-sheet__body::-webkit-scrollbar-thumb {
+  background: rgba(143, 191, 164, .5);
+  border-radius: 999px;
+}
+
+html[data-private-template=qahvechi] .mm-waiter-sheet::-webkit-scrollbar-thumb:hover,
+html[data-private-template=qahvechi] .mm-waiter-sheet__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 221, 208, .72);
+}
+
+/* Product options: empty mark vs filled check so the choice is obvious */
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 240, 232, .16) !important;
+  background: rgba(245, 240, 232, .04) !important;
+  color: rgba(245, 240, 232, .78) !important;
+  box-shadow: none;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option::before {
+  content: "";
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 6px;
+  border: 1.5px solid rgba(245, 240, 232, .38);
+  background: transparent;
+  box-sizing: border-box;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option.is-selected {
+  border-color: #8fbfa4 !important;
+  background: rgba(47, 107, 82, .38) !important;
+  color: #F5F0E8 !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 191, 164, .45);
+}
+
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option.is-selected::before {
+  border-color: #102A1E;
+  background-color: #C9DDD0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23102A1E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.4 8.2 6.3 11.1 12.6 4.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 13px;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option.is-selected .mm-option__label {
+  font-weight: 700;
+  color: #F5F0E8;
+}
+
+html[data-private-template=qahvechi] .mm-sheet--customizer .mm-option.is-selected .mm-option__price {
+  background: #C9DDD0 !important;
+  color: #102A1E !important;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   Cascade lock — one visual source of truth
+   Earlier patches set backdrop-filter to none and blur on the same nodes.
+   This block wins, so the theme matches the Inspect look without DevTools.
+   ========================================================================== */
+
+html[data-private-template=qahvechi] .mm-app {
+  isolation: isolate;
+  background: transparent !important;
+  background-image: none !important
+}
+
+html[data-private-template=qahvechi] .mm-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--qh-bg);
+  background-image: var(--qh-bg-image);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 180px 180px, cover, cover, cover, cover, cover
+}
+
+html[data-private-template=qahvechi] .mm-product-card--coffee,
+html[data-private-template=qahvechi] .mm-product-card,
+html[data-private-template=qahvechi] .mm-menu-card,
+html[data-private-template=qahvechi] .mm-card,
+html[data-private-template=qahvechi] .mm-browse-result,
+html[data-private-template=qahvechi] .sg-rail__card,
+html[data-private-template=qahvechi] .mm-browse-search,
+html[data-private-template=qahvechi] .mm-search {
+  background: var(--qh-glass-sheen), var(--qh-glass-fill-soft) !important;
+  border: 1px solid var(--qh-glass-border);
+  box-shadow: var(--qh-glass-shadow), var(--qh-glass-inset);
+  -webkit-backdrop-filter: blur(var(--qh-glass-blur)) saturate(var(--qh-glass-saturate)) !important;
+  backdrop-filter: blur(var(--qh-glass-blur)) saturate(var(--qh-glass-saturate)) !important;
+  contain: none;
+  content-visibility: visible
+}
+
+html[data-private-template=qahvechi] .mm-dock,
+html.qh-app .mm-dock {
+  background:
+    linear-gradient(0deg, rgba(245, 240, 232, .08) 0%, transparent 52%),
+    var(--qh-glass-fill-chrome, rgba(11, 26, 20, .55)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+  backdrop-filter: blur(22px) saturate(1.3) !important
+}
+
+html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+html.qh-app .mm-browse-cats-sticky.is-stuck {
+  background:
+    linear-gradient(180deg, rgba(245, 240, 232, .1) 0%, transparent 52%),
+    var(--qh-glass-fill-chrome, rgba(11, 26, 20, .55)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+  backdrop-filter: blur(20px) saturate(1.3) !important
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-private-template=qahvechi] .mm-product-card--coffee,
+  html[data-private-template=qahvechi] .mm-product-card,
+  html[data-private-template=qahvechi] .mm-menu-card,
+  html[data-private-template=qahvechi] .mm-card,
+  html[data-private-template=qahvechi] .mm-browse-result,
+  html[data-private-template=qahvechi] .sg-rail__card,
+  html[data-private-template=qahvechi] .mm-browse-search,
+  html[data-private-template=qahvechi] .mm-search,
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock,
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+  html.qh-app .mm-browse-cats-sticky.is-stuck {
+    background: var(--qh-glass-fill-fallback, rgba(22, 53, 40, .94)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important
+  }
+}
+
+/* ==========================================================================
+   Mobile scroll performance — phones / narrow viewports only
+   Wins over cascade lock above. Solid glass fills instead of live blur on
+   scrolling surfaces; keeps the same palette without the per-frame cost.
+   Uses max-width (not pointer:coarse) so Windows touch laptops + DevTools
+   stay on the desktop glass path.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  html[data-private-template=qahvechi]::before,
+  html[data-private-template=qahvechi] .mm-app::before {
+    background-image:
+      radial-gradient(120% 72% at 50% -10%, var(--qh-glow-a) 0%, transparent 58%),
+      radial-gradient(78% 52% at 108% 102%, var(--qh-glow-b) 0%, transparent 54%),
+      radial-gradient(ellipse 80% 70% at 50% 40%, transparent 42%, var(--qh-vignette) 100%),
+      linear-gradient(180deg, var(--qh-grad-top) 0%, var(--qh-grad-mid) 48%, var(--qh-grad-bot) 100%) !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat !important;
+    background-size: cover, cover, cover, cover !important;
+  }
+
+  html[data-private-template=qahvechi],
+  html[data-private-template=qahvechi] body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+
+  html[data-private-template=qahvechi] .mm-screen--browse,
+  html.qh-app .mm-screen--browse {
+    overflow-x: clip;
+  }
+
+  html[data-private-template=qahvechi] .mm-screen--browse .mm-stagger-item {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  html[data-private-template=qahvechi] .mm-product-card--coffee,
+  html[data-private-template=qahvechi] .mm-product-card,
+  html[data-private-template=qahvechi] .mm-menu-card,
+  html[data-private-template=qahvechi] .mm-card,
+  html[data-private-template=qahvechi] .mm-browse-result,
+  html[data-private-template=qahvechi] .sg-rail__card,
+  html[data-private-template=qahvechi] .mm-browse-search,
+  html[data-private-template=qahvechi] .mm-search {
+    background: var(--qh-glass-sheen), var(--qh-glass-fill-fallback) !important;
+    border: 1px solid var(--qh-glass-border);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(245, 240, 232, .1) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    contain: layout paint style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 220px;
+  }
+
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky,
+  html.qh-app .mm-browse-cats-sticky {
+    transition: none;
+  }
+
+  html[data-private-template=qahvechi] .mm-browse-cats-sticky.is-stuck,
+  html.qh-app .mm-browse-cats-sticky.is-stuck {
+    background:
+      linear-gradient(180deg, rgba(245, 240, 232, .08) 0%, transparent 55%),
+      var(--qh-glass-fill-chrome-fallback, rgba(11, 26, 20, .94)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-private-template=qahvechi] .mm-dock,
+  html.qh-app .mm-dock {
+    background:
+      linear-gradient(0deg, rgba(245, 240, 232, .06) 0%, transparent 55%),
+      var(--qh-glass-fill-chrome-fallback, rgba(11, 26, 20, .94)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-private-template=qahvechi] .mm-dock__cart,
+  html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled),
+  html[data-private-template=qahvechi] .mm-dock__hand,
+  html[data-private-template=qahvechi] .mm-icon-btn,
+  html[data-private-template=qahvechi] .mm-menu-header__table,
+  html[data-private-template=qahvechi] .mm-browse-head__badge,
+  html[data-private-template=qahvechi] .mm-chip,
+  html[data-private-template=qahvechi] .mm-cat-pill,
+  html[data-private-template=qahvechi] [class*=cat-pill],
+  html[data-private-template=qahvechi] [class*=category-chip],
+  html[data-private-template=qahvechi] .mm-category-tabs--chips .mm-category-tabs__tab {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-private-template=qahvechi] .mm-dock__cart,
+  html[data-private-template=qahvechi] .mm-dock__cart:not(.is-filled) {
+    background:
+      linear-gradient(180deg, rgba(245, 240, 232, .08) 0%, transparent 42%),
+      rgba(16, 42, 30, .92) !important;
+  }
+}

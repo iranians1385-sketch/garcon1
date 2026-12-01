@@ -1,0 +1,249 @@
+/**
+ * Turns a parsed voice command into a concrete, previewable plan and executes it through the
+ * EXISTING staff endpoints (create / update / status). No new business logic lives here:
+ * pricing, payments, service fees, journeys and permissions stay server-side.
+ *
+ * Adding a command: give the intent a `plan` builder below returning
+ *   { kind, title, lines[], orderId?, run: async () => result, undo?: async () => void, speak }
+ */
+import axios from 'axios';
+import { getJourneyStepsForOrder, buildOrderStatusUrl } from '../composables/useOrderJourney';
+import { faDigits, normalizeFa } from './text.js';
+
+const PAYMENT_STEPS = ['awaiting_payment', 'unpaid'];
+const ajax = { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } };
+
+export class PlanError extends Error {
+  constructor(message, code = 'plan') { super(message); this.code = code; }
+}
+
+const tableName = (order, cmd) => order?.table_label || (order?.table_number ? `میز ${faDigits(order.table_number)}` : cmd?.table?.label || '');
+const orderTitle = (order, cmd) => {
+  const t = tableName(order, cmd);
+  return t ? `${t} · سفارش #${faDigits(order.id)}` : `سفارش #${faDigits(order.id)}`;
+};
+const itemLine = (it) => `${faDigits(it.qty)} × ${it.name}${it.variantLabel ? ` (${it.variantLabel})` : ''}`;
+
+function minutesAgo(iso) {
+  const t = Date.parse(iso || '');
+  if (!t) return '';
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  return m < 1 ? 'همین الان' : `${faDigits(m)} دقیقه پیش`;
+}
+
+function steps(order, ctx) { return getJourneyStepsForOrder(order, ctx.order_journeys || {}); }
+
+function pickStep(order, ctx, wanted) {
+  const list = steps(order, ctx);
+  const cur = list.findIndex((s) => s.step_key === order.status);
+  const after = list.slice(cur + 1);
+  const pick = wanted(after, list);
+  return { list, cur, step: pick || null };
+}
+
+function assertNoPayment(order, target) {
+  if (PAYMENT_STEPS.includes(order.status)) {
+    throw new PlanError('این سفارش منتظر پرداخت است؛ ثبت پرداخت را از کارت سفارش انجام دهید.', 'payment');
+  }
+  if (target && PAYMENT_STEPS.includes(target.step_key)) {
+    throw new PlanError('مرحله بعد «پرداخت» است و باید از کارت سفارش با روش پرداخت ثبت شود.', 'payment');
+  }
+}
+
+function requireOrder(cmd) {
+  if (!cmd.target) {
+    if (cmd.table) throw new PlanError(`برای ${cmd.table.label} سفارش فعالی پیدا نشد.`, 'no_order');
+    throw new PlanError('بگویید کدام میز یا سفارش؛ مثلاً «میز چهار».', 'no_target');
+  }
+  if (cmd.target.missing) throw new PlanError(`سفارش #${faDigits(cmd.target.id)} بین سفارش‌های فعال نیست.`, 'not_active');
+  return cmd.target;
+}
+
+function requireCan(ctx, perm) {
+  if (!ctx.can?.[perm]) throw new PlanError('دسترسی این کار را ندارید.', 'forbidden');
+}
+
+function orderPayload(order) {
+  return {
+    type: order.type,
+    customer_name: order.customer_name || null,
+    phone_number: order.phone_number || null,
+    table_number: order.type === 'on-table' ? (order.table_number || null) : null,
+    address: order.address || null,
+    message: order.message || null,
+  };
+}
+
+async function postJson(url, data) {
+  try {
+    const res = await axios.post(url, data, ajax);
+    if (res.data && res.data.success === false) throw new PlanError(res.data.message || 'انجام نشد', 'server');
+    return res.data;
+  } catch (e) {
+    if (e instanceof PlanError) throw e;
+    const msg = e?.response?.data?.message;
+    if (e?.response?.status === 403) throw new PlanError(msg || 'دسترسی این کار را ندارید.', 'forbidden');
+    if (e?.response?.status === 419) throw new PlanError('نشست منقضی شده؛ صفحه را تازه کنید.', 'csrf');
+    if (!e?.response) throw new PlanError('اتصال به سرور برقرار نشد؛ دوباره امتحان کنید.', 'network');
+    throw new PlanError(msg || 'انجام نشد', 'server');
+  }
+}
+
+/* ------------------------------------------------------------------ planners */
+
+const planners = {
+  add_items(cmd, ctx) {
+    if (!cmd.items.length) throw new PlanError('آیتمی از منو تشخیص داده نشد.', 'no_items');
+    const items = cmd.items;
+    const lines = items.map(itemLine);
+    if (cmd.target && !cmd.target.missing) {
+      requireCan(ctx, 'edit');
+      const order = cmd.target;
+      return {
+        kind: 'update', orderId: order.id, title: orderTitle(order, cmd), verb: 'افزودن', lines,
+        speak: `${lines.join('، ')} به ${tableName(order, cmd) || 'سفارش'} اضافه شد`,
+        async run(fresh) {
+          const o = fresh.orders.find((x) => Number(x.id) === Number(order.id));
+          if (!o) throw new PlanError('سفارش در این فاصله بسته یا حذف شد.', 'not_active');
+          const before = o.items.map((i) => ({ id: i.id, quantity: i.quantity }));
+          const next = o.items.map((i) => ({ id: i.id, quantity: i.quantity, _menu: i.menu_id, _variant: i.variant_title }));
+          for (const it of items) {
+            const same = !it.variantId && next.find((l) => l.id && Number(l._menu) === Number(it.menuId) && !l._variant);
+            if (same) same.quantity = Math.min(99, same.quantity + it.qty);
+            else next.push({ menu_id: it.menuId, quantity: Math.min(99, it.qty), variants: it.variantId || null });
+          }
+          const data = await postJson(fresh.urls.update.replace('__ID__', o.id), {
+            ...orderPayload(o),
+            items: next.map(({ _menu, _variant, ...rest }) => rest),
+          });
+          return {
+            message: data?.message,
+            undo: async () => postJson(fresh.urls.update.replace('__ID__', o.id), { ...orderPayload(o), items: before }),
+          };
+        },
+      };
+    }
+    if (!cmd.table) throw new PlanError('بگویید برای کدام میز؛ مثلاً «برای میز چهار».', 'no_target');
+    requireCan(ctx, 'create');
+    return {
+      kind: 'create', title: `${cmd.table.label} · سفارش جدید`, verb: 'سفارش جدید', lines,
+      speak: `سفارش جدید برای ${cmd.table.label} ثبت شد`,
+      async run(fresh) {
+        const data = await postJson(fresh.urls.create, {
+          type: 'on-table',
+          table_id: cmd.table.table?.id || null,
+          table_number: cmd.table.number || null,
+          items: items.map((it) => ({ menu_id: it.menuId, quantity: Math.min(99, it.qty), variants: it.variantId || null })),
+        });
+        const newId = data?.order?.id || data?.order_id || data?.id;
+        return {
+          message: data?.message,
+          orderId: newId,
+          undo: newId && fresh.can?.delete ? async () => postJson(fresh.urls.delete.replace('__ID__', newId), {}) : null,
+        };
+      },
+    };
+  },
+
+  remove_items(cmd, ctx) {
+    requireCan(ctx, 'edit');
+    const order = requireOrder(cmd);
+    if (!cmd.items.length) throw new PlanError('آیتمی برای حذف تشخیص داده نشد.', 'no_items');
+    const lines = cmd.items.map((it) => `− ${itemLine(it)}`);
+    return {
+      kind: 'update', orderId: order.id, title: orderTitle(order, cmd), verb: 'حذف', lines, danger: true,
+      speak: `${cmd.items.map(itemLine).join('، ')} حذف شد`,
+      async run(fresh) {
+        const o = fresh.orders.find((x) => Number(x.id) === Number(order.id));
+        if (!o) throw new PlanError('سفارش در این فاصله بسته یا حذف شد.', 'not_active');
+        const before = o.items.map((i) => ({ id: i.id, quantity: i.quantity }));
+        const next = o.items.map((i) => ({ id: i.id, quantity: i.quantity, menu: i.menu_id }));
+        for (const it of cmd.items) {
+          let left = it.qty;
+          for (let k = next.length - 1; k >= 0 && left > 0; k--) {
+            if (Number(next[k].menu) !== Number(it.menuId)) continue;
+            const take = Math.min(left, next[k].quantity);
+            next[k].quantity -= take; left -= take;
+          }
+          if (left === it.qty) throw new PlanError(`«${it.name}» در این سفارش نیست.`, 'not_in_order');
+        }
+        const kept = next.filter((l) => l.quantity > 0).map(({ id, quantity }) => ({ id, quantity }));
+        if (!kept.length) throw new PlanError('همه آیتم‌ها حذف می‌شوند؛ لغو سفارش را از کارت سفارش انجام دهید.', 'empty');
+        const data = await postJson(fresh.urls.update.replace('__ID__', o.id), { ...orderPayload(o), items: kept });
+        return { message: data?.message, undo: async () => postJson(fresh.urls.update.replace('__ID__', o.id), { ...orderPayload(o), items: before }) };
+      },
+    };
+  },
+
+  send_prep(cmd, ctx) {
+    return statusPlan(cmd, ctx, 'ارسال برای آماده‌سازی', (after) => after.find((s) => s.step_key === 'preparing')
+      || after.find((s) => /آماده ?سازی|آشپز|تهیه/.test(normalizeFa(`${s.title} ${s.customer_text || ''}`)) && !PAYMENT_STEPS.includes(s.step_key))
+      || after.find((s) => s.step_key === 'confirmed'), 'قبلاً برای آماده‌سازی ارسال شده است.');
+  },
+  next_step(cmd, ctx) { return statusPlan(cmd, ctx, 'مرحله بعد', (after) => after[0], 'این سفارش در آخرین مرحله است.'); },
+  mark_ready(cmd, ctx) { return statusPlan(cmd, ctx, 'آماده شد', (after) => after.find((s) => s.step_key === 'ready'), 'مسیر این سفارش مرحله «آماده» ندارد یا گذشته است.'); },
+  complete(cmd, ctx) {
+    return statusPlan(cmd, ctx, 'تکمیل سفارش', (after) => {
+      if (after.some((s) => PAYMENT_STEPS.includes(s.step_key))) throw new PlanError('قبل از تکمیل، پرداخت باید از کارت سفارش ثبت شود.', 'payment');
+      return after.find((s) => s.step_key === 'completed') || after[after.length - 1];
+    }, 'این سفارش تکمیل شده است.');
+  },
+
+  status(cmd) {
+    const order = requireOrder(cmd);
+    const items = (order.items || []).map((i) => `${faDigits(i.quantity)} ${i.name}`);
+    const text = `${tableName(order, cmd) || `سفارش ${faDigits(order.id)}`}: ${order.status_label}. ${items.length ? items.join('، ') : 'بدون آیتم'}. ${minutesAgo(order.created_at)}`;
+    return { kind: 'read', readOnly: true, orderId: order.id, title: orderTitle(order, cmd), verb: 'وضعیت', lines: [order.status_label, ...items.map((x) => `• ${x}`)], meta: minutesAgo(order.created_at), speak: text };
+  },
+
+  cancel_order() {
+    throw new PlanError('لغو کامل سفارش با صدا انجام نمی‌شود؛ از کارت سفارش استفاده کنید.', 'unsupported');
+  },
+};
+
+function statusPlan(cmd, ctx, verb, chooser, doneMessage) {
+  requireCan(ctx, 'status');
+  const order = requireOrder(cmd);
+  const { list, step } = pickStep(order, ctx, chooser);
+  if (!list.length) throw new PlanError('مسیر سفارش برای این نوع سفارش تعریف نشده است.', 'journey');
+  if (!step) throw new PlanError(doneMessage, 'noop');
+  assertNoPayment(order, step);
+  const prev = order.status;
+  return {
+    kind: 'status', orderId: order.id, title: orderTitle(order, cmd), verb, lines: [`${order.status_label}  ←  ${step.title}`],
+    speak: `${tableName(order, cmd) || 'سفارش'}: ${step.title}`,
+    async run(fresh) {
+      const o = fresh.orders.find((x) => Number(x.id) === Number(order.id));
+      if (!o) throw new PlanError('سفارش در این فاصله بسته شد.', 'not_active');
+      if (o.status !== prev) throw new PlanError(`وضعیت سفارش در این فاصله به «${o.status_label}» تغییر کرد.`, 'stale');
+      const data = await postJson(buildOrderStatusUrl(o, step.step_key) || fresh.urls.status.replace('__ID__', o.id).replace('__STATUS__', step.step_key), {});
+      return { message: data?.message, undo: async () => postJson(buildOrderStatusUrl(o, prev), {}) };
+    },
+  };
+}
+
+/** Build a plan or throw PlanError with a friendly Persian message. */
+export function buildPlan(cmd, ctx) {
+  if (cmd.intent === 'unknown') throw new PlanError('دستور را متوجه نشدم. مثلاً بگویید «میز چهار دو تا لاته».', 'unknown');
+  const planner = planners[cmd.intent];
+  if (!planner) throw new PlanError('این دستور هنوز پشتیبانی نمی‌شود.', 'unsupported');
+  const plan = planner(cmd, ctx);
+  if (cmd.intent === 'add_items' && cmd.thenSend) {
+    plan.thenSend = true;
+    plan.lines = [...plan.lines, '↳ و ارسال برای آماده‌سازی'];
+  }
+  return plan;
+}
+
+export async function fetchContext(url) {
+  const res = await axios.get(url, ajax);
+  if (!res.data?.success) throw new PlanError('دریافت اطلاعات سفارش‌ها ممکن نشد.', 'context');
+  return res.data;
+}
+
+export function logOutcome(ctx, payload) {
+  if (!ctx?.urls?.log) return;
+  axios.post(ctx.urls.log, payload, ajax).catch(() => {});
+}
+
+export { planners as _planners };

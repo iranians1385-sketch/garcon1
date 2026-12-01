@@ -1,0 +1,6 @@
+/*
+Theme Name: Hame Private Theme
+Theme URI: https://garcon.ir/
+Author: Garcon
+Description: Modern private menu theme with cinematic motion-logo welcome and BBC Reith Qalam typography.
+*/

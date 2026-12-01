@@ -1,0 +1,2203 @@
+{
+    "menu": [
+        {
+            "id": 287,
+            "name": "وانیــل",
+            "price": 215000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 300,
+            "name": "ماچا لاتــه",
+            "price": 245000,
+            "active": true,
+            "category": "ماچا بار",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 84,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر لبنی نارگیل"
+                    ],
+                    "option_prices": [
+                        0,
+                        45000,
+                        45000,
+                        50000,
+                        30000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 85,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                },
+                {
+                    "id": 86,
+                    "title": "دما نوشیدنی",
+                    "options": [
+                        "گرم (هات)",
+                        "سرد (آیس)"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 139,
+                    "price": 0,
+                    "options": {
+                        "84": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 140,
+                    "price": 0,
+                    "options": {
+                        "84": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 141,
+                    "price": 0,
+                    "options": {
+                        "84": 2
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 142,
+                    "price": 0,
+                    "options": {
+                        "84": 3
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 143,
+                    "price": 0,
+                    "options": {
+                        "84": 4
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 313,
+            "name": "اَفـــــرا",
+            "price": 225000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 185,
+            "name": "کروسان کره‌ای",
+            "price": 195000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 197,
+            "name": "اسپرسو",
+            "price": 155000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 31,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "۷۰ روبوستا",
+                        "۵۰ روبوستا",
+                        "۸۰ عربیکا"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 0
+                }
+            ],
+            "variants": [
+                {
+                    "id": 348,
+                    "price": 0,
+                    "options": {
+                        "31": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 349,
+                    "price": 35000,
+                    "options": {
+                        "31": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 350,
+                    "price": 55000,
+                    "options": {
+                        "31": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 288,
+            "name": "شکلات",
+            "price": 260000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 302,
+            "name": "ماچا لاتــه زعفرانــــی",
+            "price": 285000,
+            "active": true,
+            "category": "ماچا بار",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 87,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر نارگیل لبنی"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 144,
+                    "price": 0,
+                    "options": {
+                        "87": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 145,
+                    "price": 0,
+                    "options": {
+                        "87": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 146,
+                    "price": 0,
+                    "options": {
+                        "87": 2
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 147,
+                    "price": 0,
+                    "options": {
+                        "87": 3
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 148,
+                    "price": 0,
+                    "options": {
+                        "87": 4
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 314,
+            "name": "ناکــِـــلز",
+            "price": 240000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 352,
+            "name": "کروسان شوکو بری",
+            "price": 310000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 198,
+            "name": "آمریکانو",
+            "price": 175000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 33,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "۷۰ روبوستا",
+                        "۵۰ عربیکا",
+                        "۸۰ عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 0
+                },
+                {
+                    "id": 52,
+                    "title": "دما سرو",
+                    "options": [
+                        "گرم ( هات )",
+                        "یخ ( آیس )"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 1
+                },
+                {
+                    "id": 56,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 101,
+                    "price": 0,
+                    "options": [
+                        0,
+                        0
+                    ],
+                    "position": 9999
+                },
+                {
+                    "id": 102,
+                    "price": 0,
+                    "options": [
+                        0,
+                        1
+                    ],
+                    "position": 9999
+                },
+                {
+                    "id": 103,
+                    "price": 0,
+                    "options": [
+                        1,
+                        0
+                    ],
+                    "position": 9999
+                },
+                {
+                    "id": 104,
+                    "price": 0,
+                    "options": [
+                        1,
+                        1
+                    ],
+                    "position": 9999
+                },
+                {
+                    "id": 105,
+                    "price": 0,
+                    "options": [
+                        2,
+                        0
+                    ],
+                    "position": 9999
+                },
+                {
+                    "id": 106,
+                    "price": 0,
+                    "options": [
+                        2,
+                        1
+                    ],
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 280,
+            "name": "لاته",
+            "price": 245000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 57,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 0
+                },
+                {
+                    "id": 45,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "فندق",
+                        "وانیل",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 2
+                },
+                {
+                    "id": 63,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر نارگیل لبنی"
+                    ],
+                    "option_prices": [
+                        0,
+                        45000,
+                        45000,
+                        50000,
+                        30000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 290,
+            "name": "مــاچا لاور",
+            "price": 290000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 301,
+            "name": "ماچا لاتــه توت فرنگــــی",
+            "price": 285000,
+            "active": true,
+            "category": "ماچا بار",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 315,
+            "name": "اطلس",
+            "price": 245000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 187,
+            "name": "کروسان پســـته",
+            "price": 315000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 299,
+            "name": "گرانــــــولا",
+            "price": 320000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 303,
+            "name": "ماچا تابستــــونی",
+            "price": 280000,
+            "active": true,
+            "category": "ماچا بار",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 316,
+            "name": "رافائــِـل",
+            "price": 290000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 334,
+            "name": "آیس لاته",
+            "price": 255000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 58,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 64,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                },
+                {
+                    "id": 66,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر نارگیل"
+                    ],
+                    "option_prices": [
+                        0,
+                        45000,
+                        45000,
+                        50000,
+                        30000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 115,
+                    "price": 0,
+                    "options": {
+                        "58": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 116,
+                    "price": 0,
+                    "options": {
+                        "58": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 117,
+                    "price": 0,
+                    "options": {
+                        "58": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 186,
+            "name": "کروسان شکلاتی",
+            "price": 285000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 291,
+            "name": "دِکادِنــت",
+            "price": 265000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 304,
+            "name": "دســـر ماچا",
+            "price": 300000,
+            "active": true,
+            "category": "ماچا بار",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 336,
+            "name": "کاپوچینو",
+            "price": 240000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 71,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 72,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "فندق",
+                        "وانیل",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                },
+                {
+                    "id": 73,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر نارگیل لبنی"
+                    ],
+                    "option_prices": [
+                        0,
+                        45000,
+                        45000,
+                        50000,
+                        30000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 121,
+                    "price": 0,
+                    "options": {
+                        "71": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 122,
+                    "price": 0,
+                    "options": {
+                        "71": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 123,
+                    "price": 0,
+                    "options": {
+                        "71": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 364,
+            "name": "ساوه",
+            "price": 290000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 188,
+            "name": "کروسان بادام درختی",
+            "price": 300000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 292,
+            "name": "نات شیــک",
+            "price": 285000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 317,
+            "name": "گـــــــُــذر",
+            "price": 300000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 335,
+            "name": "کورتادو",
+            "price": 240000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 67,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 68,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                },
+                {
+                    "id": 69,
+                    "title": "نوع شیر",
+                    "options": [
+                        "شیر لبنی",
+                        "شیر گیاهی فندق",
+                        "شیر گیاهی بادام",
+                        "شیر بدون لاکتوز",
+                        "شیر نارگیل لبنی"
+                    ],
+                    "option_prices": [
+                        0,
+                        45000,
+                        45000,
+                        50000,
+                        30000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 70,
+                    "title": "دما نوشیدنی",
+                    "options": [
+                        "سرد (آیس)",
+                        "گرم (هات)"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 118,
+                    "price": 0,
+                    "options": {
+                        "67": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 119,
+                    "price": 0,
+                    "options": {
+                        "67": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 120,
+                    "price": 0,
+                    "options": {
+                        "67": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 189,
+            "name": "چیزکیک سن سباستیــــن وانیلی",
+            "price": 275000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 293,
+            "name": "فیریکی پیــنک",
+            "price": 265000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 318,
+            "name": "رد موهیتو",
+            "price": 255000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 337,
+            "name": "موکا",
+            "price": 265000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 74,
+                    "title": "لاین فهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 75,
+                    "title": "تعداد شات اسپرسو",
+                    "options": [
+                        "سینگل",
+                        "دوپیو"
+                    ],
+                    "option_prices": [
+                        0,
+                        15000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 76,
+                    "title": "دما نوشیدنی",
+                    "options": [
+                        "سرد (آیس)",
+                        "گرم (هات)"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 1,
+                    "position": 9999
+                },
+                {
+                    "id": 90,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 124,
+                    "price": 0,
+                    "options": {
+                        "74": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 125,
+                    "price": 0,
+                    "options": {
+                        "74": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 126,
+                    "price": 0,
+                    "options": {
+                        "74": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 191,
+            "name": "براونی پنیر و آلبالـــو",
+            "price": 265000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 294,
+            "name": "نیویـــــورک",
+            "price": 285000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 319,
+            "name": "موهیـــتو",
+            "price": 225000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 338,
+            "name": "آفاگاتـــــو",
+            "price": 275000,
+            "active": true,
+            "category": "برپایــــه اسپرسو",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 77,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 127,
+                    "price": 0,
+                    "options": {
+                        "77": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 128,
+                    "price": 35000,
+                    "options": {
+                        "77": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 129,
+                    "price": 55000,
+                    "options": {
+                        "77": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 190,
+            "name": "چیزکیک سن سباستیـــن شکلاتی",
+            "price": 300000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 295,
+            "name": "کوکوناتــــــی",
+            "price": 260000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 320,
+            "name": "لیمـــوناد",
+            "price": 225000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 193,
+            "name": "کوکــی نیویــورکی",
+            "price": 120000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 296,
+            "name": "آکوا کیــــــس",
+            "price": 260000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 321,
+            "name": "سودا کافـــــی",
+            "price": 210000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 93,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "۷۰ روبوستا",
+                        "۵۰ عربیکا",
+                        "۸۰ عربیکا"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 154,
+                    "price": 0,
+                    "options": {
+                        "93": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 155,
+                    "price": 35000,
+                    "options": {
+                        "93": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 156,
+                    "price": 55000,
+                    "options": {
+                        "93": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 194,
+            "name": "کوکــی قهــوه و پنیــر",
+            "price": 120000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 297,
+            "name": "مارشمالــــو",
+            "price": 260000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 322,
+            "name": "اورنــج کافـــی",
+            "price": 265000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 94,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "۷۰ عربیکا",
+                        "۵۰ عربیکا",
+                        "۸۰ عربیکا"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 157,
+                    "price": 0,
+                    "options": {
+                        "94": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 158,
+                    "price": 35000,
+                    "options": {
+                        "94": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 159,
+                    "price": 55000,
+                    "options": {
+                        "94": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 192,
+            "name": "کوکــی دبل چاکلت",
+            "price": 120000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 298,
+            "name": "شوکـــــو لوتـــوس",
+            "price": 285000,
+            "active": true,
+            "category": "شیــــک",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 363,
+            "name": "منگو سیتی",
+            "price": 255000,
+            "active": true,
+            "category": "نوشیدنــی ترکیــبی",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 362,
+            "name": "پای آلبالو",
+            "price": 265000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 281,
+            "name": "کلاسیک",
+            "price": 190000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 282,
+            "name": "فندق",
+            "price": 205000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 283,
+            "name": "کارامل",
+            "price": 205000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 284,
+            "name": "بادام زمینی",
+            "price": 230000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 285,
+            "name": "شکلات تلـــخ",
+            "price": 230000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 83,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 136,
+                    "price": 0,
+                    "options": {
+                        "83": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 137,
+                    "price": 0,
+                    "options": {
+                        "83": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 138,
+                    "price": 0,
+                    "options": {
+                        "83": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 286,
+            "name": "شـــیر شکلات",
+            "price": 200000,
+            "active": true,
+            "category": "شکلات داغ",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 305,
+            "name": "مراکـشــی",
+            "price": 165000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 306,
+            "name": "چای تـــرش",
+            "price": 135000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 307,
+            "name": "گل گاوزبان",
+            "price": 135000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 308,
+            "name": "شاه عباســـــی",
+            "price": 150000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 309,
+            "name": "سیب و به",
+            "price": 135000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 310,
+            "name": "زعفران، هل؛ به‌لیمو",
+            "price": 180000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 311,
+            "name": "چای سیاه لیوانی",
+            "price": 120000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 312,
+            "name": "ماسالا",
+            "price": 185000,
+            "active": true,
+            "category": "دمنـــــوش",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 323,
+            "name": "فـــــِرنی",
+            "price": 270000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 324,
+            "name": "فـــــِرنی زعفرونــــی",
+            "price": 325000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 325,
+            "name": "هات پیستـَـــشو",
+            "price": 300000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 326,
+            "name": "هات لوتــــوس",
+            "price": 265000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 327,
+            "name": "جیزِز میــلک",
+            "price": 250000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 328,
+            "name": "هانــــی کیـس",
+            "price": 265000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 329,
+            "name": "پیــــنات راش",
+            "price": 270000,
+            "active": true,
+            "category": "بی‌کافئین‌ها",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 331,
+            "name": "سامـــِــر وایب",
+            "price": 290000,
+            "active": true,
+            "category": "اسموتیـــــــز",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 332,
+            "name": "فــرنگیـس",
+            "price": 305000,
+            "active": true,
+            "category": "اسموتیـــــــز",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 333,
+            "name": "گـرانولا",
+            "price": 300000,
+            "active": true,
+            "category": "گــــرانولا بار",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 88,
+                    "title": "ماست",
+                    "options": [
+                        "یونانی",
+                        "میوه‌ای"
+                    ],
+                    "option_prices": [
+                        0,
+                        25000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 89,
+                    "title": "افزودنی",
+                    "options": [
+                        "کره بادام زمینی",
+                        "عسل",
+                        "سیروپ کارامل",
+                        "بدون افزودنی"
+                    ],
+                    "option_prices": [
+                        55000,
+                        35000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 3,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 149,
+                    "price": 0,
+                    "options": {
+                        "88": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 150,
+                    "price": 0,
+                    "options": {
+                        "88": 1
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 353,
+            "name": "پرو لاته",
+            "price": 300000,
+            "active": true,
+            "category": "Like A Pro",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 53,
+                    "title": "لاین قهوه",
+                    "options": [
+                        "70 روبوستا",
+                        "50 عربیکا",
+                        "80 عربیکا"
+                    ],
+                    "option_prices": [
+                        0,
+                        35000,
+                        55000
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 54,
+                    "title": "دما نوشیدنی",
+                    "options": [
+                        "سرد (آیس)",
+                        "گرم (هات)"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                },
+                {
+                    "id": 55,
+                    "title": "نوع شیر",
+                    "options": [
+                        "پرو شیر وانیل",
+                        "پرو شیر شکلات",
+                        "پرو شیر کارامل"
+                    ],
+                    "option_prices": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 112,
+                    "price": 0,
+                    "options": {
+                        "53": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 113,
+                    "price": 35000,
+                    "options": {
+                        "53": 1
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 114,
+                    "price": 50000,
+                    "options": {
+                        "53": 2
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 354,
+            "name": "پرو شیک",
+            "price": 315000,
+            "active": true,
+            "category": "Like A Pro",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 355,
+            "name": "پرو اسموتی",
+            "price": 340000,
+            "active": true,
+            "category": "Like A Pro",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 356,
+            "name": "پرو کوکی",
+            "price": 97000,
+            "active": true,
+            "category": "Like A Pro",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 357,
+            "name": "کلمبیا هویلا فرآوری شسته با تخمیر بی‌هوازی",
+            "price": 330000,
+            "active": true,
+            "category": "قهوه دمــــی (دست‌ساخته‌‌ای که باریستا با علم، مهارت و عشقش برای شما میسازه.)",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 78,
+                    "title": "دما سرو",
+                    "options": [
+                        "سرد (آیس)",
+                        "گرم (هات)"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 1,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 130,
+                    "price": 0,
+                    "options": {
+                        "78": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 131,
+                    "price": 0,
+                    "options": {
+                        "78": 1
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 358,
+            "name": "اندونزی کاملا فرآوری شسته با تخمیر بی هوازی بلند مدت",
+            "price": 330000,
+            "active": true,
+            "category": "قهوه دمــــی (دست‌ساخته‌‌ای که باریستا با علم، مهارت و عشقش برای شما میسازه.)",
+            "variant_pricing_mode": "single",
+            "variant_options": [
+                {
+                    "id": 79,
+                    "title": "دما سرو",
+                    "options": [
+                        "سرد (آیس)",
+                        "گرم (هات)"
+                    ],
+                    "option_prices": [],
+                    "default_option_index": 1,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 132,
+                    "price": 0,
+                    "options": {
+                        "79": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 133,
+                    "price": 0,
+                    "options": {
+                        "79": 1
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 359,
+            "name": "رگولار 50 عربیکا",
+            "price": 145000,
+            "active": true,
+            "category": "قهوه دمی رگولار (ترکیبی از تعادل طعمی و عطری با هدف نوشیدن روزانه شما.)",
+            "variant_pricing_mode": "additive",
+            "variant_options": [
+                {
+                    "id": 80,
+                    "title": "سایز نوشیدنی",
+                    "options": [
+                        "بزرگ (۲۰۰میل قهوه رگولار)",
+                        "کوچک (۱۳۰میل قهوه رگولار)"
+                    ],
+                    "option_prices": [
+                        45000,
+                        0
+                    ],
+                    "default_option_index": 1,
+                    "position": 9999
+                },
+                {
+                    "id": 81,
+                    "title": "سیروپ",
+                    "options": [
+                        "کارامل",
+                        "وانیل",
+                        "فندق",
+                        "دارچین",
+                        "نارگیل",
+                        "بدون سیروپ"
+                    ],
+                    "option_prices": [
+                        20000,
+                        20000,
+                        20000,
+                        30000,
+                        30000,
+                        0
+                    ],
+                    "default_option_index": 5,
+                    "position": 9999
+                },
+                {
+                    "id": 82,
+                    "title": "دما نوشیدنی",
+                    "options": [
+                        "گرم (هات)",
+                        "سرد (آیس)"
+                    ],
+                    "option_prices": [
+                        0,
+                        0
+                    ],
+                    "default_option_index": 0,
+                    "position": 9999
+                }
+            ],
+            "variants": [
+                {
+                    "id": 134,
+                    "price": 0,
+                    "options": {
+                        "80": 0
+                    },
+                    "position": 9999
+                },
+                {
+                    "id": 135,
+                    "price": 0,
+                    "options": {
+                        "80": 1
+                    },
+                    "position": 9999
+                }
+            ],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 360,
+            "name": "گرانولا ترکیبی گذر",
+            "price": 300000,
+            "active": true,
+            "category": "گــــرانولا بار",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 501,
+            "name": "دَنیش میوه‌ای",
+            "price": 265000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        },
+        {
+            "id": 502,
+            "name": "تارت پسته‌بری",
+            "price": 300000,
+            "active": true,
+            "category": "قنـــادی گـــــــذر",
+            "variant_pricing_mode": "single",
+            "variant_options": [],
+            "variants": [],
+            "extra_groups": [],
+            "extras": []
+        }
+    ],
+    "tables": [
+        {
+            "id": 1,
+            "code": "میز 1",
+            "label": "میز 1",
+            "capacity": 4,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 4,
+            "selectable": true
+        },
+        {
+            "id": 2,
+            "code": "میز 2",
+            "label": "میز 2",
+            "capacity": 4,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 4,
+            "selectable": true
+        },
+        {
+            "id": 3,
+            "code": "مبل",
+            "label": "مبل",
+            "capacity": 10,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 10,
+            "selectable": true
+        },
+        {
+            "id": 4,
+            "code": "میز 4",
+            "label": "میز 4",
+            "capacity": 5,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 5,
+            "selectable": true
+        },
+        {
+            "id": 5,
+            "code": "میز 5",
+            "label": "میز 5",
+            "capacity": 5,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 5,
+            "selectable": true
+        },
+        {
+            "id": 6,
+            "code": "میز 6",
+            "label": "میز 6",
+            "capacity": 5,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 5,
+            "selectable": true
+        },
+        {
+            "id": 7,
+            "code": "سوشال",
+            "label": "سوشال",
+            "capacity": 10,
+            "status": "free",
+            "occupancy_mode": "shared",
+            "tracks_occupancy": true,
+            "seats_used": 0,
+            "seats_remaining": 10,
+            "selectable": true
+        }
+    ]
+}

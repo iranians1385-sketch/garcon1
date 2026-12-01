@@ -1,0 +1,16 @@
+node_modules/
+dist/
+android/local-maven/
+android/local.properties
+android/app/build/
+android/.gradle/
+.jdk/
+.android-sdk/
+ios/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+firebase/google-services.json
+android/app/google-services.json

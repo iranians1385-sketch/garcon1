@@ -1,0 +1,249 @@
+<template>
+  <div class="seating-board">
+    <div v-if="summary" class="board-summary">
+      <div class="summary-chip">
+        <span>میزها</span>
+        <b>{{ summary.tables || 0 }}</b>
+      </div>
+      <div class="summary-chip free">
+        <span>{{ labels.free || 'آزاد' }}</span>
+        <b>{{ summary.free || 0 }}</b>
+      </div>
+      <div class="summary-chip partial">
+        <span>نیمه‌پر</span>
+        <b>{{ summary.partial || 0 }}</b>
+      </div>
+      <div class="summary-chip occupied">
+        <span>{{ labels.occupied || 'اشغال' }}</span>
+        <b>{{ summary.occupied || 0 }}</b>
+      </div>
+      <div class="summary-chip reserved">
+        <span>{{ labels.reserved || 'رزرو' }}</span>
+        <b>{{ summary.reserved || 0 }}</b>
+      </div>
+      <div class="summary-chip blocked">
+        <span>{{ labels.blocked || 'مسدود' }}</span>
+        <b>{{ summary.blocked || 0 }}</b>
+      </div>
+      <div class="summary-chip attention">
+        <span>{{ labels.needsAttention || 'نیاز به توجه' }}</span>
+        <b>{{ summary.needs_attention || 0 }}</b>
+      </div>
+    </div>
+
+    <div v-if="!flatTables.length" class="board-empty">
+      {{ labels.emptyTables || 'هنوز میزی تعریف نشده است.' }}
+    </div>
+
+    <div v-else class="table-grid">
+      <article
+        v-for="table in flatTables"
+        :key="table.id"
+        class="table-card"
+          :class="[
+            table.occupancy_mode === 'always_free' || table.tracks_occupancy === false
+              ? 'status-always'
+              : `status-${table.status || 'free'}`,
+            { attention: table.needs_attention, inactive: !table.is_active },
+          ]"
+      >
+        <div class="table-top">
+          <strong class="table-code">{{ table.code }}</strong>
+          <span v-if="table.occupancy_mode === 'always_free' || !table.tracks_occupancy" class="status-badge always">همیشه آزاد</span>
+          <span v-else class="status-badge">{{ statusLabel(table.status) }}</span>
+        </div>
+        <div class="table-meta">
+          <span v-if="table.occupancy_mode === 'shared'">
+            <i class="bx bx-group"></i> {{ table.seats_used || 0 }}/{{ table.capacity }} نفر
+          </span>
+          <span v-else-if="table.capacity"><i class="bx bx-group"></i> {{ table.capacity }} نفر</span>
+          <span v-if="table.occupancy_mode === 'shared'" class="shared-tag">اشتراکی</span>
+          <span v-if="table.tracks_occupancy && table.open_orders_count"><i class="bx bx-receipt"></i> {{ table.open_orders_count }} سفارش</span>
+          <span v-if="table.needs_attention" class="attn"><i class="bx bx-bell"></i> فراخوان</span>
+        </div>
+        <div class="table-actions">
+          <a v-if="table.orders_filter_url" :href="table.orders_filter_url" class="mini-btn">
+            {{ labels.openOrders || 'سفارش‌ها' }}
+          </a>
+          <button
+            v-if="canManage && table.occupancy_mode !== 'always_free' && table.tracks_occupancy !== false"
+            type="button"
+            class="mini-btn"
+            @click="$emit('cycle-status', table)"
+          >
+            وضعیت
+          </button>
+          <button type="button" class="mini-btn" @click="$emit('show-qr', table)">
+            {{ labels.qr || 'QR' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed } from 'vue';
+
+export default {
+  name: 'SeatingBoard',
+  props: {
+    tables: { type: Array, default: () => [] },
+    zones: { type: Array, default: () => [] },
+    summary: { type: Object, default: () => ({}) },
+    labels: { type: Object, default: () => ({}) },
+    canManage: { type: Boolean, default: false },
+  },
+  emits: ['cycle-status', 'show-qr'],
+  setup(props) {
+    const flatTables = computed(() => {
+      if (Array.isArray(props.tables) && props.tables.length) {
+        return props.tables;
+      }
+      return (props.zones || []).flatMap((zone) => zone.tables || []);
+    });
+
+    const statusLabel = (status) => {
+      const map = {
+        free: props.labels.free || 'آزاد',
+        partial: 'نیمه‌پر',
+        occupied: props.labels.occupied || 'اشغال',
+        reserved: props.labels.reserved || 'رزرو',
+        blocked: props.labels.blocked || 'مسدود',
+        always_free: 'همیشه آزاد',
+      };
+      return map[status] || status || '—';
+    };
+
+    return { flatTables, statusLabel };
+  },
+};
+</script>
+
+<style scoped>
+.seating-board {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.board-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  padding: 0.35rem 0.75rem;
+  background: var(--btn-soft-bg, #f1f5f9);
+  color: var(--text-main, #334155);
+  border: 1px solid var(--panel-border, transparent);
+  font-size: 0.8rem;
+}
+
+.summary-chip b {
+  font-weight: 700;
+}
+
+.summary-chip.free { background: rgba(34, 197, 94, 0.15); color: #15803d; border-color: rgba(34, 197, 94, 0.25); }
+.summary-chip.partial { background: rgba(124, 58, 237, 0.15); color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+.summary-chip.occupied { background: rgba(239, 68, 68, 0.15); color: #b91c1c; border-color: rgba(239, 68, 68, 0.25); }
+.summary-chip.reserved { background: rgba(245, 158, 11, 0.15); color: #b45309; border-color: rgba(245, 158, 11, 0.25); }
+.summary-chip.blocked { background: rgba(100, 116, 139, 0.15); color: var(--text-muted, #475569); }
+.summary-chip.attention { background: rgba(124, 58, 237, 0.15); color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+
+.board-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted, #64748b);
+  border: 1px dashed var(--panel-border, #cbd5e1);
+  border-radius: 10px;
+  background: var(--panel-bg, transparent);
+}
+
+.table-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.table-card {
+  border-radius: 10px;
+  border: 1px solid var(--panel-border, #e2e8f0);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.55rem;
+  background: var(--panel-bg, #f8fafc);
+}
+
+.table-card.status-free { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+.table-card.status-partial { border-color: rgba(124, 58, 237, 0.45); background: rgba(124, 58, 237, 0.08); }
+.table-card.status-occupied { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+.table-card.status-reserved { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
+.table-card.status-blocked { border-color: var(--panel-border, #94a3b8); opacity: 0.85; }
+.table-card.status-always { border-color: rgba(227, 38, 82, 0.45); background: rgba(227, 38, 82, 0.08); }
+.table-card.attention { box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.28); }
+.table-card.inactive { opacity: 0.55; }
+
+.table-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.table-code {
+  font-size: 0.95rem;
+  color: var(--text-main, #0f172a);
+}
+
+.status-badge {
+  font-size: 0.7rem;
+  border-radius: 10px;
+  padding: 0.15rem 0.45rem;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-main, #0f172a);
+}
+
+.status-badge.always {
+  color: #e83d64;
+  background: rgba(227, 38, 82, 0.15);
+}
+
+:global(.app-shell[data-theme='dark']) .status-badge {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+}
+
+.table-meta .attn,
+.table-meta .shared-tag {
+  color: #7c3aed;
+  font-weight: 600;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.mini-btn {
+  border: 1px solid var(--panel-border, #cbd5e1);
+  background: var(--panel-bg, #fff);
+  color: var(--text-main, #0f172a);
+  border-radius: 10px;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.72rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+</style>

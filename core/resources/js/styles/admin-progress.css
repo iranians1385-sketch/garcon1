@@ -1,0 +1,195 @@
+#nprogress {
+  pointer-events: none;
+}
+
+#nprogress .bar {
+  background: linear-gradient(135deg, #e32652, #e83d64);
+  height: 3px;
+  z-index: 2147483647;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px rgba(227, 38, 82, 0.55), 0 0 5px rgba(201, 31, 71, 0.45);
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: #FEFEFE;
+}
+
+/* Neutralize classic Sneat/Blade sidebar spacing on Inertia panel pages */
+html:has(.app-shell),
+html:has(.app-shell).layout-menu-fixed,
+html:has(.app-shell).layout-menu-fixed-offcanvas {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:has(.app-shell) {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+}
+
+body:has(.app-shell) #app {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  position: relative !important;
+  inset: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+
+body:has(.app-shell) .app-shell {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  transform: none !important;
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+}
+
+body:has(.app-shell) #layout-menu,
+body:has(.app-shell) .layout-menu,
+body:has(.app-shell) .dashboard-sidebar,
+body:has(.app-shell) .layout-overlay {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+body:has(.app-shell) .layout-page,
+body:has(.app-shell) .layout-container,
+body:has(.app-shell) .layout-wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body:has(.app-shell[data-theme='dark']) {
+  background-color: #0C0C0C;
+}
+
+/* Neutralize classic Blade heading color (var(--text-main, #1D1D1D)) inside the Vue panel */
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell h4,
+.app-shell h5,
+.app-shell h6,
+.app-shell .h1,
+.app-shell .h2,
+.app-shell .h3,
+.app-shell .h4,
+.app-shell .h5,
+.app-shell .h6 {
+  color: var(--text-main, #1D1D1D);
+}
+
+/* Classic theme sets all inputs to width:100%, which breaks flex search fields in admin pages. */
+.app-shell input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']),
+.app-shell select,
+.app-shell textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell .search-wrap input[type='search'] {
+  flex: 1 1 0;
+  width: 0 !important;
+  height: auto !important;
+  min-width: 0;
+  max-width: 100%;
+  line-height: normal;
+}
+
+html.mm-scroll-lock,
+body.mm-scroll-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  /* Do not set touch-action:none on body — it blocks scrolling inside teleported modals. */
+}
+
+body.mm-scroll-lock .app-shell {
+  overscroll-behavior: none;
+}
+
+.app-shell label.permission-option {
+  display: flex !important;
+  margin-bottom: 0 !important;
+}
+
+/* Classic theme forces label margin/weight; keep component label styles intact */
+.app-shell label.mm-search__bar,
+.app-shell .mm-search label {
+  margin-bottom: 0;
+  font-weight: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/*
+ * Classic `label span { color:#444 }` clashes with dark/light tokens.
+ * Do NOT blanket-inherit onto `.mm-search__label` — that wiped brand color/size/weight.
+ */
+.app-shell label.mm-search__bar span:not(.mm-search__label),
+.app-shell .mm-search label span:not(.mm-search__label) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.app-shell .mm-search__label {
+  color: var(--brand-500, #e32652);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+/* Classic autofill forces white inset — break dark teleported overlays */
+.drawer-backdrop[data-theme='dark'] input:-webkit-autofill,
+.drawer-backdrop[data-theme='dark'] input:-webkit-autofill:focus,
+.mem-overlay[data-theme='dark'] input:-webkit-autofill,
+.mem-overlay[data-theme='dark'] input:-webkit-autofill:focus,
+.mem-form-overlay[data-theme='dark'] input:-webkit-autofill,
+.mem-form-overlay[data-theme='dark'] input:-webkit-autofill:focus,
+.confirm-modal-overlay[data-theme='dark'] input:-webkit-autofill,
+.confirm-modal-overlay[data-theme='dark'] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px var(--input-bg, #141414) inset !important;
+  -webkit-text-fill-color: var(--text-main, #efefef) !important;
+}
+
+.app-shell .permission-option input[type='checkbox'] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

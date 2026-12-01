@@ -1,0 +1,126 @@
+import axios from 'axios';
+
+const RETRY_HEADER = 'X-CB-Session-Retry';
+
+function api() {
+  return window.CallbellSessionRecovery || null;
+}
+
+function currentToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function withUpdatedToken(config = {}) {
+  const token = currentToken();
+  const next = { ...config, headers: { ...(config.headers || {}) } };
+
+  if (token) {
+    next.headers['X-CSRF-TOKEN'] = token;
+  }
+
+  if (next.data instanceof FormData) {
+    next.data.set('_token', token);
+  } else if (next.data && typeof next.data === 'object' && !Array.isArray(next.data)) {
+    next.data = { ...next.data, _token: token };
+  }
+
+  return next;
+}
+
+function isExpiryStatus(error) {
+  const status = error?.response?.status;
+  if (status === 419) {
+    return true;
+  }
+
+  const recovery = api();
+  if (!recovery) {
+    return false;
+  }
+
+  const payload = error?.response?.data;
+  const bodyText = typeof payload === 'string'
+    ? payload
+    : (payload?.message || payload?.error || '');
+
+  return recovery.looksLikeSessionExpiry(status, String(bodyText || ''));
+}
+
+let axiosWired = false;
+let inertiaWired = false;
+
+export function setupAxiosSessionRecovery() {
+  const recovery = api();
+  if (!recovery || axiosWired) {
+    return;
+  }
+
+  axiosWired = true;
+  axios.defaults.headers.common['X-Requested-With'] = axios.defaults.headers.common['X-Requested-With'] || 'XMLHttpRequest';
+  const token = currentToken();
+  if (token) {
+    axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
+  }
+
+  axios.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const config = error?.config;
+      if (!config || !isExpiryStatus(error) || config.headers?.[RETRY_HEADER]) {
+        return Promise.reject(error);
+      }
+
+      try {
+        await recovery.refreshCsrfToken();
+        const retryConfig = withUpdatedToken({
+          ...config,
+          headers: {
+            ...(config.headers || {}),
+            [RETRY_HEADER]: '1',
+          },
+        });
+        const response = await axios.request(retryConfig);
+        recovery.notifyRenewed();
+        return response;
+      } catch (e) {
+        recovery.reloadWithNotice('session_expired_reload');
+        return Promise.reject(error);
+      }
+    }
+  );
+}
+
+export async function setupInertiaSessionRecovery() {
+  const recovery = api();
+  if (!recovery || inertiaWired) {
+    return;
+  }
+
+  inertiaWired = true;
+  try {
+    const { Inertia } = await import('@inertiajs/inertia');
+    Inertia.on('invalid', (event) => {
+      const response = event.detail?.response;
+      if (response?.status !== 419) {
+        return;
+      }
+
+      event.preventDefault();
+      recovery.recover({
+        reasonKey: 'csrf_expired_reload',
+        preferReload: true,
+      });
+    });
+  } catch (e) {
+    inertiaWired = false;
+  }
+}
+
+export function setupSessionRecovery({ inertia = true } = {}) {
+  setupAxiosSessionRecovery();
+  if (inertia) {
+    void setupInertiaSessionRecovery();
+  }
+}
+
+export default setupSessionRecovery;

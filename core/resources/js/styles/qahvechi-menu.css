@@ -1,0 +1,342 @@
+/* Qahvechi private theme: welcome only.
+   Menu chrome (browse, cards, dock, sheets) uses the modern theme. */
+
+html[data-private-template="qahvechi"] .mm-app .qh-welcome,
+html[data-private-template="qahvechi"] .mm-app .qh-welcome * {
+  font-family: 'Darvish', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+
+html.qh-welcome-lock,
+html.qh-welcome-lock body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: var(--qh-bg, #102A1E) !important;
+  color: #F5F0E8;
+}
+
+.qh-welcome {
+  --qh-ease: cubic-bezier(.22, 1, .36, 1);
+  --qh-welcome-ink: #F5F0E8;
+  --qh-welcome-muted: rgba(245, 240, 232, .72);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  overflow: hidden;
+  color: var(--qh-welcome-ink);
+  background-color: var(--qh-bg, #102A1E);
+  background-image: none;
+}
+
+.qh-welcome__skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  color: var(--qh-welcome-ink);
+}
+
+.qh-welcome-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.qh-welcome-skeleton__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.qh-welcome-skeleton__logo {
+  width: min(72vw, 420px);
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  margin-top: -4.5vh;
+  transform: translateY(-2.5vh);
+}
+
+.qh-welcome-skeleton__copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto 0;
+  padding: 0 clamp(1.25rem, 5vw, 2rem) .45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+}
+
+.qh-welcome-skeleton__line {
+  height: 1.15rem;
+  width: min(62%, 13rem);
+  border-radius: .65rem;
+}
+
+.qh-welcome-skeleton__line--sub {
+  height: .85rem;
+  width: min(78%, 16rem);
+  opacity: .75;
+}
+
+.qh-welcome-skeleton__cta {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - (2 * clamp(1.25rem, 5vw, 2rem)));
+  max-width: 28rem;
+  height: 3.35rem;
+  margin: 1rem clamp(1.25rem, 5vw, 2rem) calc(1.35rem + env(safe-area-inset-bottom, 0px)) auto;
+  border-radius: 18px;
+}
+
+.qh-skel {
+  background: linear-gradient(90deg, rgba(245, 240, 232, .08) 0%, rgba(245, 240, 232, .18) 45%, rgba(245, 240, 232, .08) 100%);
+  background-size: 200% 100%;
+  animation: qh-skel-shimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes qh-skel-shimmer {
+  0% { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.qh-welcome__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity .45s var(--qh-ease);
+  pointer-events: none;
+}
+
+.qh-welcome__stage.is-visible {
+  opacity: 1;
+}
+
+.qh-logo-video {
+  position: relative;
+  width: min(78vw, 420px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  margin-top: -4.5vh;
+  transform: translateY(-2.5vh);
+  isolation: isolate;
+}
+
+.qh-logo-video__el,
+.qh-logo-video__freeze,
+.qh-logo-video__canvas {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+.qh-logo-video__canvas {
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
+  /* Avoid extra letterboxing on top of our own containBox draw. */
+  object-fit: fill;
+}
+
+.qh-logo-video__el {
+  opacity: 1;
+  transition: opacity .25s ease;
+}
+
+.qh-logo-video.is-keyed .qh-logo-video__el {
+  /* Keep intrinsic decode size; park off-screen without forcing 320² CSS box
+     (that made Safari canvas frames look smaller than the freeze PNG). */
+  position: fixed;
+  left: -120vw;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.qh-logo-video.is-frozen .qh-logo-video__el {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Keyed Safari: keep last keyed canvas frame — swapping to the square freeze
+   PNG in a different layout caused a sudden size jump. */
+.qh-logo-video.is-keyed.is-frozen .qh-logo-video__canvas {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+}
+
+.qh-logo-video.is-keyed.is-frozen .qh-logo-video__freeze {
+  display: none;
+  opacity: 0;
+}
+
+.qh-logo-video:not(.is-keyed).is-frozen .qh-logo-video__canvas {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.qh-logo-video__freeze {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.qh-logo-video.is-frozen .qh-logo-video__freeze,
+.qh-logo-video__freeze.is-shown {
+  opacity: 1;
+}
+
+.qh-logo-video.is-keyed.is-frozen .qh-logo-video__freeze,
+.qh-logo-video.is-keyed.is-frozen .qh-logo-video__freeze.is-shown {
+  opacity: 0;
+}
+
+.qh-welcome__copy {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  margin-inline: auto 0;
+  padding: 0 clamp(1.25rem, 5vw, 2rem) .35rem;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .4s var(--qh-ease), transform .4s var(--qh-ease);
+  pointer-events: none;
+  min-height: 4.6em;
+}
+
+.qh-welcome__copy.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.qh-welcome__line {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.qh-welcome__line--1 {
+  font-size: clamp(1.15rem, 4.6vw, 1.45rem);
+  color: var(--qh-welcome-ink);
+  letter-spacing: .01em;
+}
+
+.qh-welcome__line--2 {
+  margin-top: .35rem;
+  font-size: clamp(.92rem, 3.6vw, 1.08rem);
+  color: var(--qh-welcome-muted);
+  min-height: 1.55em;
+}
+
+.qh-welcome__cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: .95em;
+  margin-inline-start: .1em;
+  vertical-align: -.08em;
+  background: currentColor;
+  opacity: .45;
+  border-radius: 1px;
+  animation: qh-welcome-caret 1.05s steps(1, end) infinite;
+}
+
+.qh-welcome__line--2 .qh-welcome__cursor {
+  opacity: .4;
+}
+
+@keyframes qh-welcome-caret {
+  0%, 46% { opacity: .45; }
+  47%, to { opacity: 0; }
+}
+
+.qh-welcome__cta-wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 1rem clamp(1.25rem, 5vw, 2rem) calc(1.35rem + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  transform: translateY(110%);
+  transition: opacity .28s var(--qh-ease), transform .28s var(--qh-ease);
+}
+
+.qh-welcome__cta-wrap.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.qh-welcome__cta {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  border: 1px solid rgba(245, 240, 232, .14);
+  border-radius: 12px;
+  padding: .95rem 1.25rem;
+  background: #274338ab;
+  color: #F5F0E8;
+  font-family: 'Darvish', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, filter .2s ease, background .2s ease;
+}
+
+.qh-welcome__cta:hover {
+  filter: brightness(1.08);
+  background: #245843;
+}
+
+.qh-welcome__cta:active {
+  transform: scale(.975);
+  filter: brightness(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-skel {
+    animation: none;
+  }
+
+  .qh-welcome__copy,
+  .qh-welcome__cta-wrap,
+  .qh-welcome__stage {
+    transition: none;
+  }
+
+  .qh-welcome__copy,
+  .qh-welcome__cta-wrap {
+    transform: none;
+  }
+
+  .qh-welcome__cursor {
+    display: none;
+    animation: none;
+  }
+}

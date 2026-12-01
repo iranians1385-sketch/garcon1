@@ -1,0 +1,6 @@
+/*
+Theme Name: Kohan Private Theme
+Theme URI: https://garcon.ir/
+Author: Garcon
+Description: Light indigo and white private cafe menu theme for Kohan.
+*/

@@ -1,0 +1,410 @@
+/**
+ * Multi-turn dialog manager (slot filling) for the voice assistant.
+ *
+ *   const dm = createDialog({ nlu, getCtx, lookupCustomers });
+ *   let r = await dm.handle('سفارش لاته میز چهار');      // → { reply, ask?, ready?, cmd }
+ *   r = await dm.handle('بزرگ');                          // answers the pending question
+ *
+ * Every intent declares its slots in INTENT_SCHEMAS (docs/VOICE-ASSISTANT.md lists them all).
+ * A slot has: required(cmd, ctx) → bool, filled(cmd) → bool, ask(cmd, ctx) → {prompt, chips[], kind},
+ * and accept(cmd, text, parsed, ctx) → true when the answer filled it. The manager asks for the first
+ * unfilled required slot, accepts answers or corrections («نه میز پنج»), and returns `ready` when the
+ * command is complete; the UI then shows the confirmation card and the executor runs it through the
+ * panel's own endpoints. Nothing is ever executed without an explicit «تایید».
+ *
+ * Adding an action: add an INTENTS entry in nlu.js (phrases), a schema here, and a planner in executor.js.
+ */
+import { faDigits, normalizeFa, parseAmountIn, parseDigitString, normalizeMobile, parseNumberAt } from './text.js';
+import { PAYMENT_METHODS, detectPaymentMethods } from './nlu.js';
+
+const N = (s) => normalizeFa(s);
+const money = (v) => faDigits(Math.round(Number(v) || 0).toLocaleString('en-US'));
+const CANCEL_RE = /^(لغو|بیخیال|ولش کن|کنسل|هیچی|منصرف شدم)( |$)/;
+const SKIP_RE = /(^| )(بدون مشتری|مشتری نداره|نمیخواد|نمی خواد|نمیخوام|نمی خوام|رد کن|ردش کن|رد|بعدا|لازم نیست|ندارد|نداره|نداریم|بی مشتری|نه|نخیر|خیر|بیخیال|بی خیال|ولش|ولش کن|هیچی|بدون|مهم نیست|نپرس)( |$)/;
+const SKIPPABLE_SLOTS = new Set(['customer', 'customer_pick']);
+const PAYMENT_STEPS = ['awaiting_payment', 'unpaid'];
+
+const tokensOf = (text) => N(text).split(' ').filter(Boolean);
+
+/* ------------------------------------------------------------------ slots */
+
+const slotTable = {
+  required: (cmd) => !cmd.target && !cmd.table?.number,
+  filled: (cmd) => Boolean(cmd.target || (cmd.table && !cmd.table.invalid)),
+  ask: (cmd, ctx) => ({
+    kind: 'table',
+    prompt: cmd.table?.invalid ? `میز ${faDigits(cmd.table.number)} در این شعبه نیست؛ کدام میز؟` : 'برای کدام میز؟',
+    chips: tableChips(ctx, cmd),
+  }),
+  accept(cmd, text, parsed, ctx, nlu) {
+    let t = parsed.table;
+    if (!t) { const n = parseNumberAt(tokensOf(text), 0); if (n) t = nlu.resolveTableNumber(n.value, ctx.orders || []); }
+    if (!t || t.invalid) return false;
+    setTable(cmd, t, ctx);
+    return true;
+  },
+};
+
+/** «کروسان» with several croissants → «کدوم کروسان؟» (chips + voice: «شکلاتی», «اولی», «دو») */
+const slotItem = {
+  required: (cmd) => (cmd.items || []).some((i) => i.ambiguous && i.candidates?.length > 1),
+  filled: (cmd) => !(cmd.items || []).some((i) => i.ambiguous && i.candidates?.length > 1),
+  ask(cmd) {
+    const idx = cmd.items.findIndex((i) => i.ambiguous && i.candidates?.length > 1);
+    const it = cmd.items[idx];
+    const word = String(it.heard || it.name).trim();
+    return {
+      kind: 'item', itemIndex: idx,
+      prompt: `کدوم ${word}؟`,
+      chips: it.candidates.map((c, k) => ({ label: c.name, value: k })),
+    };
+  },
+  accept(cmd, text, parsed, ctx, nlu, ask) {
+    const it = cmd.items[ask.itemIndex];
+    if (!it) return false;
+    const k = typeof ask.value === 'number' ? ask.value : nlu.answerItem(it, text);
+    const c = k === null || k === undefined ? null : it.candidates[k];
+    if (!c) return false;
+    const fresh = nlu.itemFor(c.menuId, it.qty);
+    if (!fresh) return false;
+    Object.assign(fresh, { qtyGiven: it.qtyGiven, heard: it.heard, ambiguous: false, candidates: it.candidates, chosenBy: typeof ask.value === 'number' ? 'tap' : 'voice' });
+    cmd.items[ask.itemIndex] = fresh;
+    cmd.issues = (cmd.issues || []).filter((x) => x !== 'ambiguous_item' || cmd.items.some((i) => i.ambiguous));
+    return true;
+  },
+};
+
+const slotChoices = {
+  required: (cmd) => (cmd.items || []).some((i) => i.complete === false),
+  filled: (cmd) => !(cmd.items || []).some((i) => i.complete === false),
+  ask(cmd) {
+    const idx = cmd.items.findIndex((i) => i.complete === false);
+    const it = cmd.items[idx]; const g = it.groups.find((x) => x.missing);
+    return { kind: 'choice', itemIndex: idx, groupId: g.id, prompt: `کدوم ${g.title}؟${cmd.items.length > 1 ? ` (${it.name})` : ''}`, chips: g.options.filter((o) => o.enabled).map((o) => ({ label: o.label + (o.delta ? ` +${money(o.delta)}` : ''), value: o.idx })) };
+  },
+  accept(cmd, text, parsed, ctx, nlu, ask) {
+    const it = cmd.items[ask.itemIndex];
+    const opt = typeof ask.value === 'number' ? ask.value : nlu.answerGroup(it, ask.groupId, text);
+    if (opt === null || opt === undefined) return false;
+    nlu.configure(it, { picks: { ...it.picks, [ask.groupId]: opt } });
+    return true;
+  },
+};
+
+const slotCustomer = {
+  // asked once for new orders when the venue wants customer info (setting), skippable
+  required: (cmd, ctx) => ctx.askCustomer && !cmd.target && !cmd.customerAsked,
+  filled: (cmd) => Boolean(cmd.customer || cmd.customerSkipped),
+  ask: () => ({ kind: 'customer', prompt: 'اسم یا شماره مشتری؟ (اختیاری — «رد کن»)', chips: [{ label: 'رد کن', value: 'skip' }] }),
+  async accept(cmd, text, parsed, ctx, nlu, ask, hooks) {
+    cmd.customerAsked = true;
+    if (ask.value === 'skip' || SKIP_RE.test(N(text))) { cmd.customerSkipped = true; return true; }
+    if (ask.value && typeof ask.value === 'object') { cmd.customer = ask.value; return true; }
+    return resolveCustomer(cmd, text, parsed, hooks);
+  },
+};
+
+const slotCustomerPick = {
+  required: (cmd) => Boolean(cmd.customerCandidates?.length),
+  filled: () => false,
+  ask: (cmd) => ({
+    kind: 'customer_pick',
+    prompt: cmd.customerCandidates.length === 1
+      ? `مشتری باشگاه: ${cmd.customerCandidates[0].name || 'بی‌نام'} (${faDigits(cmd.customerCandidates[0].phone || '')})؛ همین است؟`
+      : 'کدام مشتری؟',
+    chips: [...cmd.customerCandidates.map((c) => ({ label: `${c.name || 'بی‌نام'} ${faDigits(c.phone || '')}`, value: c })), { label: 'مشتری جدید', value: 'new' }],
+  }),
+  accept(cmd, text, parsed, ctx, nlu, ask) {
+    const c = cmd.customerCandidates;
+    let pick = ask.value && typeof ask.value === 'object' ? ask.value : null;
+    if (!pick && parsed.slots?.yes && c.length === 1) pick = c[0];
+    if (!pick) { const ord = parseNumberAt(tokensOf(text).map((w) => w.replace(/ی$/, '')), 0); if (ord?.ordinal && c[ord.value - 1]) pick = c[ord.value - 1]; }
+    if (pick) { cmd.customer = { name: pick.name || '', phone: pick.phone || '', loyalty: true, id: pick.id ?? null }; cmd.customerCandidates = null; return true; }
+    if (ask.value === 'new' || parsed.slots?.no) { cmd.customer = cmd.customerDraft || null; cmd.customerCandidates = null; if (!cmd.customer) cmd.customerSkipped = true; return true; }
+    return false;
+  },
+};
+
+const slotPayMethod = {
+  required: () => true,
+  filled: (cmd) => Boolean(cmd.tenders?.length),
+  ask: (cmd) => ({
+    kind: 'method',
+    prompt: cmd.splitMode
+      ? `پرداخت ترکیبی ${money(cmd.target?.collectible)} تومان: مبلغ هر روش را بگویید؛ مثلاً «صد هزار نقد، بقیه کارت». یا یک روش را لمس کنید.`
+      : `${cmd.payUnclear ? `«${cmd.payUnclear}» را مطمئن نیستم. ` : ''}مبلغ ${money(cmd.target?.collectible)} تومان؛ چطور پرداخت شد؟`,
+    chips: [...PAYMENT_METHODS.map((m) => ({ label: m.label, value: m.key })), { label: 'ترکیبی', value: 'split' }],
+  }),
+  accept(cmd, text, parsed, ctx, nlu, ask) {
+    if (ask.value === 'split') { cmd.splitMode = true; return false; }
+    if (ask.value) cmd.splitMode = false; // an explicit tap = that method for the whole amount
+    const methods = ask.value ? [{ key: ask.value }] : (parsed.slots?.methods || detectPaymentMethods(tokensOf(text)));
+    return buildTenders(cmd, methods, tokensOf(text));
+  },
+};
+
+const slotOpenAccount = {
+  required: (cmd) => (cmd.tenders || []).some((t) => t.method === 'open_account'),
+  filled: (cmd) => Boolean(cmd.openAccount?.customer_name || cmd.openAccount?.phone),
+  ask: (cmd) => ({ kind: 'open_account', prompt: 'حساب باز به نام چه کسی؟ (اسم یا شماره)', chips: cmd.target?.customer_name && !/بدون اطلاعات/.test(cmd.target.customer_name) ? [{ label: cmd.target.customer_name, value: 'order' }] : [] }),
+  async accept(cmd, text, parsed, ctx, nlu, ask, hooks) {
+    if (ask.value === 'order') { cmd.openAccount = { customer_name: cmd.target.customer_name || '', phone: cmd.target.phone_number || '' }; return true; }
+    const tmp = {};
+    const ok = await resolveCustomer(tmp, text, parsed, hooks);
+    const c = tmp.customer || tmp.customerCandidates?.[0];
+    if (!ok && !c) return false;
+    cmd.openAccount = { customer_name: c?.name || '', phone: c?.phone || '' };
+    return Boolean(cmd.openAccount.customer_name || cmd.openAccount.phone);
+  },
+};
+
+const slotNote = {
+  required: () => true,
+  filled: (cmd) => Boolean(cmd.slots?.note),
+  ask: () => ({ kind: 'text', prompt: 'چه یادداشتی بنویسم؟', chips: [] }),
+  accept(cmd, text) { const t = String(text || '').trim(); if (!t) return false; cmd.slots = { ...cmd.slots, note: t }; return true; },
+};
+
+const slotToTable = {
+  required: () => true,
+  filled: (cmd) => Boolean(cmd.slots?.toTable && !cmd.slots.toTable.invalid),
+  ask: (cmd, ctx) => ({ kind: 'table', prompt: 'به کدام میز منتقل شود؟', chips: tableChips(ctx, cmd) }),
+  accept(cmd, text, parsed, ctx, nlu) {
+    let t = parsed.table;
+    if (!t) { const n = parseNumberAt(tokensOf(text), 0); if (n) t = nlu.resolveTableNumber(n.value, ctx.orders || []); }
+    if (!t || t.invalid) return false;
+    cmd.slots = { ...cmd.slots, toTable: t };
+    return true;
+  },
+};
+
+const slotOrder = {
+  // an existing order is needed (status, pay, note, move, customer on existing)
+  required: () => true,
+  filled: (cmd) => Boolean(cmd.target && !cmd.target.missing),
+  ask: (cmd, ctx) => ({ kind: 'table', prompt: cmd.table ? `برای ${cmd.table.label} سفارش فعالی نیست؛ کدام میز؟` : 'کدام میز یا سفارش؟', chips: activeTableChips(ctx) }),
+  accept(cmd, text, parsed, ctx, nlu) {
+    let t = parsed.table;
+    if (!t) { const n = parseNumberAt(tokensOf(text), 0); if (n) t = nlu.resolveTableNumber(n.value, ctx.orders || []); }
+    if (!t) return false;
+    setTable(cmd, t, ctx);
+    return Boolean(cmd.target);
+  },
+};
+
+/** Intent → ordered slot list. */
+export const INTENT_SCHEMAS = {
+  add_items: { slots: [['table', slotTable], ['item', slotItem], ['choices', slotChoices], ['customer', slotCustomer], ['customer_pick', slotCustomerPick]] },
+  pay: { slots: [['order', slotOrder], ['method', slotPayMethod], ['open_account', slotOpenAccount]] },
+  set_customer: { slots: [['order', slotOrder], ['customer', { ...slotCustomer, required: (cmd) => !cmd.customerCandidates?.length }], ['customer_pick', slotCustomerPick]] },
+  note: { slots: [['order', slotOrder], ['note', slotNote]] },
+  move_table: { slots: [['order', slotOrder], ['to_table', slotToTable]] },
+  send_prep: { slots: [['order', slotOrder]] },
+  mark_ready: { slots: [['order', slotOrder]] },
+  complete: { slots: [['order', slotOrder]] },
+  next_step: { slots: [['order', slotOrder]] },
+  status: { slots: [['order', slotOrder]] },
+  remove_items: { slots: [['order', slotOrder], ['item', slotItem]] },
+  cancel_order: { slots: [['order', slotOrder]] },
+  resolve_call: { slots: [] },
+};
+
+/* ------------------------------------------------------------------ helpers */
+
+function tableChips(ctx, cmd) {
+  const list = (ctx.tables || []).map((t) => ({ label: t.label || `میز ${faDigits(t.number)}`, value: t }));
+  const sug = cmd?.table?.suggestions || [];
+  return list.sort((a, b) => (sug.includes(Number(b.value.number)) - sug.includes(Number(a.value.number)))).slice(0, 20);
+}
+function activeTableChips(ctx) {
+  return (ctx.orders || []).filter((o) => o.type === 'on-table').slice(0, 16)
+    .map((o) => ({ label: `${o.table_label || `میز ${faDigits(o.table_number)}`} · #${faDigits(o.id)}`, value: { order: o } }));
+}
+function setTable(cmd, t, ctx) {
+  if (t.order) { cmd.target = t.order; cmd.table = { number: t.order.table_number, label: t.order.table_label || `میز ${t.order.table_number}`, table: null }; return; }
+  const table = t.table && t.label ? t : { number: Number(t.number ?? t.legacy_number ?? 0) || null, label: t.label || `میز ${t.number}`, table: t.id ? t : null };
+  cmd.table = table;
+  const on = (ctx.orders || []).filter((o) => o.type === 'on-table' && ((table.table && Number(o.table_id) === Number(table.table.id)) || (table.number && Number(o.table_number) === Number(table.number))));
+  cmd.target = on.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
+  cmd.issues = (cmd.issues || []).filter((x) => !['no_target', 'table_invalid', 'table_uncertain'].includes(x));
+}
+
+async function resolveCustomer(cmd, text, parsed, hooks) {
+  const toks = tokensOf(text);
+  const phone = parsed.slots?.phone || normalizeMobile(parseDigitString(toks));
+  const name = parsed.slots?.name || (!phone && !/\d/.test(text) ? String(text).replace(/^(اسمش|به اسم|اسم|آقای|خانم)\s*/, '').trim() : '');
+  const q = phone || name;
+  if (!q) return false;
+  cmd.customerDraft = { name: phone ? '' : name, phone: phone || '' };
+  const found = hooks?.lookupCustomers ? await hooks.lookupCustomers(q).catch(() => []) : [];
+  if (found.length) { cmd.customerCandidates = found.slice(0, 4); return true; }
+  cmd.customer = { ...cmd.customerDraft, loyalty: false };
+  return true;
+}
+
+const PAY_VOCAB = new Set(['نصف', 'نصفش', 'بقیه', 'بقیش', 'باقیش', 'مابقی', 'ترکیبی', 'هزار', 'میلیون', 'تومن', 'تومان', 'تومنش', 'به', 'و', 'با', 'هم', 'رو', 'را', 'پرداخت', 'شد', 'کرد', 'حساب', 'داد', 'دادن', 'کردن', 'تا']);
+PAYMENT_METHODS.forEach((m) => [m.label, ...m.words].forEach((w) => N(w).split(' ').forEach((x) => PAY_VOCAB.add(x))));
+/** Words of a payment sentence the parser could not place, minus payment vocabulary and numbers. */
+function payResidue(unknown) {
+  const toks = tokensOf(unknown.join(' '));
+  const left = [];
+  for (let i = 0; i < toks.length; i++) {
+    if (PAY_VOCAB.has(toks[i])) continue;
+    const n = parseNumberAt(toks, i);
+    if (n) { i += n.length - 1; continue; }
+    left.push(toks[i]);
+  }
+  return left.join(' ');
+}
+
+/** Fill tenders from spoken methods/amounts. Single method → whole amount; split → amounts. */
+function buildTenders(cmd, methods, toks) {
+  const total = Number(cmd.target?.collectible || 0);
+  if (!methods.length) return false;
+  const said = toks.join(' ');
+  // never turn a half-heard split into a full single payment («نصفش نقد نصفش کرد» → ask, not 100% cash)
+  const splitWords = /(نصف|بقیه|بقیش|باقیش|ترکیبی|قسمتی|مابقی)/.test(said);
+  if (methods.length === 1 && splitWords) { cmd.splitMode = true; return false; }
+  if (methods.length === 1 && !cmd.splitMode) {
+    cmd.tenders = [{ method: methods[0].key, amount: total }];
+    return true;
+  }
+  // «صد هزار نقد بقیه کارت», «نصفش نقد نصفش کارت»
+  const norm = toks.join(' ');
+  if (/نصف/.test(norm) && methods.length === 2) {
+    const a = Math.round(total / 2);
+    cmd.tenders = [{ method: methods[0].key, amount: a }, { method: methods[1].key, amount: total - a }];
+    return true;
+  }
+  // skip small numbers (table numbers, «دو تا»): a spoken amount is at least 1000 toman
+  let amt = null;
+  for (let from = 0; from < toks.length;) { const a = parseAmountIn(toks, from); if (!a) break; if (a.value >= 1000) { amt = a; break; } from = a.start + a.length; }
+  if (amt && methods.length >= 2 && amt.value < total) {
+    // the amount belongs to the method spoken right after (or before) it
+    const firstIsAmount = methods[0];
+    cmd.tenders = [{ method: firstIsAmount.key, amount: amt.value }, { method: methods[1].key, amount: total - amt.value }];
+    return true;
+  }
+  cmd.splitMode = true;
+  return false;
+}
+
+/* ------------------------------------------------------------------ manager */
+
+export function createDialog({ nlu, getCtx, lookupCustomers, settings = {} }) {
+  let state = null; // { cmd, ask: {slot, ...} }
+  const hooks = { lookupCustomers };
+
+  function schemaOf(cmd) { return INTENT_SCHEMAS[cmd.intent] || { slots: [] }; }
+
+  function nextAsk(cmd, ctx) {
+    for (const [name, slot] of schemaOf(cmd).slots) {
+      if (slot.required(cmd, ctx) && !slot.filled(cmd, ctx)) return { slot: name, ...slot.ask(cmd, ctx) };
+    }
+    return null;
+  }
+
+  async function prefill(cmd, ctx) {
+    // slots given in the first sentence («پرداخت شد میز چهار با کارت», «مشتری میز ۴ شماره ۰۹۱۲…»)
+    if (cmd.intent === 'pay' && cmd.target) {
+      cmd.target = { ...cmd.target, collectible: cmd.target.collectible ?? cmd.target.price };
+      // half-understood payment sentence → ask, never record a guess
+      const unclear = payResidue(cmd.unknown || []);
+      if (unclear) cmd.payUnclear = unclear;
+      else if (cmd.slots?.methods?.length) buildTenders(cmd, cmd.slots.methods, tokensOf(cmd.text));
+    }
+    if ((cmd.intent === 'set_customer' || cmd.intent === 'add_items') && (cmd.slots?.phone || cmd.slots?.name)) {
+      cmd.customerAsked = true;
+      await resolveCustomer(cmd, cmd.text, cmd, hooks);
+    }
+  }
+
+  function result(cmd, ctx, extra = {}) {
+    const ask = nextAsk(cmd, ctx);
+    state = ask ? { cmd, ask } : { cmd, ask: null };
+    if (ask) return { cmd, ask, reply: ask.prompt, ...extra };
+    return { cmd, ready: true, ...extra };
+  }
+
+  /** New utterance or answer. `choice` = a tapped chip value. */
+  async function handle(text, { meta = {}, choice, parsed: preParsed } = {}) {
+    const ctx = { ...getCtx(), askCustomer: settings.askCustomer };
+    const norm = N(text || '');
+    // «نه / بیخیال / رد کن» to the OPTIONAL customer question skips it – it must not cancel the order
+    const skipping = state?.ask && SKIPPABLE_SLOTS.has(state.ask.slot) && !choice && SKIP_RE.test(norm) && !/\d/.test(norm)
+      && !/(^| )(لغو|کنسل)( |$)/.test(norm);
+    if (!choice && !skipping && CANCEL_RE.test(norm)) { state = null; return { cancelled: true, reply: 'باشه، لغو شد.' }; }
+    if (skipping) {
+      const { cmd } = state;
+      cmd.customerAsked = true; cmd.customerSkipped = true; cmd.customerCandidates = null;
+      if (state.ask.slot === 'customer_pick') cmd.customer = cmd.customerDraft?.phone ? { ...cmd.customerDraft, loyalty: false } : null;
+      return result(cmd, ctx, { skipped: true });
+    }
+
+    if (state?.ask) {
+      const { cmd, ask } = state;
+      const parsed = text ? nlu.parse(text, { orders: ctx.orders, currentOrderId: meta.currentOrderId }) : { slots: {} };
+      // a full new command in the middle of a question starts over (unless it is a correction)
+      const isCorrection = /^(نه|نخیر|اشتباه)( |$)/.test(norm);
+      if (!choice && !isCorrection && parsed.intent !== 'unknown' && parsed.intent !== cmd.intent && parsed.items.length) return start(parsed, ctx);
+      if (isCorrection) return correct(cmd, parsed, ctx);
+      const slot = schemaOf(cmd).slots.find(([n]) => n === ask.slot)?.[1];
+      const ok = slot ? await slot.accept(cmd, text, parsed, ctx, nlu, { ...ask, value: choice }, hooks) : false;
+      if (!ok) {
+        const again = nextAsk(cmd, ctx) || ask;
+        state = { cmd, ask: again };
+        return { cmd, ask: again, reply: cmd.splitMode && ask.slot === 'method' ? 'مبلغ هر روش را بگویید؛ مثلاً «صد هزار نقد، بقیه کارت».' : `متوجه نشدم. ${again.prompt}`, retry: true };
+      }
+      return result(cmd, ctx);
+    }
+    // the UI passes its n-best-rescored parse so hypothesis choice and «askPriced» stay in one place
+    const parsed = preParsed || nlu.parse(text, { orders: ctx.orders, currentOrderId: meta.currentOrderId, sttConfidence: meta.sttConfidence });
+    if (state?.cmd && /^(نه|نخیر|اشتباه)( |$)/.test(norm)) return correct(state.cmd, parsed, ctx);
+    return start(parsed, ctx);
+  }
+
+  async function start(parsed, ctx) {
+    const cmd = parsed;
+    if (cmd.target && cmd.intent === 'pay') cmd.target = { ...cmd.target };
+    await prefill(cmd, ctx);
+    if (cmd.intent === 'unknown') { state = null; return { cmd, unknown: true, reply: 'متوجه نشدم. مثلاً بگویید «میز چهار دو تا لاته» یا «میز پنج پرداخت شد».' }; }
+    // status flows that hit the payment step become a payment dialog («آماده‌سازی» on an unpaid order)
+    if (['send_prep', 'next_step', 'complete'].includes(cmd.intent) && cmd.target && PAYMENT_STEPS.includes(cmd.target.status)) {
+      cmd.afterPayIntent = cmd.intent; cmd.intent = 'pay';
+      cmd.target = { ...cmd.target, collectible: cmd.target.collectible ?? cmd.target.price };
+      return result(cmd, ctx, { note: 'این سفارش هنوز پرداخت نشده؛ اول پرداخت ثبت شود.' });
+    }
+    return result(cmd, ctx);
+  }
+
+  /** «نه میز پنج», «نه سه تا», «نه بزرگ», «نه نقدی» → patch the current command, keep the rest. */
+  function correct(cmd, parsed, ctx) {
+    let changed = false;
+    if (parsed.table && !parsed.table.invalid) { setTable(cmd, parsed.table, ctx); changed = true; }
+    if (parsed.items.length) {
+      cmd.items = parsed.items; changed = true;
+    } else {
+      const toks = tokensOf(parsed.text).filter((w) => !['نه', 'نخیر', 'اشتباه'].includes(w));
+      const n = parseNumberAt(toks, 0);
+      if (n && !parsed.table && cmd.items?.length === 1) { cmd.items[0].qty = Math.min(99, n.value); changed = true; }
+      // option words for the (single / last) item
+      const it = cmd.items?.[cmd.items.length - 1];
+      if (it && !changed) { const before = JSON.stringify(it.picks); nlu.configure(it, {}); const left = nlu.applyAttrsPublic?.(it, toks); if (JSON.stringify(it.picks) !== before || (left && left.length < toks.length)) changed = true; }
+    }
+    if (parsed.slots?.methods?.length && cmd.intent === 'pay') { cmd.tenders = null; buildTenders(cmd, parsed.slots.methods, tokensOf(parsed.text)); changed = true; }
+    if (parsed.slots?.phone || parsed.slots?.name) { cmd.customer = null; cmd.customerCandidates = null; changed = true; }
+    if (!changed) { state = { cmd, ask: state?.ask || null }; return { cmd, ask: state.ask, reply: 'چه چیزی را عوض کنم؟ مثلاً «نه، میز پنج» یا «نه، سه تا».', retry: true }; }
+    return result(cmd, ctx, { corrected: true });
+  }
+
+  return {
+    handle,
+    get state() { return state; },
+    get pending() { return state?.ask || null; },
+    reset() { state = null; },
+    /** UI edits (chips on the card) update the same command */
+    setCommand(cmd) { state = { cmd, ask: null }; },
+    /** After card edits: what is still missing (customer, …)? */
+    resume(cmd) { return result(cmd, { ...getCtx(), askCustomer: settings.askCustomer }); },
+  };
+}

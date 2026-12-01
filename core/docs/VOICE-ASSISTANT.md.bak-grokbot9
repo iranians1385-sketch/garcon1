@@ -1,0 +1,281 @@
+# Garcon waiter voice assistant (دستیار صوتی گارسون)
+
+This assistant runs on the Floor (`/garcon/{id}`) and Orders pages. It is free, works offline after the first load, and uses no server GPU and no paid AI.
+
+## Architecture
+
+```
+mic → AudioWorklet (16-bit float chunks, energy VAD) ─┐
+                                                      ├─ Vosk WASM in a Web Worker (vosk-browser 0.0.8)
+model (assets/voice/*.vmodel, ~53 MB, IndexedDB cache)┘   + runtime grammar (menu, tables, numbers, verbs)
+          │ text
+          ▼
+resources/js/voice/nlu.js        deterministic Persian intent engine (no ML): items, quantities, variants, table, order id, context
+resources/js/voice/executor.js   builds a previewable plan and runs it through the EXISTING endpoints
+          │                      (venues.createOrder / venues.updateOrder / venues.updateOrderStatus / venues.deleteOrder)
+          ▼
+VoiceAssistant.vue               orb, push-to-talk, confirmation card, undo, errors
+backend (thin)                   GET  garcon/{restaurant}/voice/context  → menu, tables, active orders, journeys, permissions, URLs
+                                 POST garcon/{restaurant}/voice/log      → audit log (laravel.log, "[voice-assistant]")
+```
+
+* Speech recognition and NLU both run **on the device**. Audio never leaves the browser.
+* All business rules stay server-side: prices, journeys, payments, permissions and service fees. Voice cannot record payments or cancel a whole order. It points the waiter to the order card instead.
+* Mutations always show a confirmation card. Auto-confirm (3 s) is opt-in in ⚙️. Undo is available for 8 s.
+* The optional Web Speech fallback (Chrome/Edge cloud) is **off by default**.
+
+## Using it
+
+* Tap the orb (bottom-left) and speak. Recording stops on silence.
+* Or hold the orb, or hold **Alt+V**, for push-to-talk.
+* `Enter` confirms, `Esc` cancels, and you can also type a command.
+* Examples:
+  * «برای میز چهار دو تا لاته اضافه کن»
+  * «میز شش سه تا کروسان شکلاتی»
+  * «سفارش میز سه رو بفرست برای آماده‌سازی»
+  * «وضعیت سفارش میز پنج رو بگو»
+  * «یک اسپرسو به این سفارش اضافه کن» (needs an open order sheet or edit modal)
+  * «لاته رو از سفارش میز چهار حذف کن»
+  * «سفارش ۴۹۲ آماده شد»
+
+## Adding a command
+
+1. Add the intent to `INTENTS` in `resources/js/voice/nlu.js` (id, label, trigger phrases). If needed, add a rule in `detectIntent()`.
+2. Add a planner with the same id in `executor.js` (`planners`). It returns `{ kind, title, verb, lines, speak, run(freshCtx) → { undo } }` and must call an existing endpoint.
+3. Add phrasings to `tests/js/voice/nlu.test.js` and run `npm test` (Vitest).
+
+New words in phrases, menu names, variant labels and table names go into the recognizer grammar automatically.
+
+## Model hosting
+
+* File: `assets/voice/vosk-model-small-fa-0.42.vmodel`. This is the official `vosk-model-small-fa-0.42` zip (Apache-2.0, alphacephei.com/vosk/models) repacked as tar.gz.
+* The `.vmodel` extension is deliberate. Download managers common in Iran (IDM) intercept `*.tar.gz` and `*.zip` requests from the browser and return an empty `204`, which breaks loading.
+* `push.sh` deploys it with the rest of the project. You can override it with `VOICE_MODEL_URL` (a CDN, same-origin or CORS-enabled) and `VOICE_MODEL_VERSION`.
+* **Rename the file whenever its content changes.** The worker caches by URL, permanently, in IndexedDB.
+* nginx (add to `deploy/cloud/nginx-garcon.conf` server block):
+
+```nginx
+location ^~ /assets/voice/ {
+    types { application/octet-stream vmodel; }
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    gzip off;            # already compressed
+    access_log off;
+    try_files $uri =404;
+}
+```
+
+## Mobile app (Capacitor)
+
+`mobile/android/app/src/main/AndroidManifest.xml` now declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`. Capacitor's `BridgeWebChromeClient` then asks for the runtime permission on the first mic tap.
+
+**Remaining step:** rebuild and publish the APK (`cd mobile && npx cap sync android`, then build the release in Android Studio or Gradle). The web side needs nothing more, because the app loads the live panel over HTTPS.
+
+## Limits
+
+* Small model: about 53 MB download once per device. A cached start takes about 2 s per page session, after which the model stays loaded until 5 min idle.
+* Grammar-constrained recognition is accurate for menu/table/number words. Any out-of-vocabulary speech is forced onto the nearest in-grammar words, so the card shows "شنیدم: …" and low-confidence warnings. Nothing runs without confirmation unless auto-confirm is on, and auto-confirm is disabled whenever there is a warning.
+* The microphone needs HTTPS (or localhost).
+
+---
+
+## v2 (Oct 16, 2026): numbers/tables, variants and add-ons, accuracy, hardening
+
+### Variants and add-ons
+- `resources/js/voice/variants.js` wraps the panel's own `useMenuVariants` composable, so defaults, combo validity, additive/combo pricing, `variant_text` (`«گروه: گزینه، …»`, in the same `selectedRadio` order) and `unit_price` (base + option deltas + extras) are exactly what QuickOrderModal produces.
+- The voice line payload matches the panel: `{menu_id, quantity, extras:[ids], variants: comboId|null, variant_text, unit_price}`. Create also sends `payment_mode: 'on_table'`.
+- Parsing:
+  - Option and add-on words are matched per item, after the item or after «با / همراه / بدون».
+  - Words shared by every option of a group («شیر») and group-title words («سیروپ») carry less weight.
+  - An unclear choice (for example «عربیکا» = 50 or 80) is **asked, never guessed**.
+  - «بدون X» removes an add-on, or picks an option named «بدون …».
+  - Numbers inside labels («هشتاد عربیکا») are not quantities.
+  - One sentence can hold several items with different options.
+- Data-model facts:
+  - `default_option_index` is NOT NULL, so the panel always pre-selects a default.
+  - The assistant therefore treats a group as "must ask" only when:
+    - the default is invalid,
+    - the combination has no matching row,
+    - the waiter said something ambiguous for that group, or
+    - the setting «همیشه گزینه‌های قیمت‌دار را بپرس» is enabled.
+  - Extras have no min/max/required columns, so they are optional multi-select. `extra_groups[].min_select/max_select` are honoured if the API ever sends them.
+- Card:
+  - Shows line price.
+  - Option chips show price deltas and disabled combos.
+  - Missing groups are highlighted.
+  - Add-on toggles live under «تغییر گزینه‌ها / افزودنی».
+  - A voice follow-up («کدوم سایز؟») runs with a grammar limited to that group. The answer is accepted only when it maps to exactly one option, and the follow-up is asked at most twice.
+
+### Tables and numbers
+- Valid tables are seating tables plus tables of active orders. With neither, any number is accepted.
+- An unknown table is snapped only when exactly one confusable real table exists (for example 30→3). It is always flagged. Otherwise the card asks with table chips.
+- Persian variants and mishearings handled:
+  - «میزه/میزو/میزی», glued «میزسه»
+  - «می» + number
+  - «سریع/سرو/سرد…» → ۳ after a table word
+  - a table whose «میز» was lost («برای سیزده سه تا …», «سفارش سرو بفرست»)
+  - merged «میز شیش تا» → table 6, qty 6
+  - «هشتاد» → ۸
+- Every one of these is flagged (`table_uncertain` / `qty_uncertain`), so it shows a warning and is never auto-confirmed.
+- The grammar no longer contains «سریع/فوری», nor title-only words that are number mishearings («سرو»).
+
+### Accuracy (local test set: 62 Piper TTS recordings, 2 voices; tables 1–20, qty 1–10, the 5 v1 commands, 5 variant phrases, 1 follow-up)
+- v1 NLU + v1 grammar: 38/62.
+- v2 (same model, small-fa-0.42 + grammar): 59/62. Hybrid grammar + free pass: 60/62.
+- No silently-wrong results: every miss is either flagged or asks for the table.
+- Real Chrome headless with fake mic audio, v2 build: 56/62 (the 2 follow-up files are excluded; see the limitation below).
+- Engines compared on the same set (offline, same NLU):
+
+  | Engine | Correct |
+  |---|---|
+  | small-fa-0.42 + grammar | 59/62 |
+  | small-fa-0.5 + grammar | 48/62 (several menu words missing from its lexicon) |
+  | fa-0.5 large (1.1 GB, no grammar possible) | 23/62 |
+  | Whisper base | 0–3/62 |
+  | Whisper small, with menu prompt | 16/62, 1.2 s/file on a server CPU |
+
+  The recommendation is to keep small-fa-0.42 + grammar + hybrid rescoring.
+- vosk-browser 0.0.8 exposes no `setMaxAlternatives`/n-best. The hybrid instead runs a second, unrestricted recognizer on the same audio, and `nlu.chooseHypothesis()` picks the intent-consistent hypothesis. A close runner-up is shown as a one-tap «یا منظورتان این بود؟» chip.
+
+### Hardening
+- Network drop mid-submit:
+  - 15 s timeout.
+  - On a lost response the order is re-fetched. If the change is already there it is reported as done, so there is no duplicate.
+  - Otherwise «ارسال دوباره» is shown, and it is safe to press.
+  - When offline, nothing is sent.
+- Concurrent edits:
+  - Updates are rebuilt on the freshly fetched order and flagged.
+  - Create refuses if another waiter opened an order on that table meanwhile.
+  - Undo refuses if the order changed after our write.
+- Mic unplugged or taken while listening → «اتصال میکروفون قطع شد».
+- Tab hidden → listening, follow-up and the auto-confirm countdown stop. Context refreshes when the tab is visible again.
+- UX:
+  - A clearer listening state shows «صدای شما می‌رسد ✓ / صدایی نمی‌رسد».
+  - Silence tolerance is 2 s by default (setting: 1.3 / 2 / 3 s; push-to-talk 6 s).
+  - «اصلاح» edits the heard text.
+- Tuning log: every outcome (heard text, alternatives, the waiter's corrections, issues, items, table) is appended to `storage/logs/voice-assistant.jsonl` on the server.
+
+### Conversation (dialog manager)
+- `resources/js/voice/dialog.js` adds `createDialog({nlu, getCtx, lookupCustomers, settings})`. Each utterance (voice, typed, or a tapped chip) goes to `handle(text, {choice})`, which returns one of:
+  - `{ask: {kind, prompt, chips}}`: a slot is missing; the UI asks in the chat and offers chips.
+  - `{ready, cmd}`: the confirmation card is shown.
+  - `{cancelled}` or `{unknown}`.
+- Each intent has a slot schema (`INTENT_SCHEMAS`). A slot is `{required(cmd, ctx), filled(cmd), ask(cmd, ctx), accept(cmd, text, parsed, ctx, nlu, ask, hooks)}`.
+- Corrections at any point: «نه میز پنج», «نه سه تا», «نه بزرگ», «نه نقدی», or a new phone/name patch the current command and keep the rest. «لغو / بیخیال» cancels.
+- Fillers are ignored («اِ، امم، چیزه، یعنی، ببین، خب…»).
+- A status change that would leave «در انتظار پرداخت» («بفرست آماده‌سازی» on an unpaid order) becomes a payment dialog first, exactly as the panel opens its payment modal first (`needsBillSplitReview`).
+- Payments are never guessed:
+  - A single method means the whole amount.
+  - «نصفش X نصفش Y» or «صد هزار X بقیه Y» are split payments.
+  - A half-heard split (measured: «کارت» heard as «کرد») or any unplaced word in a payment sentence makes the assistant ask the method again.
+  - Tenders must sum exactly to the server's collectible amount.
+  - If the stored order total differs from the item total, voice payment is refused (see the findings below).
+- Continuous conversation (setting «حالت گفتگو», on by default):
+  - After the assistant asks something, it speaks the question and listens again.
+  - After a card appears it asks «تایید می‌کنید؟» and listens for «آره/تایید» (confirms) or «نه، …» (correction).
+  - Silence returns to the buttons.
+  - Typed input never auto-listens.
+
+### Full-screen chat UI
+- The panel is now full screen, with a centred 46 rem column on desktop and the full width on mobile. It has:
+  - user and assistant bubbles
+  - the confirmation card as an assistant bubble
+  - one-tap answer chips (keys 1–9)
+  - a "typing" indicator
+  - a bottom dock with a text field and a big mic orb (tap = toggle, hold = push-to-talk), with live partial text and a level hint
+  - Esc or X to close
+- It is RTL, follows the app's light/dark theme, respects reduced motion, and handles safe areas. The floating orb opens the chat and hides while it is open. Releasing the orb is now caught on `window` (fixed a stuck push-to-talk when the orb disappeared under the pointer).
+- New settings: «حالت گفتگو», and «برای سفارش جدید اسم/شماره مشتری را بپرس» (off by default).
+
+### Staff-panel action inventory (intent + slots)
+Status key: **done** = voice → dialog → card → same endpoint/payload as the panel, unit-tested, and E2E-tested against the local DB where marked (E2E). **planned** = schema below; to add one, write an `INTENTS` entry (phrases) in `nlu.js`, a schema in `dialog.js`, and a planner in `executor.js`.
+
+| Area | Intent | Slots | Panel endpoint | Status |
+|---|---|---|---|---|
+| Orders | `add_items` (new order or add to an open one) | table, items[{menu, qty, options, extras}], customer?, customer_pick? | `createOrder` / `updateOrder` | done (E2E) |
+| Items | `remove_items` | order, items[{menu, qty}] | `updateOrder` | done |
+| Items | `set_qty`, change options of an existing line | order, line, qty / options | `updateOrder` | planned |
+| Variants/extras | options in any item sentence, voice follow-up, chips | item.options, item.extras | (inside the item payload) | done (E2E) |
+| Notes | `note` | order, text | `updateOrder.message` (appends) | done (E2E) |
+| Customer | `set_customer` (attach to an existing order) | order, name/phone → loyalty lookup → pick / new | `orderCustomerSuggest` + `updateOrder` | done |
+| Customer | customer on a new order (lookup, attach, quick-register by phone) | in `add_items` | `orderCustomerSuggest` + `createOrder` (the server registers the customer) | done (E2E) |
+| Tables | `move_table` | order, to_table | `updateOrder.table_number` | done (E2E) |
+| Tables | merge / split bills | orders, items | `OrderBillSplitPanel` endpoints | planned |
+| Seating | table status (free / busy / cleaning) | table, status | seating table PATCH | planned |
+| Status | `send_prep`, `mark_ready`, `next_step`, `complete` | order (state-machine step) | `updateOrderStatus` (server validates) | done |
+| Status | `cancel_order` | order (red confirmation, no voice undo) | `deleteOrder` | done |
+| Payment | `pay` («پرداخت شد / حساب کرد») | order, method(s), amount/split, open_account{name, phone} | `updateOrderStatus` with `tenders` (+ `open_account`) | done (E2E: POS, split cash + card) |
+| Payment | correct tenders afterwards | order, tenders | `updateOrderPaymentTenders` | planned |
+| Payment | settle an open account | customer, amount, method | `customers/{id}/settle` | planned |
+| Discounts | coupon / manual discount | order, code or amount | coupon endpoints | planned |
+| Charges | manual charge / refund after edits | order, amount | manual charge/refund | planned |
+| Loyalty | points balance / redeem | customer, points | loyalty points | planned |
+| Calls | `resolve_call` («میز ۵ رسیدگی شد»); lists pending calls when no table | table | `waiter-calls/{id}/resolve` | done |
+| Alerts | read pending alerts | – | `orders/alerts/pending` | planned |
+| Customer | call customer (pickup ready) | order | `call-customer` | planned |
+| Read | `status` («وضعیت میز ۵») | order | context | done |
+
+### Findings
+- **Stored price vs item total (pre-existing, panel too).** `PostController@updateOrder` sets `$order->price = $newAmount` but does not save it on the counter-payment path. The DB keeps the old total, the panel lists the recalculated one, and `updateOrderStatus` validates tenders against the stored one. Seen on a test order: 620,000 stored vs 1,260,000 shown. The server rejected the payment and nothing was recorded. The voice assistant now detects this (`stored_price` in the context) and refuses with a clear message. The server code was not changed.
+
+### Known limitations / not verified
+- Accuracy was measured on synthetic TTS audio, not on real waiters in a noisy café. Use the jsonl log to tune from real failures.
+- Chrome's fake-mic file restarts for every new getUserMedia, so the follow-up could not be driven end-to-end headless. Its answer mapping is verified offline (2/2) and in unit tests.
+- No physical Android/iOS device test.
+- Multi-turn E2E used real audio for the first utterance and typed text or chip taps for the follow-ups. The continuous voice loop is unit-tested and wired, but cannot be driven headless.
+- Customer-name lookup and open-account payment were exercised up to the server call. The server rejected them because of the price finding above, so no open account was recorded end-to-end.
+- Planned actions in the table above are not implemented.
+
+---
+
+## v3 (2026-10-16): panel price fix, repair command, utterance logs, audio samples, recognizer tuning, voice-mode UI
+
+### Edit-order price bug (fixed)
+`PostController@updateOrder` worked out the new total but only saved it on the online-payment path. For pay-at-counter orders the stored `orders.price` stayed at the old value, so the payment modal and the voice assistant validated against a stale amount.
+- Both paths now call `$order->save()`. The online path saves only after the refund/charge succeeds.
+- For counter orders the pending `transaction_method='order'` row is re-synced through `OrderCounterPaymentService::syncPendingTransactionAmount()`. The delta is applied per order, so discounts on multi-order transactions are kept.
+- `App\Services\OrderTotalService::itemsTotal()` is now the single item-total calculator (variants, extras, delivery). `calculateOrderPrice()` delegates to it. Discounts stay in `discount_amount`; no tax exists in this codebase.
+
+### Repair stale prices
+```
+php artisan orders:repair-stale-prices            # dry run: report of every mismatch
+php artisan orders:repair-stale-prices --apply    # fix UNPAID active orders only
+  [--restaurant=ID] [--all]
+```
+- Never touches orders that are paid, completed, cancelled or closed, that have a successful transaction, or that are Zarinpal orders.
+- Skips orders without an item snapshot whose stored price is higher than the computed total.
+- Idempotent: a second run reports 0 repairable.
+- Paid/closed mismatches are listed for manual review only.
+
+### Utterance logs
+- Every recognised utterance is posted as `outcome: heard`, before any action, and every executed/cancelled/failed outcome follows. Fields: `utterance_id`, `transcript`, all hypotheses (`alternatives[{text, source: grammar|free|webspeech, confidence, chosen}]`), `stt_confidence`, per-word `words[{w,c}]`, final `intent` + `slots`, `issues`, and `audio{noise_floor, mic_profile, rate, heard_speech}`.
+- Format: JSON lines in `storage/logs/voice-YYYY-MM-DD.log`. Stored on the server only.
+- Summary: `php artisan voice:log-report [--days=7] [--limit=25]`.
+- Vosk in the browser has no n-best list, so the alternatives are the grammar pass plus the open-vocabulary pass.
+
+### Audio samples (opt-in, default off)
+- Toggle in «+» → «ذخیره نمونه صدای هر دستور…». Each utterance is uploaded as a 16 kHz mono WAV to `POST garcon/{restaurant}/voice/sample` (route `garcon.voice.sample`, ≤4 MB, RIFF/WAVE checked).
+- Stored in `storage/app/voice-samples/YYYY-MM-DD/<utterance_id>.wav` with a `.json` sidecar. The `sample` field in the log line links them, so recordings can be replayed against new models or grammars.
+
+### Recognizer changes (stt.js)
+- Mic profiles (`settings.micProfile`):
+  - `auto`: echo cancellation on, noise suppression off (it smears Persian consonants), AGC on.
+  - `clean`: everything on (noisy café).
+  - `raw`: everything off.
+- Capture is resampled to 16 kHz with a stateful windowed-sinc low-pass. The old path fed 44.1/48 kHz audio and let Kaldi downsample.
+- Adaptive VAD:
+  - learns the room level in the first 200 ms using the minimum, so UI blips are ignored;
+  - the speech threshold tracks the noise floor, which does not drift up while you speak;
+  - needs 3 loud frames;
+  - ends 700 ms after Kaldi closes a phrase instead of waiting the full silence timeout.
+- The free pass reports its confidence. Grammar vs free selection still goes through `nlu.chooseHypothesis` (grammar prior 1.0, free 0.85).
+- Tested with synthetic signals (vitest). **Not yet tuned on a real microphone**; use the logs and samples above.
+
+### UI (voice mode)
+- Minimal full-screen layout, pure dark `#050506` or light `#fefefe`, following the panel theme.
+- Single orb in the Garcon brand palette (#e32652 / #e83d64 / #ef5a7c, violet accent, warm #fa7f28) with drifting white clouds:
+  - size and halo follow mic level (`--gva-level`);
+  - states: idle (breathing), listening (fast clouds), thinking (spin + hue), speaking (pulse), muted (grey), error (shake).
+- Bubbles and cards sit above the orb; the orb shrinks when there is a conversation.
+- Slim bottom bar: «+» (examples + settings sheet), text input, mic mute (blocks auto-listening), close.
+- «تموم شد» button while listening ends the utterance immediately.
+- Short WebAudio blips, played after the mic opens or closes. Respects reduced motion.

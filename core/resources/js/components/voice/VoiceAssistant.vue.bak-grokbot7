@@ -1,0 +1,783 @@
+<template>
+  <Teleport to="body">
+    <div
+      class="gva"
+      :data-theme="theme"
+      :class="[`gva--${state}`, { 'gva--open': open, 'gva--reduced': reducedMotion }]"
+      :style="{ '--gva-bottom': bottomOffset, '--gva-level': level.toFixed(3) }"
+      dir="rtl"
+    >
+      <!-- Panel -->
+      <Transition name="gva-pop">
+        <section v-if="open" class="gva-panel" role="dialog" aria-label="دستیار صوتی" @keydown.esc.stop="onEscape">
+          <header class="gva-head">
+            <div class="gva-head__title">
+              <Sparkles class="gva-ic" />
+              <span>دستیار صوتی</span>
+              <span class="gva-badge" :title="engineHint">{{ engineBadge }}</span>
+            </div>
+            <div class="gva-head__actions">
+              <button type="button" class="gva-iconbtn" :aria-pressed="showSettings" title="تنظیمات" @click="showSettings = !showSettings"><Settings class="gva-ic" /></button>
+              <button type="button" class="gva-iconbtn" title="بستن (Esc)" @click="close"><X class="gva-ic" /></button>
+            </div>
+          </header>
+
+          <!-- Settings -->
+          <div v-if="showSettings" class="gva-settings">
+            <label class="gva-switch"><input v-model="settings.autoConfirm" type="checkbox"><span>تایید خودکار پس از {{ fa(settings.autoConfirmSeconds) }} ثانیه</span></label>
+            <label class="gva-switch"><input v-model="settings.speak" type="checkbox" :disabled="!hasVoice"><span>پاسخ صوتی{{ hasVoice ? '' : ' (صدای فارسی روی این دستگاه نیست)' }}</span></label>
+            <label class="gva-switch"><input v-model="settings.onlineFallback" type="checkbox" :disabled="!webSpeechAvailable"><span>تشخیص آنلاین مرورگر به‌عنوان پشتیبان{{ webSpeechAvailable ? '' : ' (پشتیبانی نمی‌شود)' }}</span></label>
+            <p class="gva-muted">تشخیص گفتار به‌صورت پیش‌فرض کاملاً روی همین دستگاه انجام می‌شود. میانبر: <kbd>Alt</kbd>+<kbd>V</kbd> (نگه دارید برای «فشار و صحبت»).</p>
+          </div>
+
+          <div class="gva-body" aria-live="polite">
+            <!-- Loading model -->
+            <div v-if="state === 'loading'" class="gva-loading">
+              <div class="gva-progress" :class="{ 'is-indeterminate': progress.ratio == null }"><span :style="{ width: `${Math.round((progress.ratio || 0) * 100)}%` }" /></div>
+              <p class="gva-strong">{{ progress.phase === 'download' ? 'دریافت مدل گفتار فارسی (فقط بار اول)' : 'آماده‌سازی موتور گفتار…' }}</p>
+              <p v-if="progress.phase === 'download' && progress.total" class="gva-muted">{{ fa(mb(progress.loaded)) }} از {{ fa(mb(progress.total)) }} مگابایت</p>
+              <p v-else class="gva-muted">لطفاً چند لحظه صبر کنید؛ دفعات بعد فوری است.</p>
+            </div>
+
+            <!-- Listening -->
+            <div v-else-if="state === 'listening'" class="gva-listening">
+              <div class="gva-wave" aria-hidden="true"><i v-for="n in 13" :key="n" :style="{ '--i': n }" /></div>
+              <p class="gva-partial" :class="{ 'is-empty': !partial }">{{ partial || (pushToTalk ? 'صحبت کنید… رها کنید تا ارسال شود' : 'گوش می‌دهم…') }}</p>
+              <button type="button" class="gva-btn gva-btn--ghost" @click="stopListening()">پایان</button>
+            </div>
+
+            <!-- Thinking / executing -->
+            <div v-else-if="state === 'processing' || state === 'executing'" class="gva-loading">
+              <LoaderCircle class="gva-ic gva-spin" />
+              <p class="gva-muted">{{ state === 'executing' ? 'در حال انجام…' : 'در حال تحلیل…' }}</p>
+              <p v-if="transcript" class="gva-heard">«{{ transcript }}»</p>
+            </div>
+
+            <!-- Confirmation / read card -->
+            <div v-else-if="(state === 'confirm' || state === 'read') && plan" class="gva-card" :class="{ 'is-danger': plan.danger }">
+              <div class="gva-card__top">
+                <span class="gva-verb">{{ plan.verb }}</span>
+                <span class="gva-card__title">{{ fa(plan.title) }}</span>
+              </div>
+
+              <ul v-if="state === 'confirm' && editableItems.length" class="gva-lines">
+                <li v-for="(it, idx) in editableItems" :key="`${idx}-${it.menuId}`" class="gva-line">
+                  <div class="gva-line__main">
+                    <div class="gva-qty">
+                      <button type="button" aria-label="کم" :disabled="it.qty <= 1" @click="bumpQty(idx, -1)"><Minus class="gva-ic" /></button>
+                      <span>{{ fa(it.qty) }}</span>
+                      <button type="button" aria-label="زیاد" :disabled="it.qty >= 99" @click="bumpQty(idx, 1)"><Plus class="gva-ic" /></button>
+                    </div>
+                    <span class="gva-line__name">{{ it.name }}<small v-if="it.variantLabel"> · {{ it.variantLabel }}</small></span>
+                    <button type="button" class="gva-iconbtn gva-iconbtn--sm" title="حذف این ردیف" @click="dropItem(idx)"><X class="gva-ic" /></button>
+                  </div>
+                  <div v-if="it.ambiguous && it.candidates?.length" class="gva-chips">
+                    <span class="gva-chips__label">منظورتان کدام است؟</span>
+                    <button v-for="c in it.candidates" :key="c.menuId" type="button" class="gva-chip" :class="{ 'is-active': c.menuId === it.menuId }" @click="chooseCandidate(idx, c)">{{ c.name }}</button>
+                  </div>
+                  <div v-if="it.variantChoices?.length > 1" class="gva-chips">
+                    <button v-for="v in it.variantChoices" :key="v.id" type="button" class="gva-chip gva-chip--soft" :class="{ 'is-active': v.id === it.variantId }" @click="chooseVariant(idx, v)">{{ v.label }}</button>
+                  </div>
+                </li>
+              </ul>
+              <ul v-else class="gva-lines gva-lines--plain">
+                <li v-for="(l, i) in plan.lines" :key="i">{{ fa(l) }}</li>
+              </ul>
+              <p v-if="plan.meta" class="gva-muted">{{ plan.meta }}</p>
+
+              <div v-if="state === 'confirm' && needsTable" class="gva-chips">
+                <span class="gva-chips__label">برای کدام میز؟</span>
+                <button v-for="t in tableChoices" :key="t.key" type="button" class="gva-chip" @click="chooseTable(t)">{{ fa(t.label) }}</button>
+              </div>
+
+              <p v-if="warning" class="gva-warn"><TriangleAlert class="gva-ic" /> {{ warning }}</p>
+              <p v-if="transcript" class="gva-heard">شنیدم: «{{ transcript }}»</p>
+
+              <div v-if="state === 'confirm'" class="gva-actions">
+                <button ref="confirmBtn" type="button" class="gva-btn gva-btn--primary" :class="{ 'gva-btn--danger': plan.danger }" :disabled="busy" @click="confirm">
+                  <span v-if="countdown > 0" class="gva-countdown" :style="{ '--p': countdownRatio }">{{ fa(countdown) }}</span>
+                  <Check v-else class="gva-ic" />
+                  تایید
+                </button>
+                <button type="button" class="gva-btn" @click="startEdit">ویرایش</button>
+                <button type="button" class="gva-btn gva-btn--ghost" @click="cancel">لغو</button>
+              </div>
+              <div v-else class="gva-actions">
+                <button v-if="hasVoice" type="button" class="gva-btn" @click="say(plan.speak, true)"><Volume2 class="gva-ic" /> بخوان</button>
+                <button type="button" class="gva-btn gva-btn--ghost" @click="reset">باشه</button>
+              </div>
+            </div>
+
+            <!-- Done -->
+            <div v-else-if="state === 'done'" class="gva-done">
+              <div class="gva-done__icon"><Check class="gva-ic" /></div>
+              <p class="gva-strong">{{ fa(doneText) }}</p>
+              <button v-if="undoFn" type="button" class="gva-btn" :disabled="busy" @click="undo"><Undo2 class="gva-ic" /> بازگردانی <small>({{ fa(undoLeft) }})</small></button>
+            </div>
+
+            <!-- Error -->
+            <div v-else-if="state === 'error'" class="gva-error">
+              <CircleAlert class="gva-ic gva-error__icon" />
+              <p class="gva-strong">{{ fa(error.title) }}</p>
+              <p v-if="error.detail" class="gva-muted">{{ error.detail }}</p>
+              <p v-if="transcript" class="gva-heard">شنیدم: «{{ transcript }}»</p>
+              <div class="gva-actions">
+                <button v-if="error.retry" type="button" class="gva-btn gva-btn--primary" @click="startListening()"><Mic class="gva-ic" /> دوباره</button>
+                <button type="button" class="gva-btn gva-btn--ghost" @click="reset">بستن پیام</button>
+              </div>
+            </div>
+
+            <!-- Idle -->
+            <div v-else class="gva-idle">
+              <p class="gva-muted">روی میکروفون بزنید یا نگه دارید و بگویید:</p>
+              <div class="gva-chips gva-chips--examples">
+                <button v-for="ex in examples" :key="ex" type="button" class="gva-chip gva-chip--soft" @click="runText(ex)">«{{ ex }}»</button>
+              </div>
+            </div>
+          </div>
+
+          <form class="gva-type" @submit.prevent="submitTyped">
+            <Keyboard class="gva-ic gva-muted" />
+            <input ref="typeInput" v-model="typed" type="text" inputmode="text" autocomplete="off" :placeholder="editing ? 'دستور را اصلاح کنید و Enter بزنید' : 'یا دستور را تایپ کنید…'" aria-label="دستور متنی">
+            <button type="submit" class="gva-iconbtn" :disabled="!typed.trim() || busy" title="ارسال"><SendHorizontal class="gva-ic" /></button>
+          </form>
+        </section>
+      </Transition>
+
+      <!-- Floating orb -->
+      <button
+        type="button"
+        class="gva-orb"
+        :class="{ 'is-listening': state === 'listening', 'is-busy': state === 'loading' || state === 'processing' || state === 'executing' }"
+        :aria-label="state === 'listening' ? 'پایان گوش دادن' : 'دستیار صوتی (Alt+V)'"
+        :title="state === 'listening' ? 'پایان' : 'دستیار صوتی — بزنید یا نگه دارید (Alt+V)'"
+        @pointerdown="onOrbDown"
+        @pointerup="onOrbUp"
+        @pointercancel="onOrbUp"
+        @contextmenu.prevent
+        @keydown.enter.prevent="toggleListening"
+        @keydown.space.prevent="toggleListening"
+      >
+        <span class="gva-orb__ring" />
+        <span class="gva-orb__glow" />
+        <LoaderCircle v-if="state === 'loading' || state === 'processing' || state === 'executing'" class="gva-ic gva-spin" />
+        <Mic v-else class="gva-ic" />
+        <svg v-if="state === 'loading' && progress.ratio != null" class="gva-orb__progress" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="16.5" :style="{ strokeDashoffset: 103.7 * (1 - progress.ratio) }" />
+        </svg>
+      </button>
+    </div>
+  </Teleport>
+</template>
+
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { Check, CircleAlert, Keyboard, LoaderCircle, Mic, Minus, Plus, SendHorizontal, Settings, Sparkles, TriangleAlert, Undo2, Volume2, X } from '@lucide/vue';
+import { createNlu } from '../../voice/nlu.js';
+import { faDigits } from '../../voice/text.js';
+import { buildPlan, fetchContext, logOutcome, PlanError } from '../../voice/executor.js';
+import {
+  hasWebSpeech, isModelInstalled, loadVoskModel, persianVoice, speak,
+  startVoskSession, startWebSpeechSession, supportsVosk,
+} from '../../voice/stt.js';
+
+const props = defineProps({
+  contextUrl: { type: String, required: true },
+  /** Order currently open on the page (sheet / modal) → «به این سفارش …» */
+  currentOrderId: { type: [Number, String], default: null },
+  bottomOffset: { type: String, default: '1rem' },
+});
+const emit = defineEmits(['executed']);
+
+const SETTINGS_KEY = 'garcon.voice.settings';
+const CONTEXT_TTL = 15000;
+const UNDO_SECONDS = 8;
+const HOLD_MS = 380;
+const examples = ['میز چهار دو تا لاته', 'سفارش میز سه رو بفرست آماده‌سازی', 'وضعیت میز پنج'];
+
+/* ---------------------------------------------------------------- state */
+const open = ref(false);
+const state = ref('idle'); // idle | loading | listening | processing | confirm | read | executing | done | error
+const showSettings = ref(false);
+const partial = ref('');
+const transcript = ref('');
+const level = ref(0);
+const progress = reactive({ phase: 'prepare', loaded: 0, total: 0, ratio: null });
+const error = reactive({ title: '', detail: '', retry: false });
+const plan = shallowRef(null);
+const cmd = ref(null);
+const warning = ref('');
+const typed = ref('');
+const editing = ref(false);
+const busy = ref(false);
+const pushToTalk = ref(false);
+const countdown = ref(0);
+const countdownRatio = ref(1);
+const doneText = ref('');
+const undoFn = shallowRef(null);
+const undoLeft = ref(0);
+const theme = ref('light');
+const reducedMotion = ref(false);
+const hasVoice = ref(false);
+const webSpeechAvailable = hasWebSpeech();
+const confirmBtn = ref(null);
+const typeInput = ref(null);
+
+const settings = reactive({ autoConfirm: false, autoConfirmSeconds: 3, speak: true, onlineFallback: false });
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
+watch(settings, (v) => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch { /* ignore */ } }, { deep: true });
+
+let ctx = null; let ctxAt = 0; let ctxPromise = null;
+let nlu = null; let nluKey = '';
+let session = null; let sessionEngine = '';
+let startedAt = 0; let speechEndAt = 0;
+let pressAt = 0; let pressStartedSession = false; let holdActive = false; let keyStarted = false;
+let countdownTimer = null; let undoTimer = null; let runToken = 0;
+let lastExecutedKey = ''; let lastExecutedAt = 0;
+
+const fa = (n) => faDigits(n);
+const mb = (b) => (b / 1048576).toFixed(1);
+
+const engineBadge = computed(() => (settings.onlineFallback && !supportsVosk() ? 'آنلاین' : 'روی دستگاه'));
+const engineHint = computed(() => 'صدا از دستگاه خارج نمی‌شود؛ مدل فارسی محلی (Vosk)');
+const editableItems = computed(() => cmd.value?.items || []);
+const needsTable = computed(() => plan.value?.needsTable);
+const tableChoices = computed(() => (ctx?.tables || []).slice(0, 24).map((t) => ({
+  key: t.id ?? t.number, label: t.label || t.name || `میز ${fa(t.number)}`, table: t,
+})));
+
+/* ---------------------------------------------------------------- helpers */
+function readTheme() {
+  const root = document.documentElement.getAttribute('data-theme');
+  const shell = document.querySelector('.garcon-root')?.getAttribute('data-theme') || document.querySelector('.app-shell')?.getAttribute('data-theme');
+  const t = shell || root;
+  theme.value = t === 'dark' || (!t && window.matchMedia?.('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+}
+function haptic(p) { try { navigator.vibrate?.(p); } catch { /* ignore */ } }
+function say(text, force = false) { if ((settings.speak || force) && text) speak(text); }
+function clearTimers() { clearInterval(countdownTimer); countdownTimer = null; countdown.value = 0; }
+
+function setError(title, detail = '', retry = true) {
+  clearTimers();
+  Object.assign(error, { title, detail, retry });
+  state.value = 'error';
+  haptic(60);
+}
+
+const MIC_ERRORS = {
+  mic_denied: ['دسترسی به میکروفون داده نشده', 'از نوار آدرس مرورگر (یا تنظیمات برنامه) اجازه میکروفون را فعال کنید، یا دستور را تایپ کنید.'],
+  mic_missing: ['میکروفونی پیدا نشد', 'یک میکروفون وصل کنید یا دستور را تایپ کنید.'],
+  mic_busy: ['میکروفون در اختیار برنامه دیگری است', 'برنامه‌های تماس یا ضبط را ببندید و دوباره امتحان کنید.'],
+  insecure: ['میکروفون فقط روی HTTPS کار می‌کند', 'پنل را با آدرس امن (https) باز کنید.'],
+  mic_unsupported: ['این مرورگر ضبط صدا را پشتیبانی نمی‌کند', 'از Chrome، Edge یا Firefox به‌روز استفاده کنید یا دستور را تایپ کنید.'],
+  model_download: ['دریافت مدل گفتار ناموفق بود', 'اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.'],
+  model_load: ['آماده‌سازی مدل گفتار ناموفق بود', 'دوباره امتحان کنید؛ مدل از نو دریافت می‌شود.'],
+  model_blocked: ['دریافت مدل گفتار مسدود شد', 'احتمالاً یک برنامه مدیریت دانلود (مثل IDM) فایل را گرفته است؛ آن را برای این سایت غیرفعال کنید و دوباره امتحان کنید.'],
+  network: ['تشخیص آنلاین در دسترس نیست', 'اتصال را بررسی کنید یا پشتیبان آنلاین را خاموش کنید.'],
+};
+
+async function ensureContext(force = false) {
+  if (!force && ctx && Date.now() - ctxAt < CONTEXT_TTL) return ctx;
+  if (!ctxPromise) {
+    ctxPromise = fetchContext(props.contextUrl)
+      .then((c) => { ctx = c; ctxAt = Date.now(); return c; })
+      .finally(() => { ctxPromise = null; });
+  }
+  return ctxPromise;
+}
+
+function ensureNlu(c) {
+  const key = `${c.menu?.length}:${c.tables?.length}:${c.menu?.map((m) => m.id).join(',').length}`;
+  if (!nlu || key !== nluKey) { nlu = createNlu({ menu: c.menu, tables: c.tables }); nluKey = key; }
+  return nlu;
+}
+
+/* ---------------------------------------------------------------- listening */
+async function startListening({ hold = false } = {}) {
+  if (busy.value || state.value === 'listening' || state.value === 'loading') return;
+  open.value = true; showSettings.value = false; editing.value = false;
+  clearTimers(); stopUndo();
+  partial.value = ''; transcript.value = ''; warning.value = ''; plan.value = null; cmd.value = null;
+  pushToTalk.value = hold;
+  const token = ++runToken;
+  try {
+    const c = await ensureContext().catch(() => null);
+    const useVosk = supportsVosk() && c?.speech?.model_url;
+    if (!useVosk && !(settings.onlineFallback && webSpeechAvailable)) {
+      setError('تشخیص گفتار روی این مرورگر در دسترس نیست', 'دستور را تایپ کنید یا در تنظیمات، پشتیبان آنلاین را فعال کنید.', false);
+      return;
+    }
+    let model = null;
+    if (useVosk) {
+      if (!isModelInstalled(c.speech.model_url)) { state.value = 'loading'; Object.assign(progress, { phase: 'download', loaded: 0, total: 0, ratio: 0 }); } else { Object.assign(progress, { phase: 'prepare', ratio: null }); }
+      const slow = setTimeout(() => { if (token === runToken && state.value !== 'listening') state.value = 'loading'; }, 250);
+      try {
+        model = await loadVoskModel(c.speech.model_url, { onProgress: (p) => { if (token === runToken) Object.assign(progress, p); } });
+      } catch (e) {
+        clearTimeout(slow);
+        if (!(settings.onlineFallback && webSpeechAvailable)) throw Object.assign(e, { code: e.code || 'model_download' });
+        model = null;
+      }
+      clearTimeout(slow);
+    }
+    if (token !== runToken) return;
+    if (hold && !holdActive && !keyStarted) pushToTalk.value = false; // released while the model was loading → toggle mode
+    const common = {
+      onPartial: (t) => { partial.value = t; },
+      onAutoStop: () => { if (token === runToken && !pushToTalk.value) stopListening(); },
+    };
+    if (model) {
+      const words = ensureNlu(c).grammarWords();
+      session = await startVoskSession({ model, grammar: words, onLevel: (v) => { level.value = v; }, silenceMs: pushToTalk.value ? 4000 : 1300, ...common });
+      sessionEngine = 'vosk';
+    } else {
+      session = startWebSpeechSession(common);
+      sessionEngine = 'webspeech';
+    }
+    if (token !== runToken) { session.abort(); session = null; return; }
+    startedAt = performance.now();
+    state.value = 'listening';
+    haptic(12);
+  } catch (e) {
+    session = null;
+    const m = MIC_ERRORS[e?.code];
+    if (m) setError(m[0], m[1], e.code !== 'insecure' && e.code !== 'mic_unsupported');
+    else setError('شروع گوش دادن ممکن نشد', e?.message || '', true);
+  }
+}
+
+async function stopListening() {
+  const s = session; session = null;
+  if (!s || state.value !== 'listening') return;
+  state.value = 'processing';
+  level.value = 0;
+  speechEndAt = performance.now();
+  try {
+    const res = await s.stop();
+    const sttMs = Math.round(performance.now() - speechEndAt);
+    if (!res.text) {
+      setError(res.heardSpeech === false ? 'صدایی نشنیدم' : 'متوجه نشدم', 'نزدیک‌تر به میکروفون و واضح‌تر بگویید؛ مثلاً «میز چهار دو تا لاته».', true);
+      return;
+    }
+    await handleText(res.text, { engine: res.engine || sessionEngine, sttConfidence: res.confidence, sttMs });
+  } catch (e) {
+    const m = MIC_ERRORS[e?.code];
+    setError(m?.[0] || 'خطا در تشخیص گفتار', m?.[1] || e?.message || '', true);
+  }
+}
+
+function toggleListening() {
+  if (state.value === 'listening') stopListening();
+  else startListening();
+}
+
+function abortSession() {
+  runToken++;
+  const s = session; session = null;
+  try { s?.abort(); } catch { /* ignore */ }
+  level.value = 0;
+}
+
+/* pointer: tap = toggle, hold = push-to-talk */
+function onOrbDown(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  pressAt = Date.now(); holdActive = true;
+  pressStartedSession = state.value !== 'listening';
+  if (pressStartedSession) startListening({ hold: true });
+}
+function onOrbUp() {
+  if (!holdActive) return;
+  holdActive = false;
+  const held = Date.now() - pressAt;
+  if (!pressStartedSession) { stopListening(); return; } // second tap ends a toggle session
+  if (held >= HOLD_MS) {
+    if (state.value === 'listening') stopListening();
+  } else {
+    pushToTalk.value = false; // tap → toggle mode, VAD ends it
+  }
+}
+
+/* hotkey Alt+V: tap toggles, hold = push-to-talk */
+let keyDownAt = 0;
+function isHotkey(e) { return e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyV' || e.key === 'v' || e.key === 'V' || e.key === 'ر'); }
+function onKeyDown(e) {
+  if (isHotkey(e)) {
+    e.preventDefault();
+    if (e.repeat) return;
+    keyDownAt = Date.now();
+    keyStarted = state.value !== 'listening';
+    if (keyStarted) startListening({ hold: true }); else stopListening();
+    return;
+  }
+  if (!open.value) return;
+  if (e.key === 'Escape') { onEscape(); return; }
+  if (e.key === 'Enter' && state.value === 'confirm' && document.activeElement !== typeInput.value) { e.preventDefault(); confirm(); }
+}
+function onKeyUp(e) {
+  if (!keyStarted || !(e.code === 'KeyV' || e.key === 'Alt' || e.key === 'v' || e.key === 'V' || e.key === 'ر')) return;
+  keyStarted = false;
+  if (Date.now() - keyDownAt >= HOLD_MS) { if (state.value === 'listening') stopListening(); } else pushToTalk.value = false;
+}
+
+/* ---------------------------------------------------------------- understanding */
+async function runText(text) {
+  open.value = true;
+  abortSession(); clearTimers(); stopUndo();
+  state.value = 'processing';
+  await handleText(text, { engine: 'text', sttConfidence: 1, sttMs: 0 });
+}
+
+function submitTyped() {
+  const t = typed.value.trim();
+  if (!t || busy.value) return;
+  typed.value = ''; editing.value = false;
+  runText(t);
+}
+
+async function handleText(text, meta) {
+  transcript.value = text;
+  const t0 = performance.now();
+  let c;
+  try { c = await ensureContext(); } catch { setError('دریافت اطلاعات سفارش‌ها ممکن نشد', 'اتصال را بررسی کنید.', true); return; }
+  const parsed = ensureNlu(c).parse(text, { currentOrderId: props.currentOrderId, orders: c.orders, sttConfidence: meta.engine === 'text' ? 1 : (meta.sttConfidence || 1) });
+  parsed.engine = meta.engine;
+  parsed.sttConfidence = meta.sttConfidence;
+  parsed.timing = { stt_ms: meta.sttMs, nlu_ms: Math.round(performance.now() - t0) };
+  cmd.value = parsed;
+  rebuildPlan();
+}
+
+function rebuildPlan() {
+  clearTimers();
+  const c = cmd.value;
+  warning.value = '';
+  try {
+    const p = buildPlan(c, ctx);
+    plan.value = p;
+    const ambiguous = c.items?.some((i) => i.ambiguous);
+    const weakItem = c.items?.some((i) => i.score < 0.9);
+    const lowConf = (c.confidence ?? 1) < 0.6 || weakItem || (c.engine !== 'text' && (c.sttConfidence ?? 1) < 0.7);
+    if (c.unknown?.length) warning.value = `این بخش را متوجه نشدم: «${c.unknown.join('، ')}»`;
+    else if (lowConf) warning.value = 'مطمئن نیستم درست شنیده باشم؛ لطفاً بررسی کنید.';
+    else if (ambiguous) warning.value = 'یکی از آیتم‌ها چند معنی دارد؛ گزینه درست را انتخاب کنید.';
+    if (p.readOnly) {
+      state.value = 'read';
+      say(p.speak);
+      logOutcome(ctx, auditPayload('read'));
+      return;
+    }
+    state.value = 'confirm';
+    haptic(8);
+    nextTick(() => confirmBtn.value?.focus?.({ preventScroll: true }));
+    if (settings.autoConfirm && !warning.value && !p.danger) startCountdown();
+  } catch (e) {
+    plan.value = null;
+    if (e instanceof PlanError) {
+      if (e.code === 'no_target' && c.intent === 'add_items' && c.items?.length) {
+        // keep the card; ask for a table with chips
+        plan.value = { kind: 'create', verb: 'سفارش جدید', title: 'میز را انتخاب کنید', lines: c.items.map((i) => `${fa(i.qty)} × ${i.name}`), needsTable: true };
+        state.value = 'confirm';
+        return;
+      }
+      setError(e.message, e.code === 'unknown' ? 'می‌توانید دستور را تایپ یا اصلاح کنید.' : '', e.code === 'unknown');
+      logOutcome(ctx, auditPayload('failed', e.code));
+    } else {
+      setError('خطای غیرمنتظره', e?.message || '', true);
+    }
+  }
+}
+
+function startCountdown() {
+  const total = Math.max(1, Number(settings.autoConfirmSeconds) || 3);
+  let left = total * 10;
+  countdown.value = total; countdownRatio.value = 1;
+  countdownTimer = setInterval(() => {
+    left--;
+    countdown.value = Math.ceil(left / 10); countdownRatio.value = left / (total * 10);
+    if (left <= 0) { clearTimers(); confirm(); }
+  }, 100);
+}
+
+/* ---------------------------------------------------------------- card edits */
+function touch() { cmd.value = { ...cmd.value, items: [...cmd.value.items] }; warning.value = ''; rebuildPlan(); }
+function bumpQty(i, d) { const it = cmd.value.items[i]; cmd.value.items[i] = { ...it, qty: Math.min(99, Math.max(1, it.qty + d)) }; touch(); }
+function dropItem(i) { cmd.value.items.splice(i, 1); if (!cmd.value.items.length) { cancel(); return; } touch(); }
+function chooseCandidate(i, c) {
+  const fresh = nlu.itemFor(c.menuId, cmd.value.items[i].qty);
+  cmd.value.items[i] = { ...fresh, ambiguous: false, candidates: cmd.value.items[i].candidates, heard: cmd.value.items[i].heard };
+  touch();
+}
+function chooseVariant(i, v) { cmd.value.items[i] = { ...cmd.value.items[i], variantId: v.id, variantLabel: v.label, variantFromDefault: false }; touch(); }
+function chooseTable(t) {
+  const table = { number: t.table.number, label: t.label, table: t.table };
+  const active = (ctx.orders || []).filter((o) => o.type === 'on-table' && (Number(o.table_id) === Number(t.table.id) || String(o.table_number) === String(t.table.number)));
+  cmd.value = { ...cmd.value, table, target: active.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null, targetSource: 'table' };
+  rebuildPlan();
+}
+function startEdit() { clearTimers(); editing.value = true; typed.value = transcript.value; nextTick(() => { typeInput.value?.focus(); typeInput.value?.select(); }); }
+
+/* ---------------------------------------------------------------- execute / undo */
+function auditPayload(outcome, detail = '') {
+  const c = cmd.value || {};
+  return {
+    transcript: (transcript.value || '').slice(0, 500),
+    intent: c.intent || 'unknown',
+    outcome,
+    order_id: plan.value?.orderId || c.target?.id || null,
+    engine: c.engine || null,
+    confidence: typeof c.confidence === 'number' ? Number(c.confidence.toFixed(3)) : null,
+    detail: String(detail || plan.value?.lines?.join(' | ') || '').slice(0, 500),
+    latency_ms: c.timing ? (c.timing.stt_ms || 0) + (c.timing.nlu_ms || 0) : null,
+  };
+}
+
+async function confirm() {
+  if (state.value !== 'confirm' || busy.value || !plan.value?.run) return;
+  clearTimers();
+  // idempotency: one in-flight run, and the same command can't be fired twice within 4 s
+  const key = JSON.stringify([cmd.value?.intent, plan.value.orderId, plan.value.lines]);
+  if (key === lastExecutedKey && Date.now() - lastExecutedAt < 4000) return;
+  busy.value = true; state.value = 'executing';
+  const p = plan.value;
+  try {
+    const fresh = await ensureContext(true);
+    const result = await p.run(fresh);
+    lastExecutedKey = key; lastExecutedAt = Date.now();
+    let undo = result?.undo || null;
+    let text = p.speak;
+    if (p.thenSend) {
+      const orderId = result?.orderId || p.orderId;
+      const after = await ensureContext(true);
+      const target = after.orders.find((o) => Number(o.id) === Number(orderId));
+      try {
+        const sendPlan = buildPlan({ ...cmd.value, intent: 'send_prep', thenSend: false, target }, after);
+        const r2 = await sendPlan.run(after);
+        const u1 = undo; const u2 = r2?.undo;
+        undo = u1 || u2 ? async () => { if (u2) await u2(); if (u1) await u1(); } : null;
+        text = `${p.speak} و برای آماده‌سازی ارسال شد`;
+      } catch (e2) {
+        text = `${p.speak}؛ اما ارسال انجام نشد: ${e2.message}`;
+      }
+    }
+    ctxAt = 0;
+    doneText.value = text;
+    state.value = 'done';
+    haptic([10, 40, 10]);
+    say(text);
+    logOutcome(fresh, auditPayload('executed'));
+    emit('executed', { orderId: result?.orderId || p.orderId, intent: cmd.value?.intent });
+    startUndo(undo);
+  } catch (e) {
+    setError(e?.message || 'انجام نشد', e?.code === 'stale' ? 'اطلاعات تازه شد؛ دوباره بگویید.' : '', true);
+    logOutcome(ctx, auditPayload('failed', e?.code || e?.message));
+    ctxAt = 0;
+  } finally {
+    busy.value = false;
+  }
+}
+
+function startUndo(fn) {
+  stopUndo();
+  if (!fn) { undoTimer = setTimeout(() => { if (state.value === 'done') reset(); }, 3500); return; }
+  undoFn.value = fn; undoLeft.value = UNDO_SECONDS;
+  undoTimer = setInterval(() => {
+    undoLeft.value--;
+    if (undoLeft.value <= 0) { stopUndo(); if (state.value === 'done') reset(); }
+  }, 1000);
+}
+function stopUndo() { clearInterval(undoTimer); clearTimeout(undoTimer); undoTimer = null; undoFn.value = null; }
+
+async function undo() {
+  const fn = undoFn.value;
+  if (!fn || busy.value) return;
+  stopUndo(); busy.value = true;
+  try {
+    await fn();
+    ctxAt = 0;
+    doneText.value = 'بازگردانی شد';
+    haptic(20);
+    logOutcome(ctx, auditPayload('undone'));
+    emit('executed', { orderId: plan.value?.orderId, intent: 'undo' });
+    undoTimer = setTimeout(() => { if (state.value === 'done') reset(); }, 2000);
+  } catch (e) {
+    setError('بازگردانی انجام نشد', e?.message || '', false);
+  } finally { busy.value = false; }
+}
+
+function cancel() {
+  if (state.value === 'confirm' && plan.value) logOutcome(ctx, auditPayload('cancelled'));
+  reset();
+}
+function reset() {
+  abortSession(); clearTimers(); stopUndo();
+  state.value = 'idle'; plan.value = null; cmd.value = null; warning.value = ''; partial.value = ''; editing.value = false;
+}
+function close() { if (state.value === 'confirm') cancel(); else reset(); open.value = false; showSettings.value = false; }
+function onEscape() {
+  if (state.value === 'listening' || state.value === 'loading') { abortSession(); state.value = 'idle'; return; }
+  if (state.value === 'confirm') { cancel(); return; }
+  close();
+}
+
+/* ---------------------------------------------------------------- lifecycle */
+let themeObserver = null; let motionMq = null;
+const onMotion = () => { reducedMotion.value = !!motionMq?.matches; };
+const onVoices = () => { hasVoice.value = !!persianVoice(); };
+const onVisibility = () => { if (document.hidden && state.value === 'listening') { abortSession(); state.value = 'idle'; } };
+
+onMounted(() => {
+  readTheme();
+  themeObserver = new MutationObserver(readTheme);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const shell = document.querySelector('.garcon-root') || document.querySelector('.app-shell');
+  if (shell) themeObserver.observe(shell, { attributes: true, attributeFilter: ['data-theme'] });
+  motionMq = window.matchMedia?.('(prefers-reduced-motion: reduce)'); onMotion();
+  motionMq?.addEventListener?.('change', onMotion);
+  if (typeof speechSynthesis !== 'undefined') { onVoices(); speechSynthesis.addEventListener?.('voiceschanged', onVoices); }
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  document.addEventListener('visibilitychange', onVisibility);
+});
+
+onBeforeUnmount(() => {
+  abortSession(); clearTimers(); stopUndo();
+  themeObserver?.disconnect();
+  motionMq?.removeEventListener?.('change', onMotion);
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
+  window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keyup', onKeyUp);
+  document.removeEventListener('visibilitychange', onVisibility);
+});
+
+defineExpose({ runText, startListening, open: () => { open.value = true; } });
+</script>
+
+<style scoped>
+.gva {
+  --gva-accent: #6d5dfc; --gva-accent-2: #22d3ee; --gva-danger: #e5484d; --gva-ok: #16a34a;
+  --gva-bg: rgba(255, 255, 255, 0.86); --gva-fg: #14141a; --gva-muted: #6b6b78; --gva-line: rgba(20, 20, 40, 0.09);
+  --gva-chip: rgba(109, 93, 252, 0.08); --gva-shadow: 0 18px 50px -12px rgba(30, 20, 80, 0.35);
+  position: fixed; inset-inline-start: calc(1rem + env(safe-area-inset-left, 0px)); bottom: calc(var(--gva-bottom) + env(safe-area-inset-bottom, 0px));
+  z-index: 1400; font-family: inherit; color: var(--gva-fg); display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; pointer-events: none;
+}
+.gva[data-theme='dark'] {
+  --gva-bg: rgba(22, 22, 30, 0.86); --gva-fg: #f2f2f7; --gva-muted: #a0a0b2; --gva-line: rgba(255, 255, 255, 0.09);
+  --gva-chip: rgba(140, 128, 255, 0.16); --gva-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+}
+.gva > * { pointer-events: auto; }
+.gva-ic { width: 1.1em; height: 1.1em; flex: none; }
+
+/* orb */
+.gva-orb {
+  position: relative; width: 3.25rem; height: 3.25rem; border-radius: 999px; border: 0; cursor: pointer; color: #fff; display: grid; place-items: center;
+  background: radial-gradient(120% 120% at 30% 20%, var(--gva-accent-2), var(--gva-accent) 60%, #3b2fd1); box-shadow: var(--gva-shadow);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .2s ease;
+}
+.gva-orb .gva-ic { width: 1.4rem; height: 1.4rem; position: relative; z-index: 2; }
+.gva-orb:hover { transform: translateY(-1px) scale(1.04); }
+.gva-orb:active { transform: scale(.96); }
+.gva-orb:focus-visible { outline: 3px solid color-mix(in srgb, var(--gva-accent) 45%, transparent); outline-offset: 3px; }
+.gva-orb__glow, .gva-orb__ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.gva-orb__glow { background: inherit; filter: blur(10px); opacity: 0; transition: opacity .2s; z-index: 0; }
+.gva-orb.is-listening { background: radial-gradient(120% 120% at 30% 20%, #ff8a8a, var(--gva-danger) 60%, #b4232a); }
+.gva-orb.is-listening .gva-orb__glow { opacity: .8; transform: scale(calc(1 + var(--gva-level) * .7)); }
+.gva-orb.is-listening .gva-orb__ring { box-shadow: 0 0 0 calc(var(--gva-level) * 14px) rgba(229, 72, 77, .25); transition: box-shadow 80ms linear; }
+.gva-orb.is-busy .gva-orb__ring { animation: gva-breathe 1.6s ease-in-out infinite; }
+.gva-orb__progress { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); z-index: 3; }
+.gva-orb__progress circle { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 103.7; transition: stroke-dashoffset .2s; }
+
+/* panel */
+.gva-panel {
+  width: min(23rem, calc(100vw - 2rem)); max-height: min(70vh, 34rem); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--gva-bg); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--gva-line); border-radius: 1.25rem; box-shadow: var(--gva-shadow); transform-origin: bottom left;
+}
+.gva-head { display: flex; align-items: center; justify-content: space-between; padding: .7rem .8rem .5rem 1rem; }
+.gva-head__title { display: flex; align-items: center; gap: .45rem; font-weight: 700; font-size: .95rem; }
+.gva-head__title .gva-ic { color: var(--gva-accent); }
+.gva-head__actions { display: flex; gap: .15rem; }
+.gva-badge { font-size: .68rem; font-weight: 600; padding: .12rem .45rem; border-radius: 999px; background: var(--gva-chip); color: var(--gva-accent); }
+.gva-iconbtn { border: 0; background: transparent; color: var(--gva-muted); width: 2rem; height: 2rem; border-radius: .6rem; display: grid; place-items: center; cursor: pointer; }
+.gva-iconbtn:hover:not(:disabled), .gva-iconbtn[aria-pressed='true'] { background: var(--gva-chip); color: var(--gva-fg); }
+.gva-iconbtn:disabled { opacity: .4; cursor: default; }
+.gva-iconbtn--sm { width: 1.6rem; height: 1.6rem; }
+.gva-settings { margin: 0 .8rem .4rem; padding: .7rem .8rem; border-radius: .9rem; background: var(--gva-chip); display: grid; gap: .45rem; font-size: .82rem; }
+.gva-switch { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.gva-switch input { accent-color: var(--gva-accent); width: 1rem; height: 1rem; }
+.gva-body { padding: .3rem 1rem .8rem; overflow-y: auto; min-height: 5.5rem; }
+.gva-muted { color: var(--gva-muted); font-size: .8rem; margin: 0; }
+.gva-strong { font-weight: 700; margin: 0; font-size: .95rem; }
+.gva-heard { font-size: .78rem; color: var(--gva-muted); margin: .5rem 0 0; }
+kbd { font: inherit; font-size: .72rem; padding: 0 .3rem; border: 1px solid var(--gva-line); border-radius: .3rem; }
+
+.gva-loading, .gva-done, .gva-error, .gva-listening { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; padding: .6rem 0; }
+.gva-progress { width: 100%; height: .4rem; border-radius: 999px; background: var(--gva-chip); overflow: hidden; }
+.gva-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gva-accent), var(--gva-accent-2)); transition: width .2s; }
+.gva-progress.is-indeterminate span { width: 35% !important; animation: gva-indet 1.2s ease-in-out infinite; }
+
+.gva-wave { display: flex; align-items: center; gap: 4px; height: 2.6rem; }
+.gva-wave i {
+  width: 4px; border-radius: 4px; background: linear-gradient(var(--gva-accent-2), var(--gva-accent));
+  height: calc(10% + var(--gva-level) * 90% * (1 - (var(--i) - 7) * (var(--i) - 7) / 49)); min-height: 4px; transition: height 70ms linear;
+  animation: gva-wave 1s ease-in-out infinite; animation-delay: calc(var(--i) * -70ms);
+}
+.gva-partial { font-size: 1.02rem; font-weight: 600; margin: 0; min-height: 1.5em; }
+.gva-partial.is-empty { color: var(--gva-muted); font-weight: 500; font-size: .9rem; }
+
+.gva-card { display: grid; gap: .55rem; }
+.gva-card__top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.gva-verb { font-size: .72rem; font-weight: 700; padding: .18rem .55rem; border-radius: 999px; color: #fff; background: linear-gradient(90deg, var(--gva-accent), var(--gva-accent-2)); }
+.gva-card.is-danger .gva-verb { background: var(--gva-danger); }
+.gva-card__title { font-weight: 700; font-size: .95rem; }
+.gva-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.gva-lines--plain li { font-size: .88rem; padding: .15rem 0; }
+.gva-line { padding: .45rem .5rem; border-radius: .8rem; background: var(--gva-chip); display: grid; gap: .35rem; }
+.gva-line__main { display: flex; align-items: center; gap: .5rem; }
+.gva-line__name { flex: 1; font-size: .9rem; font-weight: 600; }
+.gva-line__name small { color: var(--gva-muted); font-weight: 500; }
+.gva-qty { display: inline-flex; align-items: center; gap: .15rem; background: var(--gva-bg); border-radius: 999px; padding: .1rem; }
+.gva-qty button { border: 0; background: transparent; color: var(--gva-fg); width: 1.5rem; height: 1.5rem; border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
+.gva-qty button:disabled { opacity: .3; }
+.gva-qty span { min-width: 1.3rem; text-align: center; font-weight: 700; font-size: .85rem; }
+.gva-chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.gva-chips__label { font-size: .74rem; color: var(--gva-muted); width: 100%; }
+.gva-chip { border: 1px solid color-mix(in srgb, var(--gva-accent) 35%, transparent); background: transparent; color: var(--gva-fg); font: inherit; font-size: .78rem; padding: .25rem .6rem; border-radius: 999px; cursor: pointer; transition: background .15s, transform .15s; }
+.gva-chip:hover { background: var(--gva-chip); }
+.gva-chip.is-active { background: var(--gva-accent); color: #fff; border-color: transparent; }
+.gva-chip--soft { border-color: var(--gva-line); }
+.gva-chips--examples { justify-content: center; margin-top: .5rem; }
+.gva-idle { text-align: center; padding: .4rem 0; }
+.gva-warn { display: flex; gap: .35rem; align-items: flex-start; font-size: .8rem; color: #b45309; margin: 0; }
+.gva[data-theme='dark'] .gva-warn { color: #fbbf24; }
+
+.gva-actions { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; margin-top: .25rem; }
+.gva-btn { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--gva-line); background: var(--gva-bg); color: var(--gva-fg); font: inherit; font-size: .85rem; font-weight: 600; padding: .45rem .9rem; border-radius: .8rem; cursor: pointer; transition: transform .12s, filter .12s; }
+.gva-btn:hover:not(:disabled) { filter: brightness(.97); }
+.gva-btn:active:not(:disabled) { transform: scale(.97); }
+.gva-btn:disabled { opacity: .55; cursor: default; }
+.gva-btn--primary { background: linear-gradient(90deg, var(--gva-accent), color-mix(in srgb, var(--gva-accent) 70%, var(--gva-accent-2))); color: #fff; border-color: transparent; }
+.gva-btn--danger { background: var(--gva-danger); }
+.gva-btn--ghost { background: transparent; border-color: transparent; color: var(--gva-muted); }
+.gva-countdown { width: 1.25rem; height: 1.25rem; border-radius: 999px; display: grid; place-items: center; font-size: .7rem; background: conic-gradient(#fff calc(var(--p) * 360deg), rgba(255,255,255,.3) 0); color: var(--gva-accent); font-weight: 800; }
+.gva-done__icon { width: 2.6rem; height: 2.6rem; border-radius: 999px; display: grid; place-items: center; background: color-mix(in srgb, var(--gva-ok) 15%, transparent); color: var(--gva-ok); animation: gva-pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+.gva-done__icon .gva-ic { width: 1.4rem; height: 1.4rem; }
+.gva-error__icon { color: var(--gva-danger); width: 1.8rem; height: 1.8rem; }
+
+.gva-type { display: flex; align-items: center; gap: .4rem; padding: .5rem .6rem .6rem 1rem; border-top: 1px solid var(--gva-line); }
+.gva-type input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--gva-fg); font: inherit; font-size: .88rem; outline: none; padding: .35rem 0; }
+.gva-type input::placeholder { color: var(--gva-muted); }
+
+.gva-spin { animation: gva-spin 1s linear infinite; }
+.gva-pop-enter-active, .gva-pop-leave-active { transition: opacity .18s ease, transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+.gva-pop-enter-from, .gva-pop-leave-to { opacity: 0; transform: translateY(8px) scale(.96); }
+
+@keyframes gva-spin { to { transform: rotate(360deg); } }
+@keyframes gva-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(109, 93, 252, .35); } 50% { box-shadow: 0 0 0 9px rgba(109, 93, 252, 0); } }
+@keyframes gva-indet { 0% { transform: translateX(120%); } 100% { transform: translateX(-320%); } }
+@keyframes gva-wave { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes gva-pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.gva--reduced *, .gva--reduced *::before, .gva--reduced *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .gva *, .gva *::before, .gva *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 640px) { .gva-orb { width: 3rem; height: 3rem; } }
+</style>

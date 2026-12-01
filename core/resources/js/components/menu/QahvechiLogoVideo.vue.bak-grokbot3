@@ -1,0 +1,281 @@
+<template>
+  <div class="qh-logo-video" :class="{ 'is-ready': ready, 'is-frozen': frozen }">
+    <video
+      ref="videoEl"
+      class="qh-logo-video__el"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      :autoplay="autoplay"
+      @loadedmetadata="onLoadedMetadata"
+      @loadeddata="onLoadedData"
+      @canplay="onCanPlay"
+      @play="onPlay"
+      @timeupdate="onTimeUpdate"
+      @ended="onEnded"
+      @error="onError"
+    >
+      <source v-if="webm" :src="webm" type="video/webm">
+      <source v-if="mp4" :src="mp4" type="video/mp4">
+    </video>
+    <img
+      v-show="frozen && freezeUrl"
+      class="qh-logo-video__freeze"
+      :class="{ 'is-shown': frozen }"
+      :src="freezeUrl || undefined"
+      alt=""
+      decoding="async"
+    >
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+
+const props = defineProps({
+  webm: { type: String, default: '' },
+  mp4: { type: String, default: '' },
+  freezeUrl: { type: String, default: '' },
+  autoplay: { type: Boolean, default: true },
+});
+
+const emit = defineEmits(['ready', 'play', 'timeupdate', 'duration', 'complete', 'error']);
+
+const videoEl = ref(null);
+const ready = ref(false);
+const frozen = ref(false);
+const knownDuration = ref(0);
+let playAttempted = false;
+let playSucceeded = false;
+let retryTimer = null;
+let usedFallback = false;
+
+/** Prefer WebM (VP9 alpha matches CSS bg); MP4 is limited-range #102A1E fallback. */
+const primarySrc = computed(() => props.webm || props.mp4 || '');
+const fallbackSrc = computed(() => {
+  if (props.webm && props.mp4 && primarySrc.value === props.webm) return props.mp4;
+  if (props.mp4 && props.webm && primarySrc.value === props.mp4) return props.webm;
+  return '';
+});
+
+const clearRetry = () => {
+  if (retryTimer != null) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+};
+
+const readDuration = (video) => {
+  const d = video?.duration;
+  if (Number.isFinite(d) && d > 0) {
+    knownDuration.value = d;
+    return d;
+  }
+  return knownDuration.value || 0;
+};
+
+const emitDuration = (video) => {
+  const d = readDuration(video);
+  if (d > 0) {
+    emit('duration', { duration: d });
+  }
+  return d;
+};
+
+const armMediaFlags = (video) => {
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+};
+
+const seekToStart = (video) => new Promise((resolve) => {
+  if (!Number.isFinite(video.currentTime) || video.currentTime <= 0.02) {
+    resolve();
+    return;
+  }
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    video.removeEventListener('seeked', finish);
+    clearTimeout(safety);
+    resolve();
+  };
+  const safety = setTimeout(finish, 400);
+  video.addEventListener('seeked', finish);
+  try {
+    video.currentTime = 0;
+  } catch {
+    finish();
+  }
+});
+
+const tryPlay = async () => {
+  const video = videoEl.value;
+  if (!video || !props.autoplay || frozen.value || playAttempted) return;
+  if (!primarySrc.value) {
+    onError();
+    return;
+  }
+  playAttempted = true;
+  armMediaFlags(video);
+  try {
+    await seekToStart(video);
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      await playPromise;
+    }
+    playSucceeded = true;
+    clearRetry();
+  } catch {
+    playAttempted = false;
+    clearRetry();
+    retryTimer = window.setTimeout(() => {
+      if (!frozen.value && props.autoplay && !playSucceeded) {
+        tryPlay();
+      }
+    }, 280);
+  }
+};
+
+const freezeOnLastFrame = () => {
+  const video = videoEl.value;
+  if (!video) {
+    frozen.value = true;
+    return;
+  }
+  try {
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = Math.max(0, video.duration - 0.05);
+    }
+  } catch {
+    /* ignore */
+  }
+  video.pause();
+  frozen.value = true;
+};
+
+const onLoadedMetadata = () => {
+  emitDuration(videoEl.value);
+};
+
+const onLoadedData = () => {
+  ready.value = true;
+  const duration = emitDuration(videoEl.value);
+  emit('ready', { duration });
+  if (props.autoplay) tryPlay();
+};
+
+const onCanPlay = () => {
+  emitDuration(videoEl.value);
+  if (props.autoplay && !frozen.value && !playSucceeded) tryPlay();
+};
+
+const onPlay = () => {
+  const video = videoEl.value;
+  const duration = emitDuration(video);
+  emit('play', {
+    duration,
+    currentTime: video?.currentTime || 0,
+  });
+};
+
+const onTimeUpdate = () => {
+  const video = videoEl.value;
+  if (!video || frozen.value) return;
+  const duration = readDuration(video);
+  emit('timeupdate', {
+    currentTime: video.currentTime || 0,
+    duration,
+  });
+};
+
+const onEnded = () => {
+  // Spurious ended before real playback (seek/play race on cached media)
+  if (!playSucceeded && (videoEl.value?.currentTime || 0) < 0.25) {
+    playAttempted = false;
+    tryPlay();
+    return;
+  }
+  freezeOnLastFrame();
+  emit('complete', { duration: knownDuration.value || readDuration(videoEl.value) });
+};
+
+const onError = () => {
+  const video = videoEl.value;
+  if (!usedFallback && fallbackSrc.value && video) {
+    usedFallback = true;
+    playAttempted = false;
+    playSucceeded = false;
+    video.src = fallbackSrc.value;
+    video.load();
+    return;
+  }
+  frozen.value = true;
+  emit('error');
+  emit('complete', { duration: knownDuration.value || 0 });
+};
+
+watch(
+  () => [props.webm, props.mp4],
+  () => {
+    playAttempted = false;
+    playSucceeded = false;
+    usedFallback = false;
+    frozen.value = false;
+    ready.value = false;
+    knownDuration.value = 0;
+    const video = videoEl.value;
+    if (video) {
+      video.load();
+    }
+  },
+);
+
+watch(
+  () => props.autoplay,
+  (enabled) => {
+    if (enabled && !frozen.value && !playSucceeded) {
+      playAttempted = false;
+      tryPlay();
+    }
+  },
+);
+
+onMounted(() => {
+  const video = videoEl.value;
+  if (!video) return;
+  armMediaFlags(video);
+  if (video.readyState >= 1) {
+    emitDuration(video);
+  }
+  if (video.readyState >= 2) {
+    onLoadedData();
+  }
+});
+
+onUnmounted(() => {
+  clearRetry();
+  const video = videoEl.value;
+  if (video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+});
+
+defineExpose({
+  freeze: freezeOnLastFrame,
+  getDuration: () => knownDuration.value || readDuration(videoEl.value),
+  replay: () => {
+    playAttempted = false;
+    playSucceeded = false;
+    frozen.value = false;
+    tryPlay();
+  },
+});
+</script>

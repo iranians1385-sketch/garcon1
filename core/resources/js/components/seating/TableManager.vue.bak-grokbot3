@@ -1,0 +1,302 @@
+<template>
+  <div class="table-manager">
+    <form class="table-form" @submit.prevent="submitTable">
+      <UiInput
+        v-model="form.code"
+        :placeholder="labels.tableNameHint || 'مثلاً میز ۳، جلو در کافه، سوشال'"
+        required
+      />
+      <UiInput
+        v-model.number="form.capacity"
+        type="number"
+        min="1"
+        max="100"
+        :placeholder="labels.capacity || 'ظرفیت'"
+      />
+      <select v-model="form.occupancy_mode" class="mode-select" title="نوع اشغال">
+        <option value="exclusive">اختصاصی</option>
+        <option value="shared">اشتراکی / سوشال</option>
+        <option value="always_free">همیشه آزاد</option>
+      </select>
+      <button type="submit" class="primary-btn" :disabled="saving">
+        {{ labels.addTable || 'افزودن میز' }}
+      </button>
+    </form>
+    <p class="hint">
+      <b>اختصاصی:</b> با اولین سفارش باز، میز اشغال می‌شود.
+      <b>اشتراکی:</b> تا پر شدن ظرفیت (مثلاً ۴ نفر) قابل انتخاب می‌ماند.
+      <b>همیشه آزاد:</b> مثل جلو در — هرگز اشغال نمی‌شود.
+    </p>
+
+    <div v-if="!flatTables.length" class="hint empty">هنوز میزی ثبت نشده است.</div>
+
+    <div v-for="table in flatTables" :key="table.id" class="table-row">
+      <div class="table-info">
+        <strong>{{ table.code }}</strong>
+        <span>{{ labels.capacity || 'ظرفیت' }}: {{ table.capacity }}</span>
+        <span class="mode-badge" :data-mode="table.occupancy_mode || 'exclusive'">
+          {{ modeLabel(table.occupancy_mode) }}
+        </span>
+        <span v-if="table.occupancy_mode === 'shared' && table.seats_used" class="seats">
+          {{ table.seats_used }}/{{ table.capacity }}
+        </span>
+        <span v-if="table.status" class="status" :data-status="table.status">{{ statusLabel(table.status) }}</span>
+        <span v-if="!table.is_active">غیرفعال</span>
+      </div>
+      <div class="table-actions">
+        <select
+          class="mode-select compact"
+          :value="table.occupancy_mode || 'exclusive'"
+          @change="setMode(table, $event.target.value)"
+        >
+          <option value="exclusive">اختصاصی</option>
+          <option value="shared">اشتراکی</option>
+          <option value="always_free">همیشه آزاد</option>
+        </select>
+        <button type="button" class="ghost-btn" @click="$emit('show-qr', table)">{{ labels.qr || 'QR' }}</button>
+        <button type="button" class="danger-btn" @click="removeTable(table)">{{ labels.delete || 'حذف' }}</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, reactive, ref } from 'vue';
+import axios from 'axios';
+import UiInput from '../ui/UiInput.vue';
+
+export default {
+  name: 'TableManager',
+  components: { UiInput },
+  props: {
+    tables: { type: Array, default: () => [] },
+    zones: { type: Array, default: () => [] },
+    labels: { type: Object, default: () => ({}) },
+    storeUrl: { type: String, required: true },
+  },
+  emits: ['changed', 'show-qr'],
+  setup(props, { emit }) {
+    const saving = ref(false);
+    const form = reactive({
+      code: '',
+      capacity: 4,
+      occupancy_mode: 'exclusive',
+    });
+
+    const flatTables = computed(() => {
+      if (Array.isArray(props.tables) && props.tables.length) {
+        return props.tables;
+      }
+      return (props.zones || []).flatMap((zone) => zone.tables || []);
+    });
+
+    const statusLabel = (status) => {
+      const map = {
+        free: props.labels.free || 'آزاد',
+        partial: 'نیمه‌پر',
+        occupied: props.labels.occupied || 'اشغال',
+        reserved: props.labels.reserved || 'رزرو',
+        blocked: props.labels.blocked || 'مسدود',
+        always_free: 'همیشه آزاد',
+      };
+      return map[status] || status;
+    };
+
+    const modeLabel = (mode) => {
+      const map = {
+        exclusive: 'اختصاصی',
+        shared: 'اشتراکی',
+        always_free: 'همیشه آزاد',
+      };
+      return map[mode] || map.exclusive;
+    };
+
+    const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const tableUrl = (tableId) => props.storeUrl.replace(/\/tables\/?$/, `/tables/${tableId}`);
+
+    const submitTable = async () => {
+      if (!form.code || saving.value) return;
+      saving.value = true;
+      try {
+        const response = await axios.post(props.storeUrl, {
+          code: String(form.code).trim(),
+          capacity: Number(form.capacity) || 2,
+          occupancy_mode: form.occupancy_mode || 'exclusive',
+        }, {
+          headers: {
+            'X-CSRF-TOKEN': csrf(),
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+        });
+        if (response.data?.success) {
+          form.code = '';
+          form.occupancy_mode = 'exclusive';
+          emit('changed');
+        }
+      } finally {
+        saving.value = false;
+      }
+    };
+
+    const setMode = async (table, occupancy_mode) => {
+      await axios.put(tableUrl(table.id), { occupancy_mode }, {
+        headers: {
+          'X-CSRF-TOKEN': csrf(),
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      });
+      emit('changed');
+    };
+
+    const removeTable = async (table) => {
+      if (!window.confirm(`«${table.code}» حذف شود؟`)) return;
+      await axios.delete(tableUrl(table.id), {
+        headers: {
+          'X-CSRF-TOKEN': csrf(),
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      });
+      emit('changed');
+    };
+
+    return { form, saving, flatTables, statusLabel, modeLabel, submitTable, setMode, removeTable };
+  },
+};
+</script>
+
+<style scoped>
+.table-manager {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.table-form {
+  display: grid;
+  grid-template-columns: 1.2fr 0.45fr 0.9fr auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.mode-select {
+  border: 1px solid var(--panel-border, #cbd5e1);
+  background: var(--panel-bg, #fff);
+  color: var(--text-main, #0f172a);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.mode-select.compact {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  max-width: 9rem;
+}
+
+.primary-btn,
+.ghost-btn,
+.danger-btn {
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.primary-btn {
+  background: #e32652;
+  color: #fff;
+}
+
+.ghost-btn {
+  background: var(--btn-soft-bg, #f8fafc);
+  border-color: var(--panel-border, #cbd5e1);
+  color: var(--text-main, #0f172a);
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+.table-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid var(--panel-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  background: var(--panel-bg, #fff);
+}
+
+.table-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.table-info strong {
+  color: var(--text-main, #0f172a);
+}
+
+.mode-badge {
+  font-weight: 600;
+}
+.mode-badge[data-mode='exclusive'] { color: #334155; }
+.mode-badge[data-mode='shared'] { color: #7c3aed; }
+.mode-badge[data-mode='always_free'] { color: #e83d64; }
+
+.table-info .seats {
+  font-weight: 600;
+  color: #7c3aed;
+}
+
+.table-info .status[data-status='free'] { color: #16a34a; }
+.table-info .status[data-status='partial'] { color: #7c3aed; }
+.table-info .status[data-status='occupied'] { color: #dc2626; }
+.table-info .status[data-status='reserved'] { color: #d97706; }
+.table-info .status[data-status='blocked'] { color: var(--text-muted, #64748b); }
+.table-info .status[data-status='always_free'] { color: #e32652; font-weight: 600; }
+
+.table-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hint {
+  color: var(--text-muted, #64748b);
+  font-size: 0.82rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.hint b {
+  color: var(--text-main, #334155);
+  font-weight: 600;
+}
+
+.hint.empty {
+  padding: 0.75rem;
+  border: 1px dashed var(--panel-border, #cbd5e1);
+  border-radius: 10px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .table-form {
+    grid-template-columns: 1fr;
+  }
+  .table-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style>

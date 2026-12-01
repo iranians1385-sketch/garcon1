@@ -1,0 +1,6 @@
+/*
+Theme Name: Dejavu Private Theme
+Theme URI: https://garcon.ir/
+Author: Garcon
+Description: Premium private cafe menu theme for Dejavu demo (Gozar-level UX).
+*/

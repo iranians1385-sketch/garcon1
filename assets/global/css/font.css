@@ -1,0 +1,123 @@
+@font-face {
+    font-family: 'potk';
+    src: url('./Font/potk/Potk.woff2') format('woff2'),
+        url('./Font/potk/Potk.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'badee';
+    src: url('./Font/badee/Badee-Bl-fill.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'nastaligh';
+    src: url('./Font/nastaligh/IranNastaliq.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'mahoor';
+    src: url('./Font/mahoor/Mahoor[CNTR\,wght].woff2') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'ravi';
+    src: url('./Font/ravi/Ravi-Bold.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'hodhod';
+    src: url('./Font/hodhod/TTF/Hodhod-Circle-Dots.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'onvan';
+    src: url('./Font//onavn/Onvan-FD-lite.woff') format('truetype'),
+    url('./Font//onavn/Onvan-FD-lite.woff2') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'kaghaz';
+    src: url('./Font/kaghaz/KaghazAlef-Bold.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'darab';
+    src: url('./Font/darab/woff2/Darab-DemiBold-tall.woff2') format('woff2'),
+    url('./Font/darab/woff/Darab-DemiBold-tall.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'golpayegan';
+    src: url('./Font/golpayegan/Webfonts/SD-Golpayegani\ Grunge.woff2') format('woff2'),
+        url('./Font/hodhod/WOFF/Hodhod-Sqaure-Dots.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'iransens';
+    src: url('./Font/iransens/woff2/IRANSansX-Black.woff2') format('woff2'),
+        url('./Font/iransens/woff/IRANSansX-Black.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'pelak';
+    src: url('./Font/pelak/WebFonts/WOFF2/PelakFA-Regular.woff2') format('woff2'),
+        url('./Font/pelak/WebFonts/WOFF/PelakFA-Regular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'vazir';
+    src: url('./Font/vazir-font-v18.0.0/Vazir-Medium.woff2') format('woff2'),
+        url('./Font/vazir-font-v18.0.0/Vazir-Medium.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'BBC Reith Qalam';
+    src: url('../../fonts/bbc-reith-qalam/light/bbc-reight-qalam-light.woff2') format('woff2'),
+         url('../../fonts/bbc-reith-qalam/light/bbc-reight-qalam-light.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BBC Reith Qalam';
+    src: url('../../fonts/bbc-reith-qalam/normal/bbc-reight-qalam-normal.woff2') format('woff2'),
+         url('../../fonts/bbc-reith-qalam/normal/bbc-reight-qalam-normal.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BBC Reith Qalam';
+    src: url('../../fonts/bbc-reith-qalam/bold/bbc-reight-qalam-bold.woff2') format('woff2'),
+         url('../../fonts/bbc-reith-qalam/bold/bbc-reight-qalam-bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}

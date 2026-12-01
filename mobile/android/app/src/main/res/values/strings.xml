@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Garcon</string>
+    <string name="title_activity_main">Garcon</string>
+    <string name="package_name">ir.callbell.panel</string>
+    <string name="custom_url_scheme">ir.callbell.panel</string>
+</resources>

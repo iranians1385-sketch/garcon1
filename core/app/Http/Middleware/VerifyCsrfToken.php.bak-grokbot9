@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
+use Illuminate\Session\TokenMismatchException;
+use Closure;
+use Illuminate\Http\Request;
+
+class VerifyCsrfToken extends Middleware
+{
+    /**
+     * The URIs that should be excluded from CSRF verification.
+     *
+     * @var array<int, string>
+     */
+    protected $except = [
+        '*ipn*',
+        '*webhook*'
+    ];
+
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Closure  $next
+     * @return mixed
+     *
+     * @throws \Illuminate\Session\TokenMismatchException
+     */
+    public function handle($request, Closure $next)
+    {
+        try {
+            return parent::handle($request, $next);
+        } catch (TokenMismatchException $e) {
+            // For AJAX requests, return JSON response instead of redirect
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => __('Page Expired. Please refresh the page.'),
+                    'error' => 'CSRF token mismatch',
+                    'code' => 419
+                ], 419);
+            }
+
+            // For regular requests, redirect to login if authenticated, or show error
+            if ($request->user()) {
+                return redirect()->route('login')
+                    ->with('quick_alert_message', __('Your session has expired. Please log in again.'))
+                    ->with('quick_alert_type', 'error');
+            }
+
+            throw $e;
+        }
+    }
+}

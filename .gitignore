@@ -1,0 +1,81 @@
+/vendor/
+/node_modules/
+/public/storage
+/public/hot
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/.env
+/.env.backup
+/.env.*.local
+/.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+/.vagrant
+.DS_Store
+sitemap.xml
+sitemap-*.xml
+/deploy/cloud/target
+
+# Large archives / dumps
+*.zip
+zz.zip
+/core/core.zip
+
+# Root storage uploads are controlled by /storage/.gitignore
+
+# Build artifacts
+/downloads/*.apk
+/build/
+/core/vendor/
+/core/node_modules/
+/core/.env
+/core/.env.*
+!/core/.env.example
+/core/public/build
+/core/public/hot
+/core/public/storage
+/core/storage/*.key
+/core/storage/logs/*
+/core/storage/framework/cache/*
+/core/storage/framework/sessions/*
+/core/storage/framework/views/*
+/core/auth.json
+/core/.phpunit.result.cache
+# Mobile app
+/mobile/node_modules/
+/mobile/dist/
+/mobile/.env
+/mobile/.env.*
+!/mobile/.env.example
+/mobile/android/local-maven/
+/mobile/android/local.properties
+/mobile/android/app/build/
+/mobile/android/.gradle/
+/mobile/.jdk/
+/mobile/.android-sdk/
+/mobile/ios/
+/mobile/firebase/google-services.json
+/mobile/android/app/google-services.json
+/storage/**/*.zip
+
+# Local editor and agent state
+/.freebuff/project-id
+/.zcode/plans/
+/core/_agent_work/
+
+# Dependencies can exist in nested workspaces
+**/node_modules/
+
+# Local SSH host data
+*sshknown_hosts
+
+# Large voice models are stored outside Git
+/assets/voice/shenava/koochik-ctc.vmodel
+/assets/voice/vosk-model-small-fa-0.42.vmodel

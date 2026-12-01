@@ -1,0 +1,292 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\Post;
+use App\Models\Transaction;
+use App\Services\Loyalty\LoyaltyOrderHook;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class OrderCounterPaymentService
+{
+    public function __construct(
+        protected OrderOnlinePaymentService $onlinePaymentService
+    ) {
+    }
+
+    /**
+     * Confirm pay-at-counter payment when the order leaves awaiting_payment.
+     */
+    public function confirmPayment(Order $order): bool
+    {
+        if (!$this->shouldConfirmPayment($order)) {
+            return false;
+        }
+
+        $confirmed = false;
+
+        DB::transaction(function () use ($order, &$confirmed) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if (!$lockedOrder || !$this->shouldConfirmPayment($lockedOrder)) {
+                return;
+            }
+
+            $restaurant = Post::whereKey($lockedOrder->restaurant_id)->lockForUpdate()->first();
+
+            if (!$restaurant) {
+                return;
+            }
+
+            $transactions = $this->findOrderTransactions($lockedOrder, [Transaction::STATUS_PENDING]);
+
+            foreach ($transactions as $transaction) {
+                $details = $this->normalizeDetails($transaction->details);
+
+                // Counter sales are venue revenue, not platform wallet credits.
+                $details['wallet_credit_skipped'] = true;
+                $details['wallet_credit_skip_reason'] = 'counter_sales_not_wallet';
+                $details['counter_confirmed_at'] = $details['counter_confirmed_at'] ?? now()->toIso8601String();
+                $transaction->details = $details;
+                $transaction->transaction_gatway = 'cash';
+                $transaction->status = Transaction::STATUS_SUCCESS;
+                $transaction->save();
+                $confirmed = true;
+            }
+
+            if ($confirmed || !(bool) $lockedOrder->is_paid) {
+                $lockedOrder->is_paid = 1;
+                $lockedOrder->payment_gateway = 'cash';
+                $lockedOrder->save();
+                $confirmed = true;
+            }
+        });
+
+        if ($confirmed) {
+            $order->refresh();
+            try {
+                app(LoyaltyOrderHook::class)->earnIfEligible($order);
+            } catch (\Throwable $exception) {
+                Log::warning('Loyalty earn after counter payment failed', [
+                    'order_id' => $order->id,
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        return $confirmed;
+    }
+
+    /**
+     * Mark order-related transactions as cancelled when an order is cancelled.
+     */
+    public function cancelRelatedTransactions(Order $order): void
+    {
+        $this->findOrderTransactions($order, [
+            Transaction::STATUS_PENDING,
+            Transaction::STATUS_SUCCESS,
+        ])->each(function (Transaction $transaction) {
+            $transaction->status = Transaction::STATUS_CANCEL;
+            $transaction->save();
+        });
+
+        Transaction::query()
+            ->where('transaction_method', 'service_fee')
+            ->where('transaction_type', 'restaurant_service_fee')
+            ->where(function ($query) use ($order) {
+                $this->applyOrderRelationConstraint($query, $order->id);
+            })
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_SUCCESS])
+            ->update(['status' => Transaction::STATUS_CANCEL]);
+    }
+
+    /**
+     * Fix historical counter orders that advanced in journey but still have pending transactions.
+     */
+    public function reconcileStalePayments(array $restaurantIds): void
+    {
+        if (empty($restaurantIds)) {
+            return;
+        }
+
+        $this->reconcilePendingCounterTransactions($restaurantIds);
+
+        Order::query()
+            ->whereIn('restaurant_id', $restaurantIds)
+            ->whereNotIn('status', ['awaiting_payment', 'cancelled', 'unpaid'])
+            ->where(function ($query) {
+                $query->where('is_paid', 0)->orWhereNull('is_paid');
+            })
+            ->orderBy('id')
+            ->chunkById(50, function ($orders) {
+                foreach ($orders as $order) {
+                    if ($this->shouldConfirmPayment($order)) {
+                        $this->confirmPayment($order);
+                    }
+                }
+            });
+    }
+
+    /**
+     * Confirm pending counter-payment transactions whose orders already left awaiting_payment.
+     */
+    public function reconcilePendingCounterTransactions(array $restaurantIds): void
+    {
+        if (empty($restaurantIds)) {
+            return;
+        }
+
+        $pendingTransactions = Transaction::query()
+            ->whereIn('post_id', $restaurantIds)
+            ->where('transaction_method', 'order')
+            ->where('status', Transaction::STATUS_PENDING)
+            ->orderBy('id')
+            ->get();
+
+        $processedOrderIds = [];
+
+        foreach ($pendingTransactions as $transaction) {
+            if (!$this->transactionIsCounterPayment($transaction)) {
+                continue;
+            }
+
+            $orderId = (int) ($transaction->product_main ?? $transaction->product_id ?? 0);
+
+            if ($orderId <= 0 || isset($processedOrderIds[$orderId])) {
+                continue;
+            }
+
+            $order = Order::find($orderId);
+
+            if (
+                !$order
+                || in_array($order->status, ['awaiting_payment', 'cancelled', 'unpaid'], true)
+            ) {
+                continue;
+            }
+
+            $processedOrderIds[$orderId] = true;
+
+            if ($this->shouldConfirmPayment($order)) {
+                $this->confirmPayment($order);
+            }
+        }
+    }
+
+    public function shouldConfirmPayment(Order $order): bool
+    {
+        if (in_array($order->status, ['awaiting_payment', 'cancelled', 'unpaid'], true)) {
+            return false;
+        }
+
+        if (!$this->isCounterPaymentOrder($order)) {
+            return false;
+        }
+
+        if ($this->findOrderTransactions($order, [Transaction::STATUS_PENDING])->isNotEmpty()) {
+            return true;
+        }
+
+        return !(bool) $order->is_paid;
+    }
+
+    protected function isCounterPaymentOrder(Order $order): bool
+    {
+        $payVia = $this->onlinePaymentService->resolvePayVia($order);
+
+        if ($payVia === 'pay_on_counter') {
+            return true;
+        }
+
+        if ($payVia === 'pay_online') {
+            return false;
+        }
+
+        return $order->resolvePaymentMode() === 'on_table';
+    }
+
+    protected function transactionIsCounterPayment(Transaction $transaction): bool
+    {
+        $details = $this->normalizeDetails($transaction->details);
+
+        if (($details['pay_via'] ?? null) === 'pay_on_counter') {
+            return true;
+        }
+
+        $orderId = (int) ($transaction->product_main ?? $transaction->product_id ?? 0);
+        $order = $orderId > 0 ? Order::find($orderId) : null;
+
+        return $order && $this->isCounterPaymentOrder($order);
+    }
+
+    /**
+     * Exclude transactions tied to cancelled orders from reporting queries.
+     */
+    public function scopeExcludeCancelledOrders(Builder $query, array $restaurantIds): Builder
+    {
+        $cancelledOrderIds = Order::query()
+            ->whereIn('restaurant_id', $restaurantIds)
+            ->where('status', 'cancelled')
+            ->pluck('id')
+            ->all();
+
+        if (empty($cancelledOrderIds)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $outer) use ($cancelledOrderIds) {
+            $outer->whereNotIn('transaction_method', ['order', 'service_fee'])
+                ->orWhere(function (Builder $inner) use ($cancelledOrderIds) {
+                    $inner->whereNotIn('product_id', $cancelledOrderIds)
+                        ->whereNotIn('product_main', $cancelledOrderIds)
+                        ->where(function (Builder $jsonQuery) use ($cancelledOrderIds) {
+                            foreach ($cancelledOrderIds as $cancelledOrderId) {
+                                $jsonQuery->where(function (Builder $orderScope) use ($cancelledOrderId) {
+                                    $orderScope->whereNull('order_ids')
+                                        ->orWhere(function (Builder $idsQuery) use ($cancelledOrderId) {
+                                            $idsQuery->whereJsonDoesntContain('order_ids', (int) $cancelledOrderId)
+                                                ->whereJsonDoesntContain('order_ids', (string) $cancelledOrderId);
+                                        });
+                                });
+                            }
+                        });
+                });
+        });
+    }
+
+    protected function findOrderTransactions(Order $order, array $statuses)
+    {
+        return Transaction::query()
+            ->where('transaction_method', 'order')
+            ->whereIn('status', $statuses)
+            ->where(function ($query) use ($order) {
+                $this->applyOrderRelationConstraint($query, $order->id);
+            })
+            ->orderBy('id')
+            ->get();
+    }
+
+    protected function applyOrderRelationConstraint(Builder $query, int $orderId): void
+    {
+        $query->where('product_main', $orderId)
+            ->orWhere('product_id', $orderId)
+            ->orWhereJsonContains('order_ids', $orderId)
+            ->orWhereJsonContains('order_ids', (string) $orderId);
+    }
+
+    protected function normalizeDetails($details): array
+    {
+        if (is_object($details)) {
+            return (array) $details;
+        }
+
+        if (is_array($details)) {
+            return $details;
+        }
+
+        return [];
+    }
+}

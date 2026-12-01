@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0F0F17" />
+    <meta name="color-scheme" content="dark" />
+    <title>بدون اتصال</title>
+    <link rel="stylesheet" href="/src/styles/shell.css" />
+  </head>
+  <body>
+    <div class="offline-screen">
+      <div class="offline-stage">
+        <div class="loader-orb" aria-hidden="true" style="margin-bottom:22px">
+          <div class="loader-ring" style="animation-play-state:paused;opacity:.55"></div>
+          <div class="loader-ring loader-ring--soft" style="animation-play-state:paused;opacity:.35"></div>
+        </div>
+        <h1>اینترنت قطع است</h1>
+        <p>نگران نباشید — اپ باز می‌ماند. اتصال را چک کنید و دوباره تلاش کنید.</p>
+        <button type="button" id="retry-btn" class="retry-btn">تلاش مجدد</button>
+      </div>
+    </div>
+    <script type="module">
+      const go = () => window.location.replace('/');
+      document.getElementById('retry-btn')?.addEventListener('click', go);
+      window.addEventListener('online', go);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+/*
+Theme Name: Kaf
+Theme URI: https://bylancer.com/
+Author: Bylancer
+Description: Warm specialty-café private menu with espresso brand colors, cinematic hero, and refined ordering flow.
+*/

@@ -1,0 +1,24 @@
+<!-- Merge into android/app/src/main/AndroidManifest.xml after `npx cap add android` -->
+
+<!-- Inside <manifest> (same level as <application>): -->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.VIBRATE" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+
+<!-- Inside <application>: -->
+<meta-data
+    android:name="com.google.firebase.messaging.default_notification_channel_id"
+    android:value="employee_high_priority" />
+
+<!-- Optional: custom icon/color for system tray notifications -->
+<meta-data
+    android:name="com.google.firebase.messaging.default_notification_icon"
+    android:resource="@mipmap/ic_launcher" />
+<meta-data
+    android:name="com.google.firebase.messaging.default_notification_color"
+    android:resource="@color/colorPrimary" />
+
+<!-- Capacitor Push Notifications adds MessagingService automatically — do not declare FirebaseMessagingService here. -->

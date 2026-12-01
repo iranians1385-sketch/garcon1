@@ -1,0 +1,446 @@
+/**
+ * Deterministic, on-device Persian command understanding for the waiter voice assistant.
+ *
+ *   const nlu = createNlu({ menu, tables });
+ *   const cmd = nlu.parse('برای میز چهار دو تا لاته اضافه کن', { orders, currentOrderId });
+ *
+ * Extending: add an entry to INTENTS (id, phrases, mutating) and handle the id in
+ * voice/executor.js. Phrases are written in natural Persian; they are normalized automatically
+ * (ZWNJ, آ, ي/ك, digits) and they also feed the speech-recognizer grammar.
+ */
+import { normalizeFa, skeleton, parseNumberAt, similarity, COUNT_SUFFIXES, NUMBER_WORDS } from './text.js';
+
+/* ------------------------------------------------------------------ intents */
+
+export const INTENTS = [
+  {
+    id: 'next_step', mutating: true, label: 'مرحله بعد',
+    phrases: ['مرحله بعد', 'مرحله بعدی', 'ببر مرحله بعد', 'جلو ببر', 'ببرش جلو', 'وضعیت بعدی', 'برو مرحله بعد'],
+  },
+  {
+    id: 'send_prep', mutating: true, label: 'ارسال برای آماده‌سازی',
+    phrases: [
+      'بفرست آشپزخانه', 'بفرست آشپزخونه', 'بفرست برای آماده‌سازی', 'برای آماده‌سازی', 'به آماده‌سازی', 'آماده‌سازی',
+      'بفرست بار', 'بفرست کافه بار', 'بفرست برای بار', 'بفرست تو بار', 'بفرست تولید', 'بفرست آشپز', 'بفرست برای پخت',
+      'تایید کن', 'تاییدش کن', 'تأیید کن', 'قبول کن', 'ارسال کن', 'ارسالش کن', 'بفرستش', 'بفرست',
+    ],
+  },
+  {
+    id: 'mark_ready', mutating: true, label: 'آماده شد',
+    phrases: ['آماده شد', 'حاضر شد', 'آماده‌ست', 'آماده است', 'آمادس', 'بزن آماده'],
+  },
+  {
+    id: 'complete', mutating: true, label: 'تحویل / تکمیل',
+    phrases: ['تحویل شد', 'تحویل دادم', 'تحویل بده', 'تحویلش بده', 'تکمیل کن', 'تکمیلش کن', 'تمومش کن', 'ببندش', 'تموم شد'],
+  },
+  {
+    id: 'status', mutating: false, label: 'وضعیت سفارش',
+    phrases: [
+      'وضعیت', 'وضع', 'چی شد', 'کجاست', 'کجای کاره', 'چه خبر', 'به کجا رسید', 'در چه حاله', 'چه حاله', 'چه مرحله',
+      'آماده شده', 'حاضره', 'یا نه', 'چیا داره', 'چی سفارش داده', 'چی داره', 'بخون', 'استاتوس',
+    ],
+  },
+  {
+    id: 'remove_items', mutating: true, label: 'حذف آیتم',
+    phrases: ['حذف کن', 'حذفش کن', 'حذف', 'کم کن', 'بردار', 'پاک کن', 'نمیخواد', 'نمی‌خواد', 'نمیخوان', 'کنسل کن', 'لغو کن'],
+  },
+  {
+    id: 'add_items', mutating: true, label: 'افزودن به سفارش',
+    phrases: [
+      'اضافه کن', 'اضافه کنید', 'اضافه', 'اضافش کن', 'بزن', 'بزنید', 'ثبت کن', 'ثبت کنید', 'ثبت', 'بیار', 'بیارید', 'میخوام',
+      'می‌خوام', 'میخواد', 'میخوان', 'بنویس', 'بذار', 'سفارش بده', 'سفارش بدید', 'وارد کن',
+    ],
+  },
+];
+
+const CONTEXT_PHRASES = ['این سفارش', 'همین سفارش', 'این میز', 'همین میز', 'اینجا', 'همینجا', 'سفارش جاری', 'سفارش باز'];
+const TABLE_WORDS = ['میز', 'میزه', 'تیبل'];
+const ORDER_WORDS = ['سفارش', 'فاکتور', 'اردر', 'اوردر'];
+const SEPARATORS = ['و', 'بعلاوه', 'همراه', 'هم', 'با'];
+const FILLERS = [
+  'برای', 'واسه', 'به', 'رو', 'را', 'از', 'لطفا', 'لطفاً', 'دیگه', 'دیگر', 'که', 'این', 'همین', 'اون', 'شماره', 'کن',
+  'کنید', 'بکن', 'بده', 'بدید', 'من', 'ما', 'تو', 'توی', 'داخل', 'اینجا', 'آقا', 'خانم', 'مرسی', 'ممنون', 'بی‌زحمت',
+  'بیزحمت', 'سریع', 'فوری', 'الان', 'سلام', 'خب', 'باشه', 'آره', 'میشه', 'لطف', 'مال', 'سفارش', 'میز', 'بگو', 'رو',
+];
+
+const N = (s) => normalizeFa(s);
+const phraseList = (arr) => [...new Set(arr.map(N).filter(Boolean))].sort((a, b) => b.length - a.length);
+const COMPILED_INTENTS = INTENTS.map((it) => ({ ...it, compiled: phraseList(it.phrases) }));
+const CONTEXT_N = phraseList(CONTEXT_PHRASES);
+const SEPARATOR_SET = new Set(SEPARATORS.map(N));
+const FILLER_SET = new Set(FILLERS.map(N).flatMap((f) => f.split(' ')));
+const INTENT_WORDS = new Set(COMPILED_INTENTS.flatMap((it) => it.compiled.flatMap((p) => p.split(' '))));
+
+const containsPhrase = (hay, phrase) => (` ${hay} `).includes(` ${phrase} `);
+
+function markPhrase(tokens, phrase, mark) {
+  const parts = phrase.split(' ');
+  for (let i = 0; i + parts.length <= tokens.length; i++) {
+    if (parts.every((w, k) => tokens[i + k] === w)) for (let k = 0; k < parts.length; k++) mark(i + k);
+  }
+}
+
+/** All non-menu vocabulary the recognizer should know (feeds the Vosk grammar). */
+export function commandVocabulary() {
+  const words = new Set();
+  const add = (s) => {
+    normalizeFa(s, { keepAlef: true }).split(' ').forEach((w) => w && !/^\d+$/.test(w) && words.add(w));
+    const zw = String(s).trim();
+    if (zw.includes('\u200c') && !zw.includes(' ')) words.add(zw); // keep «آماده‌سازی» as one token too
+  };
+  INTENTS.forEach((it) => it.phrases.forEach(add));
+  [...CONTEXT_PHRASES, ...TABLE_WORDS, ...ORDER_WORDS, ...FILLERS, ...SEPARATORS, ...COUNT_SUFFIXES, ...NUMBER_WORDS].forEach(add);
+  ['دوتا', 'سه‌تا', 'یه‌دونه', 'آشپزخانه', 'آشپزخونه', 'بفرست', 'برای'].forEach(add);
+  return [...words];
+}
+
+/* ------------------------------------------------------------------ menu index */
+
+function buildVariantIndex(m) {
+  const groups = Array.isArray(m.variant_options) ? m.variant_options : [];
+  const out = [];
+  groups.forEach((g) => (g.options || []).forEach((label, idx) => {
+    const norm = N(label);
+    out.push({ groupId: String(g.id), idx, label, norm, tokens: norm.split(' ').filter((w) => w && !FILLER_SET.has(w)) });
+  }));
+  return out;
+}
+
+function buildMenuIndex(menu = []) {
+  return menu
+    .filter((m) => m && m.id && m.name)
+    .map((m) => {
+      const norm = N(m.name);
+      const tokens = norm.split(' ').filter(Boolean);
+      return { menu: m, norm, tokens, compact: tokens.join(''), skel: skeleton(norm), options: buildVariantIndex(m) };
+    });
+}
+
+function tokenSim(a, b) {
+  if (a === b) return 1;
+  return Math.max(similarity(a, b), 0.96 * similarity(skeleton(a), skeleton(b)));
+}
+
+function scorePhrase(tokens, entry) {
+  const compact = tokens.join('');
+  const s1 = Math.max(similarity(compact, entry.compact), 0.97 * similarity(skeleton(compact), entry.skel));
+  let sum = 0; const used = new Set();
+  for (const t of tokens) {
+    let best = 0; let bi = -1;
+    entry.tokens.forEach((et, i) => { const v = tokenSim(t, et); if (v > best) { best = v; bi = i; } });
+    sum += best; if (best >= 0.8) used.add(bi);
+  }
+  const p = sum / tokens.length;
+  const c = used.size / entry.tokens.length;
+  const s2 = p >= 0.8 ? 0.72 * p + 0.28 * c : p * 0.7;
+  return Math.max(s1, s2);
+}
+
+const MATCH_MIN = 0.74;
+const EXACT = 0.97;
+
+function rankSpan(tokens, index) {
+  return index
+    .map((entry) => ({ entry, score: scorePhrase(tokens, entry) }))
+    .filter((r) => r.score >= MATCH_MIN)
+    .sort((a, b) => b.score - a.score || a.entry.tokens.length - b.entry.tokens.length);
+}
+
+/** Split a run of words into menu items (dynamic programming, longest good matches win). */
+function segmentSpan(tokens, index) {
+  const n = tokens.length;
+  const best = Array(n + 1).fill(-Infinity); const back = Array(n + 1).fill(null);
+  best[0] = 0;
+  for (let i = 1; i <= n; i++) {
+    if (best[i - 1] - 0.12 > best[i]) { best[i] = best[i - 1] - 0.12; back[i] = { from: i - 1, skip: true }; }
+    for (let len = 1; len <= Math.min(6, i); len++) {
+      const seg = tokens.slice(i - len, i);
+      const ranked = rankSpan(seg, index);
+      if (!ranked.length) continue;
+      const gain = (ranked[0].score - 0.6) * len;
+      if (best[i - len] + gain > best[i]) { best[i] = best[i - len] + gain; back[i] = { from: i - len, ranked, seg }; }
+    }
+  }
+  const parts = [];
+  for (let i = n; i > 0;) { const b = back[i]; parts.unshift(b.skip ? { skip: tokens[i - 1] } : { ranked: b.ranked, seg: b.seg }); i = b.from; }
+  return parts;
+}
+
+function variantInfo(entry, words = []) {
+  const m = entry.menu;
+  const variants = Array.isArray(m.variants) ? m.variants : [];
+  const groups = Array.isArray(m.variant_options) ? m.variant_options : [];
+  const chosen = {}; const consumed = [];
+  for (const w of words) {
+    let best = null;
+    for (const o of entry.options) {
+      const v = o.tokens.length ? Math.max(...o.tokens.map((t) => tokenSim(w, t))) : 0;
+      if (v >= 0.82 && (!best || v > best.v || (v === best.v && o.tokens.length < best.o.tokens.length))) best = { o, v };
+    }
+    if (best) {
+      // several words may point to one group («شیر گیاهی بادام»): keep the most specific option
+      const prev = chosen[best.o.groupId];
+      if (prev === undefined || best.o.tokens.includes(w)) chosen[best.o.groupId] = best.o.idx;
+      consumed.push(w);
+    }
+  }
+  // resolve multi-word option labels: prefer the option covering most consumed words
+  for (const gid of Object.keys(chosen)) {
+    const opts = entry.options.filter((o) => o.groupId === gid);
+    let top = null;
+    for (const o of opts) {
+      const cover = o.tokens.filter((t) => consumed.some((w) => tokenSim(w, t) >= 0.82)).length;
+      if (cover && (!top || cover > top.cover || (cover === top.cover && o.tokens.length < top.o.tokens.length))) top = { o, cover };
+    }
+    if (top) chosen[gid] = top.o.idx;
+  }
+  const labelFor = (v) => Object.entries(v.options || {})
+    .map(([gid, idx]) => groups.find((g) => String(g.id) === String(gid))?.options?.[idx]).filter(Boolean).join('، ');
+  if (!variants.length) return { variantId: null, label: '', consumed, choices: [], fromDefault: false };
+  const choices = variants.map((v) => ({ id: v.id, label: labelFor(v) || `نوع ${v.id}` }));
+  const keys = Object.keys(chosen);
+  let match = keys.length ? variants.find((v) => keys.every((k) => v.options && String(v.options[k]) === String(chosen[k]))) : null;
+  const fromDefault = !match;
+  if (!match) {
+    match = variants.find((v) => Object.entries(v.options || {}).every(([gid, idx]) => {
+      const g = groups.find((x) => String(x.id) === String(gid));
+      return g && Number(g.default_option_index ?? 0) === Number(idx);
+    })) || variants[0];
+  }
+  return { variantId: match?.id ?? null, label: match ? labelFor(match) : '', consumed, choices, fromDefault };
+}
+
+/* ------------------------------------------------------------------ tables */
+
+function buildTableIndex(tables = []) {
+  return tables.map((t) => {
+    const label = N(t.label || t.code || '');
+    const num = label.match(/\d+/);
+    return {
+      table: t, label, number: num ? parseInt(num[0], 10) : null,
+      nameTokens: label.split(' ').filter((w) => w && !TABLE_WORDS.includes(w) && !/^\d+$/.test(w)),
+    };
+  });
+}
+
+/* ------------------------------------------------------------------ parser */
+
+export function createNlu({ menu = [], tables = [] } = {}) {
+  const index = buildMenuIndex(menu.filter((m) => m.active !== false));
+  const fullIndex = buildMenuIndex(menu);
+  const tableIndex = buildTableIndex(tables);
+  // item names that contain separators/fillers («سیب و به», «کوکی قهوه و پنیر») are locked first
+  const lockedNames = index.filter((e) => e.tokens.length > 1 && e.tokens.some((w) => SEPARATOR_SET.has(w) || FILLER_SET.has(w) || INTENT_WORDS.has(w)));
+
+  function findTable(tokens, used) {
+    for (let i = 0; i < tokens.length; i++) {
+      if (!TABLE_WORDS.includes(tokens[i])) continue;
+      let j = i + 1;
+      if (tokens[j] === 'شماره') j++;
+      const num = parseNumberAt(tokens, j);
+      if (num) {
+        for (let k = i; k < j + num.length; k++) used.add(k);
+        // «میز سه تا لاته» – the count suffix belongs to the item, not the table
+        if (COUNT_SUFFIXES.includes(tokens[j + num.length - 1]) && num.length > 1) used.delete(j + num.length - 1);
+        const hit = tableIndex.find((t) => t.number === num.value) || null;
+        return { number: num.value, table: hit?.table || null, label: hit?.table?.label || `میز ${num.value}` };
+      }
+      const name = tokens[j];
+      if (name) {
+        const hit = tableIndex.find((t) => t.nameTokens.length && t.nameTokens.some((w) => tokenSim(w, name) >= 0.85));
+        if (hit) { used.add(i); used.add(j); return { number: hit.number, table: hit.table, label: hit.table.label }; }
+      }
+    }
+    for (let i = 0; i < tokens.length; i++) {
+      const hit = tableIndex.find((t) => t.nameTokens.length && t.nameTokens.every((w, k) => tokenSim(w, tokens[i + k] || '') >= 0.88));
+      if (hit) { hit.nameTokens.forEach((_, k) => used.add(i + k)); return { number: hit.number, table: hit.table, label: hit.table.label }; }
+    }
+    return null;
+  }
+
+  function findOrderId(tokens, used) {
+    for (let i = 0; i < tokens.length - 1; i++) {
+      if (!ORDER_WORDS.includes(tokens[i])) continue;
+      let j = i + 1; if (tokens[j] === 'شماره') j++;
+      if (/^\d{2,}$/.test(tokens[j] || '')) { for (let k = i; k <= j; k++) used.add(k); return parseInt(tokens[j], 10); }
+    }
+    return null;
+  }
+
+  function detectIntent(norm, hasItems) {
+    const hit = {};
+    for (const it of COMPILED_INTENTS) {
+      const phrase = it.compiled.find((p) => containsPhrase(norm, p));
+      if (phrase) hit[it.id] = phrase;
+    }
+    const prepExplicit = hit.send_prep && !['بفرست', 'بفرستش', 'ارسال کن', 'ارسالش کن'].includes(hit.send_prep);
+    const question = /وضعیت|چی شد|کجاست|یا نه|چه حال|چه خبر|کجای/.test(norm);
+    if (hit.next_step) return { id: 'next_step' };
+    if (hit.status && (question || (!hasItems && !hit.mark_ready && !hit.send_prep && !hit.complete))) return { id: 'status' };
+    if (hit.remove_items && hasItems) return { id: 'remove_items' };
+    if (hit.remove_items && /لغو|کنسل/.test(norm)) return { id: 'cancel_order' };
+    if (hit.complete) return { id: 'complete' };
+    if (hit.mark_ready && !hasItems) return { id: 'mark_ready' };
+    if (hasItems) return { id: 'add_items', thenSend: Boolean(prepExplicit) };
+    if (hit.send_prep) return { id: 'send_prep' };
+    if (hit.add_items) return { id: 'add_items' };
+    return { id: 'unknown' };
+  }
+
+  function makeItem(entry, score, heard, qty, ranked = null) {
+    const close = ranked ? ranked.filter((r) => r.score >= score - 0.05 && r.score >= 0.78) : [];
+    const ambiguous = score < EXACT && close.length > 1;
+    const v = variantInfo(entry, []);
+    const item = {
+      menuId: entry.menu.id, name: entry.menu.name, price: entry.menu.price, qty: qty || 1,
+      score: Number(score.toFixed(3)), heard, ambiguous,
+      candidates: (ambiguous ? close : (ranked || []).slice(0, 3)).slice(0, 6)
+        .map((r) => ({ menuId: r.entry.menu.id, name: r.entry.menu.name, score: Number(r.score.toFixed(3)) })),
+      variantId: v.variantId, variantLabel: v.label, variantChoices: v.choices, variantFromDefault: v.fromDefault,
+    };
+    Object.defineProperty(item, '_entry', { value: entry, enumerable: false });
+    return item;
+  }
+
+  function extractItems(tokens, used) {
+    const skip = new Set(used);
+    const norm = tokens.join(' ');
+    COMPILED_INTENTS.forEach((it) => it.compiled.forEach((p) => { if (containsPhrase(norm, p)) markPhrase(tokens, p, (k) => skip.add(k)); }));
+    CONTEXT_N.forEach((p) => markPhrase(tokens, p, (k) => skip.add(k)));
+    // locked multi-word names
+    const locked = new Map();
+    for (const e of lockedNames) {
+      for (let i = 0; i + e.tokens.length <= tokens.length; i++) {
+        if (e.tokens.every((w, k) => !used.has(i + k) && tokenSim(w, tokens[i + k]) >= 0.86)) {
+          locked.set(i, e); for (let k = 0; k < e.tokens.length; k++) { skip.delete(i + k); }
+          i += e.tokens.length - 1;
+        }
+      }
+    }
+
+    const items = []; const unknown = [];
+    let qty = null; let span = [];
+
+    const flush = (postQty = null) => {
+      if (span.length) {
+        const parts = segmentSpan(span, index);
+        let last = null; let pending = [];
+        const settle = () => {
+          if (!pending.length) return;
+          if (last) {
+            const v = variantInfo(last._entry, pending);
+            if (v.consumed.length) Object.assign(last, { variantId: v.variantId, variantLabel: v.label, variantFromDefault: false });
+            const left = pending.filter((w) => !v.consumed.includes(w));
+            if (left.length) unknown.push(left.join(' '));
+          } else unknown.push(pending.join(' '));
+          pending = [];
+        };
+        const isOptionWords = (seg) => last && last._entry.options.length
+          && seg.every((w) => last._entry.options.some((o) => o.tokens.some((t) => tokenSim(w, t) >= 0.82)));
+        parts.forEach((part, pi) => {
+          if (part.skip) { pending.push(part.skip); return; }
+          if (isOptionWords(part.seg)) { pending.push(...part.seg); return; }
+          settle();
+          const top = part.ranked[0];
+          last = makeItem(top.entry, top.score, part.seg.join(' '), pi === 0 ? qty : null, part.ranked);
+          items.push(last);
+        });
+        settle();
+        if (postQty && last && !qty) last.qty = postQty;
+      }
+      span = []; qty = null;
+    };
+
+    for (let i = 0; i < tokens.length; i++) {
+      if (locked.has(i)) {
+        const e = locked.get(i);
+        flush();
+        items.push(makeItem(e, 1, e.tokens.join(' '), qty));
+        qty = null;
+        i += e.tokens.length - 1;
+        continue;
+      }
+      if (skip.has(i)) continue;
+      const w = tokens[i];
+      const num = parseNumberAt(tokens, i);
+      if (num && !num.ordinal) {
+        const end = i + num.length;
+        const isPostfix = span.length && qty === null && (end >= tokens.length || SEPARATOR_SET.has(tokens[end]) || skip.has(end));
+        if (isPostfix) flush(num.value); else { flush(); qty = num.value; }
+        i = end - 1;
+        continue;
+      }
+      if (SEPARATOR_SET.has(w)) { flush(); continue; }
+      if (FILLER_SET.has(w)) continue;
+      span.push(w);
+    }
+    flush();
+    return { items, unknown: unknown.filter((u) => u.split(' ').some((x) => !FILLER_SET.has(x) && !INTENT_WORDS.has(x))) };
+  }
+
+  /**
+   * @param {string} text  transcript or typed text
+   * @param {{orders?:Array, currentOrderId?:number|null, sttConfidence?:number}} ctx
+   */
+  function parse(text, ctx = {}) {
+    const normalized = N(text);
+    const tokens = normalized.split(' ').filter(Boolean);
+    const used = new Set();
+    const table = findTable(tokens, used);
+    const orderId = findOrderId(tokens, used);
+    const explicitContext = CONTEXT_N.some((p) => containsPhrase(normalized, p));
+    const { items, unknown } = extractItems(tokens, used);
+    const intent = detectIntent(normalized, items.length > 0);
+
+    const orders = ctx.orders || [];
+    let target = null; let targetSource = null;
+    if (orderId) {
+      target = orders.find((o) => Number(o.id) === orderId) || { id: orderId, missing: true };
+      targetSource = 'order_id';
+    } else if (table) {
+      const onTable = orders.filter((o) => o.type === 'on-table' && (
+        (table.table && o.table_id && Number(o.table_id) === Number(table.table.id))
+        || (table.number && o.table_number && Number(o.table_number) === Number(table.number))));
+      target = onTable.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
+      targetSource = 'table';
+    } else if (ctx.currentOrderId) {
+      target = orders.find((o) => Number(o.id) === Number(ctx.currentOrderId)) || { id: Number(ctx.currentOrderId), missing: true };
+      targetSource = explicitContext ? 'context' : 'implicit_context';
+    }
+
+    const matchScore = items.length ? items.reduce((s, it) => s + it.score, 0) / items.length : 1;
+    const confidence = Number((matchScore * (ctx.sttConfidence ?? 1)).toFixed(3));
+    const issues = [];
+    if (intent.id === 'unknown') issues.push('unknown_intent');
+    if (['add_items', 'remove_items'].includes(intent.id) && !items.length) issues.push('no_items');
+    if (items.some((it) => it.ambiguous)) issues.push('ambiguous_item');
+    if (unknown.length) issues.push('unrecognized_words');
+    if (intent.id !== 'unknown' && !target && !(intent.id === 'add_items' && table)) issues.push('no_target');
+    if (target?.missing) issues.push('target_not_active');
+
+    return {
+      text, normalized, intent: intent.id, thenSend: Boolean(intent.thenSend),
+      mutating: intent.id === 'cancel_order' || (INTENTS.find((x) => x.id === intent.id)?.mutating ?? false),
+      table, orderId, target, targetSource, items, unknown, confidence, issues,
+    };
+  }
+
+  /** Recognizer grammar: commands + numbers + menu names + variant options + table names. */
+  function grammarWords() {
+    const words = new Set(commandVocabulary());
+    const add = (s) => normalizeFa(s, { keepAlef: true }).split(' ').forEach((w) => { if (w && !/^\d+$/.test(w)) words.add(w); });
+    fullIndex.forEach((e) => { add(e.menu.name); e.options.forEach((o) => add(o.label)); });
+    tables.forEach((t) => add(t.label || t.code || ''));
+    return [...words];
+  }
+
+  /** Re-score an item against a specific menu entry (used when the user taps an alternative). */
+  function itemFor(menuId, qty = 1) {
+    const e = fullIndex.find((x) => Number(x.menu.id) === Number(menuId));
+    return e ? makeItem(e, 1, e.menu.name, qty) : null;
+  }
+
+  return { parse, grammarWords, itemFor, index, tables: tableIndex };
+}
+
+export const intentLabel = (id) => INTENTS.find((i) => i.id === id)?.label || (id === 'cancel_order' ? 'لغو سفارش' : 'نامشخص');

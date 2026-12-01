@@ -1,0 +1,9 @@
+*.*
+!.gitignore
+!default*
+!logo/*
+!payment_gateways/*
+!partner/*
+!qr-templates/*
+qr-templates/*.zip
+*.zip

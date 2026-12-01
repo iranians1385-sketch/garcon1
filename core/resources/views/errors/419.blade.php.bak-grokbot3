@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="{{ get_lang() }}">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>{{ @$settings->site_title ?? 'Error' }} — {{ __('Page Expired') }}</title>
+    <link rel="shortcut icon" href="{{ asset($settings->site_favicon ?? '') }}">
+    <link rel="stylesheet" href="{{ asset(active_theme(true).'css/style.css') }}">
+    <style>
+        .button { background: {{$settings->theme_color ?? ''}} !important;}
+        .error-container {
+            text-align: center;
+            padding: 50px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .error-code {
+            font-size: 120px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .error-description {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .refresh-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: {{$settings->theme_color ?? '#007bff'}};
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        .refresh-button:hover {
+            opacity: 0.9;
+        }
+        .countdown {
+            font-size: 14px;
+            color: #999;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code">419</div>
+        <div class="error-message">{{ __('Page Expired') }}</div>
+        <div class="error-description">
+            {{ __('Your session has expired. This usually happens when the page has been open for too long.') }}
+            <br>
+            {{ __('Please refresh the page or log in again.') }}
+        </div>
+        <div>
+            <button onclick="window.location.reload()" class="refresh-button">
+                {{ __('Refresh Page') }}
+            </button>
+            <a href="{{ route('login') }}" class="refresh-button" style="text-decoration: none;">
+                {{ __('Go to Login') }}
+            </a>
+        </div>
+        <div class="countdown">
+            {{ __('Auto-refreshing in') }} <span id="countdown">5</span> {{ __('seconds') }}...
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/global/js/session-recovery.js') }}"></script>
+    <script>
+        // Auto-refresh after 5 seconds, then explain why on the next page
+        var countdownElement = document.getElementById('countdown');
+        var countdown = 5;
+        var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0
+            || (document.documentElement.getAttribute('dir') || '') === 'rtl';
+        var reloadMessage = isFa
+            ? 'توکن امنیتی صفحه منقضی شده بود؛ صفحه به‌صورت خودکار تازه‌سازی شد.'
+            : 'The page security token had expired; the page was refreshed automatically.';
+
+        var interval = setInterval(function() {
+            countdown--;
+            if (countdownElement) {
+                countdownElement.textContent = countdown;
+            }
+
+            if (countdown <= 0) {
+                clearInterval(interval);
+
+                if (window.CallbellSessionRecovery) {
+                    window.CallbellSessionRecovery.reloadWithNotice('csrf_expired_reload', reloadMessage);
+                    return;
+                }
+
+                try {
+                    sessionStorage.setItem('cb_auto_reload_notice', JSON.stringify({
+                        message: reloadMessage,
+                        type: 'info',
+                        at: Date.now()
+                    }));
+                } catch (e) {}
+                window.location.reload();
+            }
+        }, 1000);
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

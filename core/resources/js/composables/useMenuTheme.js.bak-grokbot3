@@ -1,0 +1,37 @@
+import { ref, onMounted } from 'vue';
+
+const STORAGE_KEY = 'theme';
+
+export function applyBrandColor(color) {
+  if (!color || typeof color !== 'string') return;
+  const normalized = color.trim();
+  if (!normalized) return;
+  document.documentElement.style.setProperty('--theme-color-1', normalized);
+}
+
+export function useMenuTheme() {
+  const isDark = ref(false);
+
+  const applyTheme = (mode) => {
+    const theme = mode === 'dark' ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    document.body.setAttribute('data-theme', theme);
+    document.body.style.background = 'var(--mm-bg)';
+    document.body.style.color = 'var(--mm-text)';
+    localStorage.setItem(STORAGE_KEY, theme);
+    isDark.value = theme === 'dark';
+  };
+
+  const toggleTheme = () => {
+    applyTheme(isDark.value ? 'light' : 'dark');
+  };
+
+  onMounted(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
+  });
+
+  return { isDark, applyTheme, toggleTheme };
+}

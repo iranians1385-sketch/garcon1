@@ -1,0 +1,50 @@
+.mm-birth-picker {
+  margin: 0.15rem 0 0.35rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--mm-border);
+  background: color-mix(in srgb, var(--mm-bg-elevated) 88%, transparent);
+}
+.mm-birth-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.mm-birth-picker__label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--mm-text);
+}
+.mm-birth-picker__summary {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--mm-accent);
+  white-space: nowrap;
+}
+.mm-birth-picker__step {
+  margin: 0 0 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mm-text-muted);
+}
+.mm-birth-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+.mm-birth-chip,
+.mm-birth-day {
+  appearance: none;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-bg-elevated);
+  color: var(--mm-text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.mm-birth-chip {
+  min-height: 2.35rem;
+  

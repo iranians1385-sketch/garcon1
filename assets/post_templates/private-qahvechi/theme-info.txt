@@ -1,0 +1,6 @@
+/*
+Theme Name: Private Qahvechi Theme
+Theme URI: https://garcon.ir/
+Author: Garcon
+Description: Private Qahvechi menu theme with motion-logo welcome and modern browse chrome.
+*/

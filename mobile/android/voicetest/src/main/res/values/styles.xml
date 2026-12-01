@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VoiceTest" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#E8385A</item>
+        <item name="colorPrimaryDark">#151218</item>
+        <item name="colorAccent">#FA7F28</item>
+        <item name="android:colorAccent">#E8385A</item>
+        <item name="android:windowBackground">@drawable/voice_test_background</item>
+        <item name="android:statusBarColor">#151218</item>
+        <item name="android:navigationBarColor">#111016</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColorPrimary">#FFF7F5</item>
+        <item name="android:textColorSecondary">#C5B9BE</item>
+    </style>
+</resources>

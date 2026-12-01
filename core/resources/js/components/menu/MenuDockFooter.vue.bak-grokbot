@@ -1,0 +1,78 @@
+<template>
+  <Teleport to="body">
+    <div v-if="showDock" class="mm-dock" dir="rtl">
+      <button
+        v-if="allowCallWaiter"
+        type="button"
+        class="mm-dock__hand"
+        aria-label="فراخوان پیشخوان"
+        @click="$emit('call-waiter')"
+      >
+        <Hand :size="22" aria-hidden="true" />
+      </button>
+
+      <button
+        v-if="allowOrder"
+        type="button"
+        class="mm-dock__cart"
+        :class="{ 'is-filled': count > 0, 'is-bump': bumping }"
+        @click="$emit('open-cart')"
+      >
+        <ShoppingBag :size="18" class="mm-dock__cart-icon" aria-hidden="true" />
+        <span class="mm-dock__cart-copy">
+          <template v-if="count > 0">
+            {{ countLabel }}
+            <span v-if="totalLabel" class="mm-dock__cart-price pelak">{{ totalLabel }}</span>
+          </template>
+          <template v-else>
+            سبد خالی است — برای افزودن روی محصول بزنید
+          </template>
+        </span>
+      </button>
+    </div>
+  </Teleport>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { Hand, ShoppingBag } from '@lucide/vue';
+
+const props = defineProps({
+  allowOrder: { type: Boolean, default: false },
+  allowCallWaiter: { type: Boolean, default: false },
+  count: { type: Number, default: 0 },
+  total: { type: Number, default: 0 },
+  formatPrice: { type: Function, default: null },
+});
+
+defineEmits(['open-cart', 'call-waiter']);
+
+const bumping = ref(false);
+
+const showDock = computed(() => props.allowOrder || props.allowCallWaiter);
+
+const countLabel = computed(() => {
+  const n = Number(props.count || 0).toLocaleString('fa-IR');
+  return n + ' قلم در سبد';
+});
+
+const totalLabel = computed(() => {
+  if (!props.formatPrice || !props.count) return '';
+  try {
+    return props.formatPrice(props.total);
+  } catch {
+    return '';
+  }
+});
+
+watch(
+  () => props.count,
+  (next, prev) => {
+    if (next <= (prev || 0)) return;
+    bumping.value = true;
+    window.setTimeout(() => {
+      bumping.value = false;
+    }, 420);
+  },
+);
+</script>

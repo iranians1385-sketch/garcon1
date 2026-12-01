@@ -1,0 +1,1027 @@
+/* Garcon magazine / blog — landing palette + clean editorial layout */
+
+.garcon-blog {
+  --gc-pink: #e32652;
+  --gc-pink-rgb: 227, 38, 82;
+  --gc-pink-deep: #c51d45;
+  --gc-cyan: #22d3ee;
+  position: relative;
+  isolation: isolate;
+}
+
+.garcon-blog__aura {
+  position: absolute;
+  inset-inline: 6%;
+  top: 1.5rem;
+  height: 28rem;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 0%, rgba(var(--gc-pink-rgb), 0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 50% at 20% 40%, rgba(255, 255, 255, 0.03) 0%, transparent 72%);
+  filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garcon-blog-card,
+  .garcon-blog-card__media img,
+  .garcon-blog-featured__media img {
+    transition: none !important;
+  }
+}
+
+.garcon-blog > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* —— Hero —— */
+.garcon-blog__hero {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.garcon-blog__hero--compact {
+  margin-bottom: 1.35rem;
+}
+
+.garcon-blog__title {
+  margin: 0 0 0.75rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--at-common-black);
+}
+
+.garcon-blog__lead {
+  margin: 0 auto;
+  max-width: 32rem;
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--at-neutral-500);
+  list-style: none;
+  padding: 0;
+}
+
+.garcon-blog__crumbs a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.garcon-blog__crumbs a:hover,
+.garcon-blog__crumbs a:focus-visible {
+  color: var(--at-common-black);
+}
+
+.garcon-blog__crumbs-sep {
+  opacity: 0.45;
+}
+
+/* —— Layout —— */
+.garcon-blog__layout {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+@media (min-width: 992px) {
+  .garcon-blog__layout {
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .garcon-blog__main {
+    order: -1;
+  }
+}
+
+.garcon-blog__main {
+  min-width: 0;
+}
+
+/* —— Featured —— */
+.garcon-blog-featured {
+  display: grid;
+  gap: 0;
+  margin-bottom: 1.25rem;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.25s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.garcon-blog-featured:hover,
+.garcon-blog-featured:focus-visible {
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.18), 0 0 32px rgba(0, 0, 0, 0.12);
+  color: inherit;
+}
+
+@media (min-width: 768px) {
+  .garcon-blog-featured {
+    grid-template-columns: 1fr 1.1fr;
+    min-height: 280px;
+  }
+}
+
+.garcon-blog-featured__media {
+  position: relative;
+  min-height: 200px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.garcon-blog-featured__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.garcon-blog-featured:hover .garcon-blog-featured__media img {
+  transform: scale(1.05);
+}
+
+.garcon-blog-featured__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem 1.4rem 1.55rem;
+}
+
+.garcon-blog-featured__kicker {
+  display: inline-block;
+  margin-bottom: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-featured__title {
+  margin: 0 0 0.75rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-featured__excerpt {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-featured__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-size: 0.78rem;
+  color: var(--at-neutral-500);
+}
+
+/* —— Card grid —— */
+.garcon-blog-grid {
+  display: grid;
+  gap: 1.1rem;
+}
+
+@media (min-width: 640px) {
+  .garcon-blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.garcon-blog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.08);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.25s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+html[data-bs-theme="dark"] .garcon-blog-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.garcon-blog-card:hover,
+.garcon-blog-card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+  color: inherit;
+}
+
+.garcon-blog-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.garcon-blog-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.garcon-blog-card:hover .garcon-blog-card__media img {
+  transform: scale(1.06);
+}
+
+.garcon-blog-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.15rem 1.15rem 1.25rem;
+}
+
+.garcon-blog-card__cats {
+  margin-bottom: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-card__title {
+  margin: 0 0 0.55rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-card__excerpt {
+  margin: 0 0 0.9rem;
+  flex: 1;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-card__meta {
+  font-size: 0.75rem;
+  color: var(--at-neutral-500);
+}
+
+/* —— Empty —— */
+.garcon-blog-empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  border-radius: 1.35rem;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.garcon-blog-empty__mark {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--at-neutral-500);
+  opacity: 0.7;
+}
+
+.garcon-blog-empty p {
+  margin: 0 0 1.25rem;
+  color: var(--at-neutral-500);
+  line-height: 1.7;
+}
+
+.garcon-blog-empty__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.25rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, var(--gc-pink), var(--gc-pink-deep));
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.garcon-blog-empty__cta:hover,
+.garcon-blog-empty__cta:focus-visible {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(255, 255, 255, 0.12);
+}
+
+/* —— Sidebar —— */
+.garcon-blog-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.garcon-blog-widget {
+  padding: 1.25rem 1.2rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+    rgba(var(--at-common-white-rgb, 255, 255, 255), 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-widget {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+    rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.garcon-blog-widget__title {
+  margin: 0 0 0.9rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-search {
+  position: relative;
+}
+
+.garcon-blog-search input {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 2.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.12);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.65);
+  color: var(--at-common-black);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[data-bs-theme="dark"] .garcon-blog-search input {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.garcon-blog-search input:focus {
+  border-color: rgba(var(--gc-pink-rgb), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--gc-pink-rgb), 0.15);
+}
+
+.garcon-blog-search__icon {
+  position: absolute;
+  top: 50%;
+  left:5%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--at-neutral-500);
+  pointer-events: none;
+}
+
+.garcon-blog-cat-list,
+.garcon-blog-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.garcon-blog-cat-list li + li,
+.garcon-blog-recent-list li + li {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.06);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-cat-list li + li,
+html[data-bs-theme="dark"] .garcon-blog-recent-list li + li {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.garcon-blog-cat-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--at-common-black);
+  font-size: 0.88rem;
+  transition: color 0.2s ease;
+}
+
+.garcon-blog-cat-list a:hover,
+.garcon-blog-cat-list a:focus-visible {
+  color: var(--at-common-black);
+}
+
+.garcon-blog-cat-list__count {
+  flex-shrink: 0;
+  min-width: 1.6rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--at-neutral-500);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.garcon-blog-recent {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.garcon-blog-recent:hover .garcon-blog-recent__title,
+.garcon-blog-recent:focus-visible .garcon-blog-recent__title {
+  color: var(--at-common-black);
+}
+
+.garcon-blog-recent__thumb {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 52px;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.garcon-blog-recent__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.garcon-blog-recent__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--at-common-black);
+  transition: color 0.2s ease;
+}
+
+.garcon-blog-recent__date {
+  font-size: 0.72rem;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.garcon-blog-tags a {
+  display: inline-flex;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--at-neutral-500);
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.garcon-blog-tags a:hover,
+.garcon-blog-tags a:focus-visible {
+  color: var(--at-common-black);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* —— Pagination —— */
+.garcon-blog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.garcon-blog-pagination a,
+.garcon-blog-pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.35rem;
+  height: 2.35rem;
+  padding: 0 0.65rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.1);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.4);
+  color: var(--at-common-black);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+html[data-bs-theme="dark"] .garcon-blog-pagination a,
+html[data-bs-theme="dark"] .garcon-blog-pagination span {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.garcon-blog-pagination a:hover,
+.garcon-blog-pagination a:focus-visible {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--gc-pink);
+}
+
+.garcon-blog-pagination .is-active {
+  border-color: transparent;
+  background: var(--gc-pink);
+  color: #fff;
+}
+
+.garcon-blog-pagination .is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* —— Single article —— */
+.garcon-blog-article {
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-article {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.garcon-blog-article__cover {
+  aspect-ratio: 21 / 9;
+  max-height: 360px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.garcon-blog-article__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.garcon-blog-article__body {
+  padding: 1.6rem 1.35rem 1.85rem;
+}
+
+@media (min-width: 768px) {
+  .garcon-blog-article__body {
+    padding: 2rem 2rem 2.25rem;
+  }
+}
+
+.garcon-blog-article__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.garcon-blog-article__cats a {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--at-neutral-500);
+  text-decoration: none;
+}
+
+.garcon-blog-article__cats a:hover {
+  color: var(--gc-pink);
+  text-decoration: underline;
+}
+
+.garcon-blog-article__heading {
+  margin: 0 0 0.85rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.08);
+  font-size: 0.82rem;
+  color: var(--at-neutral-500);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-article__meta {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.garcon-blog-article__content {
+  font-size: 0.98rem;
+  line-height: 1.95;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-article__content > *:first-child {
+  margin-top: 0;
+}
+
+.garcon-blog-article__content h2,
+.garcon-blog-article__content h3,
+.garcon-blog-article__content h4 {
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-weight: 700;
+  margin: 1.75rem 0 0.75rem;
+  line-height: 1.4;
+}
+
+.garcon-blog-article__content p,
+.garcon-blog-article__content ul,
+.garcon-blog-article__content ol {
+  margin: 0 0 1rem;
+}
+
+.garcon-blog-article__content a {
+  color: var(--gc-pink);
+}
+
+.garcon-blog-article__content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.85rem;
+}
+
+.garcon-blog-article__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.08);
+  font-size: 0.85rem;
+  color: var(--at-neutral-500);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-article__tags {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.garcon-blog-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.35rem;
+}
+
+.garcon-blog-share__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--at-neutral-500);
+  margin-inline-end: 0.25rem;
+}
+
+.garcon-blog-share a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--at-common-black);
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.garcon-blog-share a:hover,
+.garcon-blog-share a:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--gc-pink);
+}
+
+/* —— Comments —— */
+.garcon-blog-comments {
+  margin-top: 1.5rem;
+  padding: 1.45rem 1.3rem 1.55rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-comments {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.garcon-blog-comments__title {
+  margin: 0 0 1.15rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.garcon-blog-comment-list > li + li {
+  margin-top: 1rem;
+}
+
+.garcon-blog-comment {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.garcon-blog-comment__avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.garcon-blog-comment__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.garcon-blog-comment__body {
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.08);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.35);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-comment__body {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.garcon-blog-comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.garcon-blog-comment__name {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-comment__date {
+  font-size: 0.75rem;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-comment__reply {
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  color: var(--gc-pink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.garcon-blog-comment__reply:hover {
+  text-decoration: underline;
+}
+
+.garcon-blog-comment__text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--at-common-black);
+}
+
+.garcon-blog-comment-list .children-2,
+.garcon-blog-comment-list .children-3 {
+  margin-top: 0.85rem;
+  margin-inline-start: 2.5rem;
+}
+
+.garcon-blog-form {
+  margin-top: 1.35rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.08);
+}
+
+html[data-bs-theme="dark"] .garcon-blog-form {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.garcon-blog-form__title {
+  margin: 0 0 1rem;
+  font-family: 'BBC Reith Qalam', 'Iran Sans', Vazir, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.garcon-blog-form__grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .garcon-blog-form__grid--guest {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .garcon-blog-form__grid--guest .garcon-blog-form__full {
+    grid-column: 1 / -1;
+  }
+}
+
+.garcon-blog-form input,
+.garcon-blog-form textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(var(--at-common-black-rgb, 30, 30, 30), 0.12);
+  background: rgba(var(--at-common-white-rgb, 255, 255, 255), 0.55);
+  color: var(--at-common-black);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[data-bs-theme="dark"] .garcon-blog-form input,
+html[data-bs-theme="dark"] .garcon-blog-form textarea {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.garcon-blog-form input:focus,
+.garcon-blog-form textarea:focus {
+  border-color: rgba(var(--gc-pink-rgb), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--gc-pink-rgb), 0.15);
+}
+
+.garcon-blog-form__error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: #ef4444;
+}
+
+.garcon-blog-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding: 0.8rem 1.45rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, var(--gc-pink), var(--gc-pink-deep));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.garcon-blog-form__submit:hover,
+.garcon-blog-form__submit:focus-visible {
+  filter: brightness(1.05);
+  box-shadow: 0 10px 28px rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.garcon-blog-form__cancel {
+  margin-inline-start: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--at-neutral-500);
+  text-decoration: none;
+}
+
+.garcon-blog-form__cancel:hover {
+  color: var(--gc-pink);
+}
+
+.garcon-blog-login-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--at-neutral-500);
+}
+
+.garcon-blog-login-hint a {
+  color: var(--gc-pink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.garcon-blog-login-hint a:hover {
+  text-decoration: underline;
+}
+
+/* Single page hero is tighter */
+.garcon-blog--single .garcon-blog__hero {
+  margin-bottom: 1.75rem;
+}
+
+.garcon-blog--single .garcon-blog__brand {
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+}
+
+
+html[data-bs-theme="light"] .garcon-blog-featured,
+html[data-bs-theme="light"] .garcon-blog-card,
+html[data-bs-theme="light"] .garcon-blog-widget,
+html[data-bs-theme="light"] .garcon-blog-article,
+html[data-bs-theme="light"] .garcon-blog-comments,
+html[data-bs-theme="light"] .garcon-blog-tags a,
+html[data-bs-theme="light"] .garcon-blog-share a,
+html[data-bs-theme="light"] .garcon-blog-pagination a,
+html[data-bs-theme="light"] .garcon-blog-pagination span {
+  border-color: rgba(30, 30, 30, 0.1);
+}
+
+html[data-bs-theme="light"] .garcon-blog-featured:hover,
+html[data-bs-theme="light"] .garcon-blog-card:hover {
+  border-color: rgba(30, 30, 30, 0.18);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+}
+
+html[data-bs-theme="light"] .garcon-blog-cat-list__count,
+html[data-bs-theme="light"] .garcon-blog-tags a,
+html[data-bs-theme="light"] .garcon-blog-share a {
+  background: rgba(var(--gc-pink-rgb), 0.06);
+}
+
+html[data-bs-theme="light"] .garcon-blog-widget {
+  background:
+    linear-gradient(165deg, rgba(var(--gc-pink-rgb), 0.04) 0%, transparent 55%),
+    rgba(255, 255, 255, 0.72);
+}

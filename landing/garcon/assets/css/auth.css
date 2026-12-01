@@ -1,0 +1,406 @@
+/* Garcon auth — atmosphere + brand #e32652 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.garcon-auth-body {
+  --garson: #e32652;
+  --garson-soft: rgba(227, 38, 82, 0.45);
+  --garson-glow: rgba(227, 38, 82, 0.22);
+  --ink: #f5f5f4;
+  --muted: rgba(245, 245, 244, 0.52);
+
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: 'Yekan', 'Iran Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-color: #090909;
+  background-image:
+  radial-gradient(ellipse 90% 70% at 15% 10%, rgb(227 38 82 / 11%), transparent 55%), radial-gradient(ellipse 70% 60% at 90% 85%, rgba(227, 38, 82, 0.16), transparent 50%), radial-gradient(ellipse 50% 40% at 70% 20%, rgba(80, 40, 90, 0.18), transparent 55%), radial-gradient(ellipse 60% 50% at 40% 100%, rgba(20, 20, 30, 0.9), transparent 60%), linear-gradient(165deg, #121014 0%, #040403 42%, #0b0a0d 100%);
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.garcon-auth-body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  z-index: 0;
+}
+
+.garcon-auth-body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 120%, rgba(227, 38, 82, 0.12), transparent 45%),
+    linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.35));
+  z-index: 0;
+}
+
+.garcon-auth-main {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.garcon-auth-stage {
+  width: 100%;
+  max-width: 380px;
+}
+
+.garcon-auth-body .auth-page,
+.garcon-auth-body .auth-page--minimal,
+.garcon-auth-body .auth-layout,
+.garcon-auth-body .auth-card {
+  width: 100%;
+  min-height: auto;
+  background: transparent;
+  padding: 0;
+}
+
+.garcon-auth-body .auth-card__surface,
+.garcon-auth-body .auth-card__surface--minimal {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.garcon-auth-body .auth-card__surface--minimal::before {
+  display: none;
+}
+
+.garcon-auth-body .auth-topbar {
+  margin-bottom: 36px;
+}
+
+.garcon-auth-body .auth-topbar__head,
+.garcon-auth-body .auth-topbar__head--solo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  direction: rtl;
+}
+
+.garcon-auth-body .auth-topbar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(245, 245, 244, 0.45);
+  text-decoration: none;
+  font-family: 'Yekan', sans-serif;
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+
+.garcon-auth-body .auth-topbar__back:hover {
+  color: rgba(245, 245, 244, 0.9);
+}
+
+.garcon-auth-body .auth-topbar__back i {
+  transform: scaleX(-1);
+  font-size: 11px;
+}
+
+.garcon-auth-body .auth-topbar__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: right;
+}
+
+.garcon-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'BBC Reith Qalam', 'Yekan', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f5f5f4;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.garcon-auth-brand:hover {
+  color: #fff;
+}
+
+.garcon-auth-brand img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(227, 38, 82, 0.35));
+}
+
+.garcon-auth-title-text {
+  display: block;
+  font-family: 'BBC Reith Qalam', 'Yekan', sans-serif;
+  font-size: clamp(1.85rem, 5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: #fafafa;
+}
+
+.garcon-auth-title-text::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--garson), transparent);
+}
+
+.garcon-auth-body .garcon-auth-lead {
+  margin: -10px 0 28px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.garcon-auth-body .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.garcon-auth-body .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.garcon-auth-body .auth-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(245, 245, 244, 0.55);
+}
+
+.garcon-auth-body .auth-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fafafa;
+  font-family: 'Yekan', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.garcon-auth-body .auth-input::placeholder {
+  color: rgba(245, 245, 244, 0.28);
+}
+
+.garcon-auth-body .auth-input:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.garcon-auth-body .auth-input:focus {
+  border-color: rgba(227, 38, 82, 0.65);
+  background: rgba(227, 38, 82, 0.05);
+  box-shadow: 0 0 0 3px rgba(227, 38, 82, 0.16);
+}
+
+.garcon-auth-body .auth-password {
+  position: relative;
+}
+
+.garcon-auth-body .auth-password .auth-input {
+  padding-inline-end: 48px;
+}
+
+.garcon-auth-body .auth-password__toggle {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: rgba(245, 245, 244, 0.4);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.garcon-auth-body .auth-password__toggle:hover {
+  color: var(--garson);
+}
+
+.garcon-auth-body .auth-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  font-size: 13px;
+  color: rgba(245, 245, 244, 0.5);
+  cursor: pointer;
+  user-select: none;
+}
+
+.garcon-auth-body .auth-checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.garcon-auth-body .auth-checkbox__box {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.garcon-auth-body .auth-checkbox input:checked + .auth-checkbox__box {
+  background: var(--garson);
+  border-color: var(--garson);
+}
+
+.garcon-auth-body .auth-checkbox input:checked + .auth-checkbox__box::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.garcon-auth-body .auth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--garson);
+  color: #fff;
+  font-family: 'Yekan', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(227, 38, 82, 0.28);
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.garcon-auth-body .auth-btn::before {
+  display: none;
+}
+
+.garcon-auth-body .auth-btn:hover:not(:disabled) {
+  background: #c71f47;
+  box-shadow: 0 14px 34px rgba(227, 38, 82, 0.38);
+}
+
+.garcon-auth-body .auth-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.garcon-auth-body .auth-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.garcon-auth-body .auth-btn__spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: garcon-auth-spin 0.7s linear infinite;
+}
+
+@keyframes garcon-auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+.garcon-auth-body .auth-links-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.garcon-auth-body .auth-links-stack__link {
+  color: rgba(245, 245, 244, 0.42);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+
+.garcon-auth-body .auth-links-stack__link:hover {
+  color: var(--garson);
+}
+
+.garcon-auth-body .auth-error {
+  color: #ff8f8f;
+  font-size: 12px;
+}
+
+.garcon-auth-body .auth-error--block {
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(227, 38, 82, 0.08);
+  border: 1px solid rgba(227, 38, 82, 0.22);
+  color: #ffb0c0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .garcon-auth-main {
+    padding: 28px 18px;
+    align-items: flex-start;
+    padding-top: 48px;
+  }
+
+  .garcon-auth-title-text {
+    font-size: 1.7rem;
+  }
+}
