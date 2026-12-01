@@ -7,6 +7,17 @@ use App\Http\Controllers\User\LoyaltyController;
 use App\Http\Controllers\User\OpenAccountController;
 use App\Http\Controllers\User\EmployeePushExampleController;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+use App\Http\Controllers\People\HomeController as PeopleHomeController;
+use App\Http\Controllers\People\CafeController as PeopleCafeController;
+use App\Http\Controllers\People\JournalController as PeopleJournalController;
+use App\Http\Controllers\People\CommunityController as PeopleCommunityController;
+use App\Http\Controllers\People\JourneyController as PeopleJourneyController;
+use App\Http\Controllers\People\AssistController;
+use App\Http\Controllers\People\AssistMenuController;
+use App\Http\Controllers\People\AssistTableController;
+use App\Http\Controllers\People\AssistOrderController;
+use App\Http\Controllers\People\AssistSettingsController;
+use App\Http\Controllers\People\AdminController as PeopleAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,7 +115,68 @@ Route::group($middlewares, function () {
         Route::delete('withdrawals/{withdrawal}', 'WithdrawalController@destroy')->name('sales-rep.withdrawals.destroy');
     });
 
-    Route::group(['namespace' => 'User', 'middleware' => ['auth', 'not_sales_rep']], function () {
+    /* GARCON PEOPLE — Community Partner (PR) workspace + Garcon Assist */
+    Route::prefix('people')->name('people.')->middleware(['auth', 'community_partner'])->group(function () {
+        Route::get('/', [PeopleHomeController::class, 'index'])->name('home');
+
+        Route::get('cafes', [PeopleCafeController::class, 'index'])->name('cafes.index');
+        Route::get('cafes/{restaurant}', [PeopleCafeController::class, 'show'])->name('cafes.show')->whereNumber('restaurant');
+        Route::post('cafes/{restaurant}/contacts', [PeopleCafeController::class, 'storeContact'])->name('cafes.contacts.store')->whereNumber('restaurant');
+        Route::put('cafes/{restaurant}/relationship', [PeopleCafeController::class, 'updateRelationship'])->name('cafes.relationship.update')->whereNumber('restaurant');
+
+        Route::get('journal', [PeopleJournalController::class, 'index'])->name('journal.index');
+        Route::post('journal', [PeopleJournalController::class, 'store'])->name('journal.store');
+
+        Route::get('community', [PeopleCommunityController::class, 'index'])->name('community.index');
+        Route::post('community', [PeopleCommunityController::class, 'store'])->name('community.store');
+        Route::post('community/{post}/react', [PeopleCommunityController::class, 'react'])->name('community.react')->whereNumber('post');
+
+        Route::get('journey', [PeopleJourneyController::class, 'index'])->name('journey.index');
+
+        Route::prefix('assist')->name('assist.')->group(function () {
+            Route::get('/', [AssistController::class, 'index'])->name('index');
+            Route::post('{restaurant}/start', [AssistController::class, 'start'])->name('start')->whereNumber('restaurant');
+            Route::post('{restaurant}/end', [AssistController::class, 'end'])->name('end')->whereNumber('restaurant');
+
+            Route::middleware('assist:assist.cafe.profile.view')->group(function () {
+                Route::get('{restaurant}', [AssistController::class, 'workspace'])->name('workspace')->whereNumber('restaurant');
+            });
+
+            Route::middleware('assist:assist.menu.category.manage')->group(function () {
+                Route::post('{restaurant}/menu/categories', [AssistMenuController::class, 'storeCategory'])->name('menu.categories.store')->whereNumber('restaurant');
+                Route::put('{restaurant}/menu/categories/{category}', [AssistMenuController::class, 'updateCategory'])->name('menu.categories.update')->whereNumber('restaurant')->whereNumber('category');
+            });
+
+            Route::middleware('assist:assist.menu.item.manage')->group(function () {
+                Route::post('{restaurant}/menu/items', [AssistMenuController::class, 'storeItem'])->name('menu.items.store')->whereNumber('restaurant');
+                Route::put('{restaurant}/menu/items/{item}', [AssistMenuController::class, 'updateItem'])->name('menu.items.update')->whereNumber('restaurant')->whereNumber('item');
+            });
+
+            Route::middleware('assist:assist.tables.manage')->group(function () {
+                Route::post('{restaurant}/tables', [AssistTableController::class, 'store'])->name('tables.store')->whereNumber('restaurant');
+                Route::put('{restaurant}/tables/{table}', [AssistTableController::class, 'update'])->name('tables.update')->whereNumber('restaurant')->whereNumber('table');
+            });
+
+            Route::middleware('assist:assist.orders.status.update')->group(function () {
+                Route::put('{restaurant}/orders/{order}/status', [AssistOrderController::class, 'updateStatus'])->name('orders.status')->whereNumber('restaurant')->whereNumber('order');
+            });
+
+            Route::middleware('assist:assist.settings.operational')->group(function () {
+                Route::put('{restaurant}/settings', [AssistSettingsController::class, 'update'])->name('settings.update')->whereNumber('restaurant');
+            });
+        });
+    });
+
+    /* GARCON PEOPLE ADMIN — leadership only, separate from the PR workspace */
+    Route::prefix('people/admin')->name('people.admin.')->middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', [PeopleAdminController::class, 'index'])->name('index');
+        Route::post('partners', [PeopleAdminController::class, 'storePartner'])->name('partners.store');
+        Route::post('grants', [PeopleAdminController::class, 'storeGrant'])->name('grants.store');
+        Route::put('grants/{grant}', [PeopleAdminController::class, 'updateGrant'])->name('grants.update')->whereNumber('grant');
+        Route::post('grants/{grant}/revoke', [PeopleAdminController::class, 'revokeGrant'])->name('grants.revoke')->whereNumber('grant');
+    });
+
+    Route::group(['namespace' => 'User', 'middleware' => ['auth', 'not_sales_rep', 'not_community_partner']], function () {
 
         Route::get('dashboard', 'DashboardController@index')->name('dashboard');
 

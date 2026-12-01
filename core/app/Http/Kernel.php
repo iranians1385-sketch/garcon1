@@ -81,6 +81,9 @@ class Kernel extends HttpKernel
         'demo' => \App\Http\Middleware\IsDemoMode::class,
         'sales_rep' => \App\Http\Middleware\SalesRepMiddleware::class,
         'not_sales_rep' => \App\Http\Middleware\EnsureNotSalesRep::class,
+        'community_partner' => \App\Http\Middleware\CommunityPartnerMiddleware::class,
+        'not_community_partner' => \App\Http\Middleware\EnsureNotCommunityPartner::class,
+        'assist' => \App\Http\Middleware\EnsureAssistAccess::class,
     ];
 
     /**

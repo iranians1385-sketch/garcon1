@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers\People;
+
+use App\Http\Controllers\Controller;
+use App\Models\AssistGrant;
+use App\Models\MenuCategory;
+use App\Models\Order;
+use App\Models\Post;
+use App\Models\RestaurantTable;
+use App\Services\People\AssistAccessService;
+use App\Services\People\AssistPermissions;
+use App\Services\People\PeoplePresenter;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class AssistController extends Controller
+{
+    public function __construct(
+        private AssistPermissions $permissions,
+        private AssistAccessService $access,
+        private PeoplePresenter $presenter
+    ) {
+    }
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        $grants = AssistGrant::query()
+            ->active()
+            ->where('pr_user_id', $user->id)
+            ->with(['restaurant', 'prUser:id,name'])
+            ->orderByDesc('last_interaction_at')
+            ->get();
+
+        $cafes = $grants->map(function (AssistGrant $grant) use ($request, $user) {
+            $card = $this->presenter->cafeCard($grant);
+            $card['permissions'] = $this->permissions->effectivePermissions($grant);
+            $card['session_active'] = $this->access->currentSession($request, $user, $grant->restaurant) !== null;
+
+            return $card;
+        });
+
+        return Inertia::render('People/Assist/Index', [
+            'cafes' => $cafes,
+            'permissionLabels' => array_merge(config('assist.allowed'), config('assist.restricted')),
+        ]);
+    }
+
+    public function start(Request $request, Post $restaurant)
+    {
+        $this->access->startSession($request, $request->user(), $restaurant);
+
+        return redirect()->route('people.assist.workspace', $restaurant->id);
+    }
+
+    public function end(Request $request, Post $restaurant)
+    {
+        $this->access->endSession($request, $request->user(), $restaurant);
+
+        return redirect()->route('people.assist.index')
+            ->with('success', 'کمک به این کافه تموم شد. مرسی که روزشون رو راحت‌تر کردی. ❤️');
+    }
+
+    public function workspace(Request $request, Post $restaurant)
+    {
+        $grant = $request->attributes->get('assist_grant');
+        $session = $request->attributes->get('assist_session');
+        $permissions = $this->permissions->effectivePermissions($grant);
+
+        $categories = MenuCategory::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereNull('parent')
+            ->with(['menus' => fn ($q) => $q->orderBy('position'), 'subcategories.menus'])
+            ->orderBy('position')
+            ->get()
+            ->map(fn (MenuCategory $category) => $this->categoryPayload($category));
+
+        $tables = RestaurantTable::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (RestaurantTable $table) => [
+                'id' => $table->id,
+                'name' => $table->name,
+                'capacity' => $table->capacity,
+                'status' => $table->status,
+                'is_active' => (bool) $table->is_active,
+                'occupancy_mode' => $table->resolveOccupancyMode(),
+            ]);
+
+        $orders = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereNotIn('status', ['cancelled'])
+            ->with(['items.menu:id,name', 'seatingTable:id,name'])
+            ->latest('id')
+            ->limit(30)
+            ->get()
+            ->map(fn (Order $order) => $this->orderPayload($order));
+
+        $todayOrders = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereDate('created_at', now()->toDateString())
+            ->count();
+        $activeOrders = $orders->whereIn('status', ['pending', 'awaiting_payment', 'confirmed'])->count();
+
+        return Inertia::render('People/Assist/Workspace', [
+            'cafe' => $this->presenter->cafeCard($grant->loadMissing(['restaurant', 'prUser:id,name'])),
+            'prName' => $request->user()->name,
+            'sessionExpiresAt' => $session->expires_at?->toIso8601String(),
+            'permissions' => $permissions,
+            'permissionLabels' => array_merge(config('assist.allowed'), config('assist.restricted')),
+            'categories' => $categories,
+            'tables' => $tables,
+            'orders' => $orders,
+            'operational' => [
+                'todayOrders' => $todayOrders,
+                'activeOrders' => $activeOrders,
+                'menuItems' => $categories->sum(fn ($c) => count($c['items'])),
+                'tablesCount' => $tables->count(),
+            ],
+            'settings' => [
+                'description' => $restaurant->description,
+                'timing' => $restaurant->timing,
+                'address' => $restaurant->address,
+                'color' => $restaurant->color,
+            ],
+            'journalTypes' => config('assist.journal_types'),
+            'journalMoods' => config('assist.journal_moods'),
+            'orderStatuses' => [
+                'awaiting_payment' => 'در انتظار پرداخت',
+                'pending' => 'در انتظار تایید',
+                'confirmed' => 'تایید شده / در حال آماده‌سازی',
+                'completed' => 'تکمیل شده',
+                'cancelled' => 'لغو شده',
+            ],
+        ]);
+    }
+
+    private function categoryPayload(MenuCategory $category): array
+    {
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'description' => $category->description ?? null,
+            'active' => (bool) ($category->active ?? true),
+            'items' => $category->menus->map(fn ($item) => [
+                'id' => $item->id,
+                'name' => $item->name,
+                'description' => $item->description,
+                'price' => (float) $item->price,
+                'active' => (string) $item->active === '1' || $item->active === true,
+                'suggested' => (bool) $item->suggested,
+                'image_url' => $item->image ? asset('storage/menu/'.$item->image) : null,
+                'category_id' => $item->category_id,
+            ])->values(),
+        ];
+    }
+
+    private function orderPayload(Order $order): array
+    {
+        return [
+            'id' => $order->id,
+            'type' => $order->type,
+            'status' => $order->status,
+            'table_name' => $order->seatingTable?->name,
+            'created_at' => $order->created_at?->toIso8601String(),
+            'items' => $order->items->map(fn ($item) => [
+                'name' => $item->menu?->name ?? 'آیتم',
+                'quantity' => (int) $item->quantity,
+            ])->values(),
+            // Operational total only — no payment method, gateway or customer data.
+            'total' => (float) ($order->price ?? 0),
+        ];
+    }
+}

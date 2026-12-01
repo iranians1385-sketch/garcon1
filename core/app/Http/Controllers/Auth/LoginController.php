@@ -63,6 +63,9 @@ class LoginController extends Controller
         if (request()->user()->isSalesRep()) {
             return route('sales-rep.dashboard');
         }
+        if (request()->user()->isCommunityPartner()) {
+            return route('people.home');
+        }
         if (request()->user()->isAdmin()) {
             return admin_url().'/dashboard';
         }

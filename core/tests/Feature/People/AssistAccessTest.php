@@ -1,0 +1,287 @@
+<?php
+
+namespace Tests\Feature\People;
+
+use App\Models\AssistAuditLog;
+use App\Models\AssistGrant;
+use App\Models\AssistSession;
+use App\Services\People\AssistPermissions;
+use Illuminate\Support\Facades\Route;
+
+class AssistAccessTest extends PeopleTestCase
+{
+    public function test_partner_without_grant_cannot_start_assist(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+
+        $this->loginAs($partner)
+            ->post(route('people.assist.start', $cafe->id))
+            ->assertForbidden();
+    }
+
+    public function test_non_partner_cannot_use_people_or_assist(): void
+    {
+        $owner = $this->makeOwner();
+        $cafe = $this->makeCafe($owner);
+
+        $this->loginAs($owner)
+            ->post(route('people.assist.start', $cafe->id))
+            ->assertForbidden();
+    }
+
+    public function test_partner_with_grant_can_open_workspace_and_identity_stays_theirs(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+        $this->makeMenuItem($cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        $response = $this->inertiaGet(route('people.assist.workspace', $cafe->id));
+        $response->assertOk()->assertJsonPath('component', 'People/Assist/Workspace');
+        $response->assertJsonPath('props.prName', $partner->name);
+        $response->assertJsonPath('props.auth.user.id', $partner->id);
+
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.session.started',
+            'pr_user_id' => $partner->id,
+            'restaurant_id' => $cafe->id,
+        ]);
+    }
+
+    public function test_workspace_requires_active_session(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+
+        $this->loginAs($partner)
+            ->get(route('people.assist.workspace', $cafe->id))
+            ->assertRedirect(route('people.assist.index'));
+    }
+
+    public function test_expired_session_is_rejected(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $grant = $this->grant($partner, $cafe);
+
+        $session = AssistSession::create([
+            'grant_id' => $grant->id,
+            'pr_user_id' => $partner->id,
+            'restaurant_id' => $cafe->id,
+            'started_at' => now()->subHours(5),
+            'expires_at' => now()->subHour(),
+        ]);
+
+        $this->loginAs($partner)
+            ->withSession(['assist_session_id' => $session->id])
+            ->get(route('people.assist.workspace', $cafe->id))
+            ->assertRedirect(route('people.assist.index'));
+    }
+
+    public function test_revocation_is_immediate_and_ends_sessions(): void
+    {
+        $partner = $this->makePartner();
+        $admin = $this->makeAdmin();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $grant = $this->grant($partner, $cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        $this->loginAs($admin)
+            ->post(route('people.admin.grants.revoke', $grant->id))
+            ->assertRedirect();
+
+        $this->assertFalse($grant->fresh()->isActive());
+        $this->assertDatabaseHas('assist_sessions', [
+            'grant_id' => $grant->id,
+        ]);
+        $this->assertNotNull(AssistSession::where('grant_id', $grant->id)->first()->ended_at);
+
+        $this->loginAs($partner)
+            ->post(route('people.assist.start', $cafe->id))
+            ->assertForbidden();
+    }
+
+    public function test_cross_tenant_menu_item_cannot_be_edited(): void
+    {
+        $partner = $this->makePartner();
+        $owner = $this->makeOwner();
+        $cafeA = $this->makeCafe($owner, 'کافه الف');
+        $cafeB = $this->makeCafe($owner, 'کافه ب');
+        $this->grant($partner, $cafeA);
+        $itemB = $this->makeMenuItem($cafeB, 'آیتم کافه ب');
+
+        $this->startAssist($partner, $cafeA);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.menu.items.update', [$cafeA->id, $itemB->id]), [
+                'name' => 'تلاش برای ویرایش کافه دیگر',
+                'price' => 1,
+            ])
+            ->assertNotFound();
+
+        $this->assertSame('آیتم کافه ب', $itemB->fresh()->name);
+    }
+
+    public function test_forbidden_permissions_are_never_grantable(): void
+    {
+        $permissions = app(AssistPermissions::class);
+
+        foreach (['finance.view', 'transactions.view', 'payments.gateway.manage', 'settlements.approve', 'staff.roles.manage', 'ownership.transfer', 'security.password.change', 'business.delete', 'assist.grants.manage', 'assist.permissions.escalate'] as $forbidden) {
+            $this->assertTrue($permissions->isForbidden($forbidden), $forbidden);
+            $this->assertFalse($permissions->isGrantable($forbidden), $forbidden);
+        }
+    }
+
+    public function test_forbidden_permission_in_grant_row_is_still_denied(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $grant = $this->grant($partner, $cafe, 'standard', ['finance.view', 'transactions.view']);
+
+        $permissions = app(AssistPermissions::class);
+        $this->assertFalse($permissions->grantHas($grant, 'finance.view'));
+        $this->assertFalse($permissions->grantHas($grant, 'transactions.view'));
+        $this->assertNotContains('finance.view', $permissions->effectivePermissions($grant));
+    }
+
+    public function test_template_without_order_permission_cannot_update_order_status(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe, 'menu_helper');
+        $order = $this->makeOrder($cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'confirmed'])
+            ->assertForbidden();
+
+        $this->assertSame('pending', $order->fresh()->status);
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.access.denied',
+            'permission' => 'assist.orders.status.update',
+            'pr_user_id' => $partner->id,
+        ]);
+    }
+
+    public function test_order_status_transitions_are_operational_only(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+        $order = $this->makeOrder($cafe, 'pending');
+
+        $this->startAssist($partner, $cafe);
+
+        // Cancellation is not an Assist transition.
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'cancelled'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame('pending', $order->fresh()->status);
+
+        // Skipping straight to completed is not allowed either.
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'completed'])
+            ->assertStatus(422);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'confirmed'])
+            ->assertRedirect();
+        $this->assertSame('confirmed', $order->fresh()->status);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'completed'])
+            ->assertRedirect();
+        $this->assertSame('completed', $order->fresh()->status);
+
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.order.status.updated',
+            'pr_user_id' => $partner->id,
+            'entity_id' => $order->id,
+        ]);
+    }
+
+    public function test_menu_edit_is_audited_with_pr_attribution(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+        $item = $this->makeMenuItem($cafe, 'لاته', 120000);
+
+        $this->startAssist($partner, $cafe);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.menu.items.update', [$cafe->id, $item->id]), [
+                'name' => 'لاته گرم',
+                'price' => 130000,
+                'active' => true,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('لاته گرم', $item->fresh()->name);
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.menu.item.updated',
+            'pr_user_id' => $partner->id,
+            'entity_id' => $item->id,
+        ]);
+    }
+
+    public function test_no_financial_assist_routes_exist(): void
+    {
+        $assistRoutes = collect(Route::getRoutes())
+            ->filter(fn ($route) => str_starts_with((string) $route->getName(), 'people.assist.'))
+            ->map(fn ($route) => $route->uri().' '.$route->getName());
+
+        foreach (['transaction', 'settlement', 'payment', 'finance', 'salary', 'wallet', 'gateway', 'cancel'] as $needle) {
+            $this->assertFalse(
+                $assistRoutes->contains(fn ($route) => str_contains(strtolower($route), $needle)),
+                "Assist must not expose a {$needle} route"
+            );
+        }
+    }
+
+    public function test_partner_cannot_enter_owner_panel(): void
+    {
+        $partner = $this->makePartner();
+
+        $this->loginAs($partner)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('people.home'));
+    }
+
+    public function test_partner_cannot_escalate_own_grant(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $grant = $this->grant($partner, $cafe, 'menu_helper');
+
+        // Grant management lives behind the admin middleware only.
+        $this->loginAs($partner)
+            ->put(route('people.admin.grants.update', $grant->id), [
+                'permission_template' => 'standard',
+                'relationship_status' => 'healthy',
+            ])
+            ->assertRedirect(route('home'));
+
+        $this->assertSame('menu_helper', $grant->fresh()->permission_template);
+    }
+
+    public function test_audit_logs_are_immutable(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+        $this->startAssist($partner, $cafe);
+
+        $log = AssistAuditLog::firstOrFail();
+
+        $this->expectException(\LogicException::class);
+        $log->update(['action' => 'tampered']);
+    }
+}
