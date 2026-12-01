@@ -59,28 +59,36 @@ class GarconPeopleDemoSeeder extends Seeder
             );
 
             if ($index === 0) {
-                PrJournalEntry::create([
-                    'pr_user_id' => $partner->id,
-                    'restaurant_id' => $cafe->id,
-                    'type' => 'problem_solving',
-                    'mood' => 'great',
-                    'happened' => 'مشکل منوی تصویری رو با تیم کافه حل کردیم و چند آیتم تازه اضافه شد.',
-                    'learned' => 'تیم صبح‌ها برای آموزش راحت‌تره.',
-                    'solved' => true,
-                    'solved_text' => 'منوی تصویری دوباره فعال شد.',
-                    'follow_up_at' => now()->addWeek()->toDateString(),
-                ]);
+                PrJournalEntry::firstOrCreate(
+                    [
+                        'pr_user_id' => $partner->id,
+                        'restaurant_id' => $cafe->id,
+                        'type' => 'problem_solving',
+                    ],
+                    [
+                        'mood' => 'great',
+                        'happened' => 'مشکل منوی تصویری رو با تیم کافه حل کردیم و چند آیتم تازه اضافه شد.',
+                        'learned' => 'تیم صبح‌ها برای آموزش راحت‌تره.',
+                        'solved' => true,
+                        'solved_text' => 'منوی تصویری دوباره فعال شد.',
+                        'follow_up_at' => now()->addWeek()->toDateString(),
+                    ]
+                );
             }
         }
 
         if ($cafes->isNotEmpty()) {
-            CommunityPost::create([
-                'author_id' => $teammate->id,
-                'shoutout_user_id' => $partner->id,
-                'restaurant_id' => $cafes->first()->id,
-                'type' => 'shoutout',
-                'body' => 'مرسی از سارا که امروز مشکل منوی سه تا کافه رو حل کرد. ❤️',
-            ]);
+            CommunityPost::firstOrCreate(
+                [
+                    'author_id' => $teammate->id,
+                    'shoutout_user_id' => $partner->id,
+                    'type' => 'shoutout',
+                ],
+                [
+                    'restaurant_id' => $cafes->first()->id,
+                    'body' => 'مرسی از سارا که امروز مشکل منوی سه تا کافه رو حل کرد. ❤️',
+                ]
+            );
         }
 
         $this->command?->info('Garcon People demo partner: partner@garcon.test / password');

@@ -12,6 +12,10 @@ return new class extends Migration
      * (see 2024_01_01_000000_create_user_table / 2024_01_01_000022_create_posts_table),
      * so foreign keys to them must be signed integers — foreignId() (bigint
      * unsigned) fails on MySQL with errno 150.
+     *
+     * Custom datetime columns use dateTime(), not timestamp(): with
+     * explicit_defaults_for_timestamp=OFF and NO_ZERO_DATE, a second NOT NULL
+     * TIMESTAMP column gets an invalid zero default (MySQL error 1067).
      */
     public function up(): void
     {
@@ -31,11 +35,11 @@ return new class extends Migration
                 $table->json('permissions')->nullable();
                 $table->integer('granted_by')->nullable()->index();
                 $table->foreign('granted_by')->references('id')->on('user')->nullOnDelete();
-                $table->timestamp('granted_at')->nullable();
+                $table->dateTime('granted_at')->nullable();
                 $table->integer('revoked_by')->nullable()->index();
                 $table->foreign('revoked_by')->references('id')->on('user')->nullOnDelete();
-                $table->timestamp('revoked_at')->nullable();
-                $table->timestamp('last_interaction_at')->nullable()->index();
+                $table->dateTime('revoked_at')->nullable();
+                $table->dateTime('last_interaction_at')->nullable()->index();
                 $table->text('notes')->nullable();
                 $table->timestamps();
 
@@ -51,9 +55,9 @@ return new class extends Migration
                 $table->foreign('pr_user_id')->references('id')->on('user')->cascadeOnDelete();
                 $table->integer('restaurant_id')->index();
                 $table->foreign('restaurant_id')->references('id')->on('posts')->cascadeOnDelete();
-                $table->timestamp('started_at');
-                $table->timestamp('expires_at')->index();
-                $table->timestamp('ended_at')->nullable();
+                $table->dateTime('started_at');
+                $table->dateTime('expires_at')->index();
+                $table->dateTime('ended_at')->nullable();
                 $table->string('ip_address', 64)->nullable();
                 $table->string('user_agent', 512)->nullable();
                 $table->timestamps();
@@ -77,7 +81,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('entity_id')->nullable();
                 $table->json('metadata')->nullable();
                 $table->string('ip_address', 64)->nullable();
-                $table->timestamp('created_at')->nullable()->index();
+                $table->dateTime('created_at')->nullable()->index();
             });
         }
 
