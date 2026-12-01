@@ -195,6 +195,17 @@ class AssistAccessTest extends PeopleTestCase
             ->assertRedirect();
         $this->assertSame('confirmed', $order->fresh()->status);
 
+        // The operational journey continues through preparation and ready.
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'preparing'])
+            ->assertRedirect();
+        $this->assertSame('preparing', $order->fresh()->status);
+
+        $this->loginAs($partner)
+            ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'ready'])
+            ->assertRedirect();
+        $this->assertSame('ready', $order->fresh()->status);
+
         $this->loginAs($partner)
             ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'completed'])
             ->assertRedirect();
@@ -205,6 +216,39 @@ class AssistAccessTest extends PeopleTestCase
             'pr_user_id' => $partner->id,
             'entity_id' => $order->id,
         ]);
+    }
+
+    public function test_partner_can_create_table_with_code_and_default_zone(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        $this->loginAs($partner)
+            ->post(route('people.assist.tables.store', [$cafe->id]), [
+                'code' => '7',
+                'capacity' => 4,
+                'occupancy_mode' => 'exclusive',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('restaurant_tables', [
+            'restaurant_id' => $cafe->id,
+            'code' => '7',
+            'capacity' => 4,
+        ]);
+        $this->assertDatabaseHas('seating_zones', ['restaurant_id' => $cafe->id]);
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.table.created',
+            'pr_user_id' => $partner->id,
+        ]);
+
+        // Duplicate codes in the same café are rejected.
+        $this->loginAs($partner)
+            ->post(route('people.assist.tables.store', [$cafe->id]), ['code' => '7'])
+            ->assertSessionHasErrors('code');
     }
 
     public function test_menu_edit_is_audited_with_pr_attribution(): void

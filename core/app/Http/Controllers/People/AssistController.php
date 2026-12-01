@@ -8,6 +8,7 @@ use App\Models\MenuCategory;
 use App\Models\Order;
 use App\Models\Post;
 use App\Models\RestaurantTable;
+use App\Models\SeatingZone;
 use App\Services\People\AssistAccessService;
 use App\Services\People\AssistPermissions;
 use App\Services\People\PeoplePresenter;
@@ -79,21 +80,29 @@ class AssistController extends Controller
 
         $tables = RestaurantTable::query()
             ->where('restaurant_id', $restaurant->id)
+            ->with('zone:id,name')
             ->orderBy('sort_order')
             ->get()
             ->map(fn (RestaurantTable $table) => [
                 'id' => $table->id,
-                'name' => $table->name,
+                'code' => $table->code,
+                'zone_id' => $table->zone_id,
+                'zone_name' => $table->zone?->name,
                 'capacity' => $table->capacity,
-                'status' => $table->status,
+                'manual_status' => $table->manual_status,
                 'is_active' => (bool) $table->is_active,
                 'occupancy_mode' => $table->resolveOccupancyMode(),
             ]);
 
+        $zones = SeatingZone::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->orderBy('sort_order')
+            ->get(['id', 'name']);
+
         $orders = Order::query()
             ->where('restaurant_id', $restaurant->id)
             ->whereNotIn('status', ['cancelled'])
-            ->with(['items.menu:id,name', 'seatingTable:id,name'])
+            ->with(['items.menu:id,name', 'seatingTable:id,code'])
             ->latest('id')
             ->limit(30)
             ->get()
@@ -103,7 +112,7 @@ class AssistController extends Controller
             ->where('restaurant_id', $restaurant->id)
             ->whereDate('created_at', now()->toDateString())
             ->count();
-        $activeOrders = $orders->whereIn('status', ['pending', 'awaiting_payment', 'confirmed'])->count();
+        $activeOrders = $orders->whereIn('status', ['pending', 'awaiting_payment', 'unpaid', 'confirmed', 'preparing', 'ready'])->count();
 
         return Inertia::render('People/Assist/Workspace', [
             'cafe' => $this->presenter->cafeCard($grant->loadMissing(['restaurant', 'prUser:id,name'])),
@@ -113,6 +122,7 @@ class AssistController extends Controller
             'permissionLabels' => array_merge(config('assist.allowed'), config('assist.restricted')),
             'categories' => $categories,
             'tables' => $tables,
+            'zones' => $zones,
             'orders' => $orders,
             'operational' => [
                 'todayOrders' => $todayOrders,
@@ -130,8 +140,11 @@ class AssistController extends Controller
             'journalMoods' => config('assist.journal_moods'),
             'orderStatuses' => [
                 'awaiting_payment' => 'در انتظار پرداخت',
+                'unpaid' => 'پرداخت‌نشده',
                 'pending' => 'در انتظار تایید',
-                'confirmed' => 'تایید شده / در حال آماده‌سازی',
+                'confirmed' => 'تایید شده',
+                'preparing' => 'در حال آماده‌سازی',
+                'ready' => 'آماده تحویل',
                 'completed' => 'تکمیل شده',
                 'cancelled' => 'لغو شده',
             ],
@@ -143,8 +156,6 @@ class AssistController extends Controller
         return [
             'id' => $category->id,
             'name' => $category->name,
-            'description' => $category->description ?? null,
-            'active' => (bool) ($category->active ?? true),
             'items' => $category->menus->map(fn ($item) => [
                 'id' => $item->id,
                 'name' => $item->name,
@@ -164,7 +175,7 @@ class AssistController extends Controller
             'id' => $order->id,
             'type' => $order->type,
             'status' => $order->status,
-            'table_name' => $order->seatingTable?->name,
+            'table_name' => $order->seatingTable?->code,
             'created_at' => $order->created_at?->toIso8601String(),
             'items' => $order->items->map(fn ($item) => [
                 'name' => $item->menu?->name ?? 'آیتم',

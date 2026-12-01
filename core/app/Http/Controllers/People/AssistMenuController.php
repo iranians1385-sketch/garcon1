@@ -23,16 +23,13 @@ class AssistMenuController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
         ]);
 
         $category = DB::transaction(function () use ($request, $restaurant, $data) {
             $category = MenuCategory::create([
                 'restaurant_id' => $restaurant->id,
                 'name' => $data['name'],
-                'description' => $data['description'] ?? null,
                 'position' => (int) MenuCategory::where('restaurant_id', $restaurant->id)->max('position') + 1,
-                'active' => 1,
             ]);
 
             $this->audit($request, 'assist.menu.category.created', 'assist.menu.category.manage', MenuCategory::class, $category->id, [
@@ -51,15 +48,11 @@ class AssistMenuController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
-            'active' => ['nullable', 'boolean'],
         ]);
 
         DB::transaction(function () use ($request, $category, $data) {
             $category->forceFill([
                 'name' => $data['name'],
-                'description' => $data['description'] ?? $category->description,
-                'active' => array_key_exists('active', $data) ? (int) $data['active'] : $category->active,
             ])->save();
 
             $this->audit($request, 'assist.menu.category.updated', 'assist.menu.category.manage', MenuCategory::class, $category->id, [
@@ -90,6 +83,7 @@ class AssistMenuController extends Controller
         DB::transaction(function () use ($request, $restaurant, $data, $image) {
             $item = Menu::create([
                 'restaurant_id' => $restaurant->id,
+                'post_id' => $restaurant->id,
                 'category_id' => $data['category_id'],
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,

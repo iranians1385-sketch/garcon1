@@ -42,7 +42,7 @@ abstract class PeopleTestCase extends TestCase
     protected function createBaseSchema(): void
     {
         Schema::create('user', function (Blueprint $table) {
-            $table->id();
+            $table->integer('id', true);
             $table->string('name');
             $table->string('username')->nullable();
             $table->string('email')->unique();
@@ -52,7 +52,7 @@ abstract class PeopleTestCase extends TestCase
             $table->string('permission')->nullable();
             $table->string('image')->nullable();
             $table->string('group_id')->nullable();
-            $table->unsignedBigInteger('sales_rep_id')->nullable();
+            $table->unsignedInteger('sales_rep_id')->nullable();
             $table->integer('sms_credit_balance')->default(0);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('remember_token')->nullable();
@@ -61,8 +61,8 @@ abstract class PeopleTestCase extends TestCase
         });
 
         Schema::create('posts', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('id', true);
+            $table->integer('user_id')->nullable();
             $table->string('slug')->nullable();
             $table->string('color', 10)->nullable();
             $table->string('title');
@@ -78,29 +78,26 @@ abstract class PeopleTestCase extends TestCase
         });
 
         Schema::create('menu_categories', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restaurant_id');
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->unsignedBigInteger('parent')->nullable();
-            $table->integer('position')->default(0);
-            $table->integer('active')->default(1);
-            $table->string('image')->nullable();
-            $table->text('translations')->nullable();
+            $table->integer('id', true);
+            $table->integer('restaurant_id')->nullable();
+            $table->string('name')->nullable();
+            $table->integer('parent')->nullable();
+            $table->integer('position')->nullable()->default(999);
+            $table->longText('translations')->nullable();
         });
 
         Schema::create('menu', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restaurant_id');
-            $table->unsignedBigInteger('category_id')->nullable();
+            $table->integer('id', true);
+            $table->integer('restaurant_id')->nullable();
+            $table->integer('category_id')->nullable();
             $table->unsignedBigInteger('post_id')->nullable();
             $table->string('name');
             $table->text('description')->nullable();
-            $table->decimal('price', 12, 2)->default(0);
-            $table->string('type')->nullable();
-            $table->string('image')->nullable();
+            $table->float('price', 10, 0)->nullable()->default(0);
+            $table->string('type')->default('veg');
+            $table->string('image')->nullable()->default('default.png');
             $table->string('active')->default('1');
-            $table->boolean('suggested')->default(false);
+            $table->string('suggested')->default('0');
             $table->integer('position')->default(0);
             $table->text('allergies')->nullable();
             $table->text('translations')->nullable();
@@ -113,31 +110,34 @@ abstract class PeopleTestCase extends TestCase
         });
 
         Schema::create('seating_zones', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restaurant_id');
-            $table->string('name')->nullable();
-            $table->integer('sort_order')->default(0);
+            $table->increments('id');
+            $table->integer('restaurant_id');
+            $table->string('name', 120);
+            $table->boolean('tracks_occupancy')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
 
         Schema::create('restaurant_tables', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restaurant_id');
-            $table->unsignedBigInteger('zone_id')->nullable();
-            $table->string('name');
-            $table->integer('capacity')->default(4);
-            $table->string('status')->default('free');
+            $table->increments('id');
+            $table->integer('restaurant_id');
+            $table->unsignedInteger('zone_id');
+            $table->string('code', 40);
+            $table->unsignedSmallInteger('capacity')->default(2);
+            $table->string('manual_status', 20)->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('tracks_occupancy')->default(true);
-            $table->string('occupancy_mode')->nullable();
-            $table->integer('sort_order')->default(0);
+            $table->string('occupancy_mode', 20)->default('exclusive');
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
+            $table->unique(['restaurant_id', 'code']);
         });
 
         Schema::create('orders', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restaurant_id');
-            $table->unsignedBigInteger('table_id')->nullable();
+            $table->integer('id', true);
+            $table->integer('restaurant_id')->nullable();
+            $table->unsignedInteger('table_id')->nullable();
             $table->string('type')->nullable();
             $table->string('status')->default('pending');
             $table->decimal('price', 12, 2)->default(0);
@@ -272,7 +272,6 @@ abstract class PeopleTestCase extends TestCase
             'restaurant_id' => $cafe->id,
             'name' => 'قهوه‌ها',
             'position' => 1,
-            'active' => 1,
         ]);
 
         return Menu::create([
@@ -314,11 +313,20 @@ abstract class PeopleTestCase extends TestCase
 
     protected function makeTable(Post $cafe): RestaurantTable
     {
+        $zone = \App\Models\SeatingZone::create([
+            'restaurant_id' => $cafe->id,
+            'name' => 'سالن',
+            'tracks_occupancy' => true,
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+
         return RestaurantTable::create([
             'restaurant_id' => $cafe->id,
-            'name' => 'میز ۱',
+            'zone_id' => $zone->id,
+            'code' => '1',
             'capacity' => 4,
-            'status' => 'free',
+            'manual_status' => null,
             'is_active' => true,
             'tracks_occupancy' => true,
             'occupancy_mode' => 'exclusive',

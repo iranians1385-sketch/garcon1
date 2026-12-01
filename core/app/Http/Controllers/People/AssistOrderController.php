@@ -21,7 +21,10 @@ class AssistOrderController extends Controller
     private const ALLOWED_TRANSITIONS = [
         'pending' => ['confirmed'],
         'awaiting_payment' => ['confirmed'],
-        'confirmed' => ['completed'],
+        'unpaid' => ['confirmed'],
+        'confirmed' => ['preparing', 'completed'],
+        'preparing' => ['ready', 'completed'],
+        'ready' => ['completed'],
     ];
 
     public function __construct(
@@ -35,7 +38,7 @@ class AssistOrderController extends Controller
         $this->permissions->assertTenant($order, $restaurant);
 
         $data = $request->validate([
-            'status' => ['required', Rule::in(['confirmed', 'completed'])],
+            'status' => ['required', Rule::in(['confirmed', 'preparing', 'ready', 'completed'])],
         ]);
 
         $allowed = self::ALLOWED_TRANSITIONS[$order->status] ?? [];

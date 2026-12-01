@@ -54,7 +54,6 @@
         <h2 class="gp-section-title">دسته‌بندی تازه</h2>
         <form class="inline-form" @submit.prevent="submitCategory">
           <input v-model="categoryForm.name" class="gp-input" placeholder="نام دسته‌بندی، مثلاً: نوشیدنی‌های سرد" required />
-          <input v-model="categoryForm.description" class="gp-input" placeholder="توضیح کوتاه (اختیاری)" />
           <button type="submit" class="gp-btn" :disabled="categoryForm.processing">افزودن دسته</button>
         </form>
         <p v-if="categoryForm.errors.name" class="gp-error">{{ categoryForm.errors.name }}</p>
@@ -62,11 +61,7 @@
 
       <div v-for="category in categories" :key="category.id" class="gp-card">
         <div class="category-head">
-          <div>
-            <h3>{{ category.name }}</h3>
-            <p v-if="category.description">{{ category.description }}</p>
-          </div>
-          <span class="gp-pill" :class="category.active ? 'healthy' : 'muted'">{{ category.active ? 'فعال' : 'غیرفعال' }}</span>
+          <h3>{{ category.name }}</h3>
         </div>
 
         <ul v-if="category.items.length" class="menu-items">
@@ -124,8 +119,12 @@
       <div v-if="can('assist.tables.manage')" class="gp-card">
         <h2 class="gp-section-title">میز یا کانتر تازه</h2>
         <form class="inline-form" @submit.prevent="submitTable">
-          <input v-model="tableForm.name" class="gp-input" placeholder="نام، مثلاً: میز ۵" required />
-          <input v-model.number="tableForm.capacity" type="number" min="1" max="50" class="gp-input" placeholder="ظرفیت" />
+          <input v-model="tableForm.code" class="gp-input" maxlength="40" placeholder="کد میز، مثلاً: ۵ یا VIP-1" required />
+          <select v-if="zones.length" v-model="tableForm.zone_id" class="gp-select">
+            <option :value="null">منطقه پیش‌فرض</option>
+            <option v-for="zone in zones" :key="zone.id" :value="zone.id">{{ zone.name }}</option>
+          </select>
+          <input v-model.number="tableForm.capacity" type="number" min="1" max="100" class="gp-input" placeholder="ظرفیت" />
           <select v-model="tableForm.occupancy_mode" class="gp-select">
             <option value="exclusive">اختصاصی</option>
             <option value="shared">اشتراکی</option>
@@ -138,13 +137,13 @@
       <div class="tables-grid">
         <article v-for="table in tables" :key="table.id" class="gp-card table-card">
           <div class="table-head">
-            <h3>{{ table.name }}</h3>
-            <span class="gp-pill" :class="tableStatusTone(table.status)">{{ tableStatusLabel(table.status) }}</span>
+            <h3>میز {{ table.code }}</h3>
+            <span class="gp-pill" :class="tableStatusTone(table.manual_status)">{{ tableStatusLabel(table.manual_status) }}</span>
           </div>
-          <p>ظرفیت: {{ faNumber(table.capacity) }} نفر · {{ occupancyLabel(table.occupancy_mode) }}</p>
+          <p>ظرفیت: {{ faNumber(table.capacity) }} نفر · {{ occupancyLabel(table.occupancy_mode) }}<span v-if="table.zone_name"> · {{ table.zone_name }}</span></p>
           <div v-if="can('assist.tables.manage')" class="table-actions">
-            <button v-for="status in manualStatuses" :key="status.key" type="button"
-              class="gp-chip" :class="{ selected: table.status === status.key }"
+            <button v-for="status in manualStatuses" :key="status.key || 'auto'" type="button"
+              class="gp-chip" :class="{ selected: (table.manual_status || null) === status.key }"
               @click="updateTable(table, status.key)">{{ status.label }}</button>
           </div>
         </article>
@@ -222,8 +221,10 @@ const OrderList = {
   emits: ['update-status'],
   setup(props, { emit }) {
     const nextAction = (order) => {
-      if (order.status === 'pending' || order.status === 'awaiting_payment') return { status: 'confirmed', label: 'تایید سفارش' };
-      if (order.status === 'confirmed') return { status: 'completed', label: 'تکمیل سفارش' };
+      if (['pending', 'awaiting_payment', 'unpaid'].includes(order.status)) return { status: 'confirmed', label: 'تایید سفارش' };
+      if (order.status === 'confirmed') return { status: 'preparing', label: 'شروع آماده‌سازی' };
+      if (order.status === 'preparing') return { status: 'ready', label: 'آماده شد' };
+      if (order.status === 'ready') return { status: 'completed', label: 'تکمیل سفارش' };
       return null;
     };
     return { nextAction, faMoney, faNumber, faRelative };
@@ -280,7 +281,7 @@ export default {
 
     const exitAssist = () => Inertia.post(route('people.assist.end', { restaurant: cafe.value.id }));
 
-    const categoryForm = useForm({ name: '', description: '' });
+    const categoryForm = useForm({ name: '' });
     const submitCategory = () => categoryForm.post(
       route('people.assist.menu.categories.store', { restaurant: cafe.value.id }),
       { preserveScroll: true, onSuccess: () => categoryForm.reset() }
@@ -317,23 +318,25 @@ export default {
       { forceFormData: true, preserveScroll: true, onSuccess: () => { editingItem.value = null; } }
     );
 
-    const tableForm = useForm({ name: '', capacity: 4, occupancy_mode: 'exclusive' });
+    const zones = computed(() => props.value.zones || []);
+    const tableForm = useForm({ code: '', zone_id: null, capacity: 2, occupancy_mode: 'exclusive' });
     const submitTable = () => tableForm.post(
       route('people.assist.tables.store', { restaurant: cafe.value.id }),
       { preserveScroll: true, onSuccess: () => tableForm.reset() }
     );
     const manualStatuses = [
+      { key: null, label: 'خودکار' },
       { key: 'free', label: 'آزاد' },
       { key: 'occupied', label: 'اشغال' },
       { key: 'reserved', label: 'رزرو' },
       { key: 'blocked', label: 'بسته' },
     ];
-    const updateTable = (table, status) => Inertia.put(
+    const updateTable = (table, manualStatus) => Inertia.put(
       route('people.assist.tables.update', { restaurant: cafe.value.id, table: table.id }),
-      { name: table.name, capacity: table.capacity, status, is_active: table.is_active, occupancy_mode: table.occupancy_mode },
+      { code: table.code, zone_id: table.zone_id, capacity: table.capacity, manual_status: manualStatus, is_active: table.is_active, occupancy_mode: table.occupancy_mode },
       { preserveScroll: true }
     );
-    const tableStatusLabel = (status) => ({ free: 'آزاد', occupied: 'اشغال', reserved: 'رزرو', blocked: 'بسته', partial: 'نیمه‌پر', always_free: 'همیشه آزاد' }[status] || status);
+    const tableStatusLabel = (status) => ({ free: 'آزاد', occupied: 'اشغال', reserved: 'رزرو', blocked: 'بسته', partial: 'نیمه‌پر', always_free: 'همیشه آزاد' }[status] || 'خودکار');
     const tableStatusTone = (status) => ({ free: 'healthy', occupied: 'attention', reserved: '', blocked: 'muted' }[status] || 'muted');
     const occupancyLabel = (mode) => ({ exclusive: 'اختصاصی', shared: 'اشتراکی', always_free: 'کانتر همیشه آزاد' }[mode] || mode);
 
@@ -369,7 +372,7 @@ export default {
       exitAssist, categoryForm, submitCategory,
       itemForms, onItemImage, submitItem,
       editingItem, editForm, editItem, onEditImage, submitEditItem,
-      tableForm, submitTable, manualStatuses, updateTable, tableStatusLabel, tableStatusTone, occupancyLabel,
+      zones, tableForm, submitTable, manualStatuses, updateTable, tableStatusLabel, tableStatusTone, occupancyLabel,
       updateOrderStatus, settingsForm, submitSettings,
       faMoney, faNumber, initialsOf,
     };
