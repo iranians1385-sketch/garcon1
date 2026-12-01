@@ -44,6 +44,21 @@ class Post extends Model
         return $this->hasMany(PostView::class);
     }
 
+    public function assistGrants()
+    {
+        return $this->hasMany(AssistGrant::class, 'restaurant_id');
+    }
+
+    public function cafeContacts()
+    {
+        return $this->hasMany(CafeContact::class, 'restaurant_id');
+    }
+
+    public function journalEntries()
+    {
+        return $this->hasMany(PrJournalEntry::class, 'restaurant_id');
+    }
+
     public function options()
     {
         return $this->hasMany(PostOption::class);

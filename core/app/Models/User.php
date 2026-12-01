@@ -137,6 +137,36 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->user_type === 'sales_rep';
     }
 
+    /**
+     * Garcon Community Partner (PR): visits partner cafés, helps their
+     * staff and builds culture around the platform. Distinct from sales
+     * reps — Community Partners have no financial role.
+     */
+    public function isCommunityPartner(): bool
+    {
+        return $this->user_type === 'community_partner';
+    }
+
+    public function assistGrants()
+    {
+        return $this->hasMany(AssistGrant::class, 'pr_user_id');
+    }
+
+    public function activeAssistGrants()
+    {
+        return $this->assistGrants()->active();
+    }
+
+    public function journalEntries()
+    {
+        return $this->hasMany(PrJournalEntry::class, 'pr_user_id');
+    }
+
+    public function communityPosts()
+    {
+        return $this->hasMany(CommunityPost::class, 'author_id');
+    }
+
     public function isWaiter(): bool
     {
         if ($this->permission === 'waiter') {

@@ -1,0 +1,88 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\AssistGrant;
+use App\Models\CommunityPost;
+use App\Models\Post;
+use App\Models\PrJournalEntry;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * Local/demo data for Garcon People. Never run in production:
+ *   php artisan db:seed --class=GarconPeopleDemoSeeder
+ */
+class GarconPeopleDemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (app()->environment('production')) {
+            $this->command?->warn('GarconPeopleDemoSeeder is disabled in production.');
+            return;
+        }
+
+        $partner = User::updateOrCreate(
+            ['email' => 'partner@garcon.test'],
+            [
+                'name' => 'سارا همراه',
+                'password' => Hash::make('password'),
+                'user_type' => 'community_partner',
+                'status' => 1,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $teammate = User::updateOrCreate(
+            ['email' => 'partner2@garcon.test'],
+            [
+                'name' => 'رضا همراه',
+                'password' => Hash::make('password'),
+                'user_type' => 'community_partner',
+                'status' => 1,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $cafes = Post::query()->orderBy('id')->limit(3)->get();
+        foreach ($cafes as $index => $cafe) {
+            AssistGrant::updateOrCreate(
+                ['pr_user_id' => $partner->id, 'restaurant_id' => $cafe->id],
+                [
+                    'status' => AssistGrant::STATUS_ACTIVE,
+                    'permission_template' => 'standard',
+                    'relationship_status' => ['growing', 'healthy', 'new'][$index] ?? 'new',
+                    'granted_at' => now()->subDays(20 - $index * 5),
+                    'last_interaction_at' => $index === 2 ? null : now()->subDays($index + 1),
+                ]
+            );
+
+            if ($index === 0) {
+                PrJournalEntry::create([
+                    'pr_user_id' => $partner->id,
+                    'restaurant_id' => $cafe->id,
+                    'type' => 'problem_solving',
+                    'mood' => 'great',
+                    'happened' => 'مشکل منوی تصویری رو با تیم کافه حل کردیم و چند آیتم تازه اضافه شد.',
+                    'learned' => 'تیم صبح‌ها برای آموزش راحت‌تره.',
+                    'solved' => true,
+                    'solved_text' => 'منوی تصویری دوباره فعال شد.',
+                    'follow_up_at' => now()->addWeek()->toDateString(),
+                ]);
+            }
+        }
+
+        if ($cafes->isNotEmpty()) {
+            CommunityPost::create([
+                'author_id' => $teammate->id,
+                'shoutout_user_id' => $partner->id,
+                'restaurant_id' => $cafes->first()->id,
+                'type' => 'shoutout',
+                'body' => 'مرسی از سارا که امروز مشکل منوی سه تا کافه رو حل کرد. ❤️',
+            ]);
+        }
+
+        $this->command?->info('Garcon People demo partner: partner@garcon.test / password');
+    }
+}
