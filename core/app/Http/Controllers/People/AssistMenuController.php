@@ -78,6 +78,7 @@ class AssistMenuController extends Controller
         $category = MenuCategory::findOrFail($data['category_id']);
         $this->permissions->assertTenant($category, $restaurant);
 
+        $this->assertImagePermission($request);
         $image = $this->storeImage($request);
 
         DB::transaction(function () use ($request, $restaurant, $data, $image) {
@@ -98,6 +99,7 @@ class AssistMenuController extends Controller
             $this->audit($request, 'assist.menu.item.created', 'assist.menu.item.manage', Menu::class, $item->id, [
                 'name' => $item->name,
                 'price' => (float) $item->price,
+                'image_changed' => $image !== null,
             ]);
         });
 
@@ -117,9 +119,11 @@ class AssistMenuController extends Controller
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
         ]);
 
+        $this->assertImagePermission($request);
         $image = $this->storeImage($request) ?? $item->image;
+        $imageChanged = $image !== $item->image;
 
-        DB::transaction(function () use ($request, $item, $data, $image) {
+        DB::transaction(function () use ($request, $item, $data, $image, $imageChanged) {
             $before = ['name' => $item->name, 'price' => (float) $item->price, 'active' => (string) $item->active];
 
             $item->forceFill([
@@ -134,10 +138,42 @@ class AssistMenuController extends Controller
             $this->audit($request, 'assist.menu.item.updated', 'assist.menu.item.manage', Menu::class, $item->id, [
                 'before' => $before,
                 'after' => ['name' => $item->name, 'price' => (float) $item->price, 'active' => (string) $item->active],
+                'image_changed' => $imageChanged,
             ]);
         });
 
         return back()->with('success', 'آیتم منو به‌روز شد.');
+    }
+
+    /**
+     * Menu images have their own registry permission
+     * (assist.menu.image.manage). The item routes are gated on
+     * assist.menu.item.manage, so an uploaded image needs this extra
+     * check — before the file is stored — and a denied attempt is
+     * audited exactly like a middleware denial.
+     */
+    private function assertImagePermission(Request $request): void
+    {
+        if (!$request->hasFile('image')) {
+            return;
+        }
+
+        $grant = $request->attributes->get('assist_grant');
+
+        if ($grant && $this->permissions->grantHas($grant, 'assist.menu.image.manage')) {
+            return;
+        }
+
+        $this->access->audit(
+            $request,
+            $request->attributes->get('assist_session'),
+            $grant,
+            'assist.access.denied',
+            'assist.menu.image.manage',
+            ['path' => $request->path()]
+        );
+
+        abort(403, 'تغییر تصویر منو در محدوده دسترسی Assist تو نیست.');
     }
 
     private function storeImage(Request $request): ?string

@@ -17,11 +17,16 @@ class AssistOrderController extends Controller
      * Operational transitions a Community Partner may perform.
      * Cancellation, deletion and payment manipulation are deliberately
      * absent — there is no Assist route or transition for them.
+     *
+     * Payment-state orders (awaiting_payment, unpaid) are also absent:
+     * leaving awaiting_payment is how the café counter records the
+     * received payment (OrderCounterPaymentService::confirmPayment with
+     * tenders), and unpaid means online payment never completed.
+     * Confirming either from Assist would move the order forward without
+     * that payment record, so both stay with the café's own flow.
      */
     private const ALLOWED_TRANSITIONS = [
         'pending' => ['confirmed'],
-        'awaiting_payment' => ['confirmed'],
-        'unpaid' => ['confirmed'],
         'confirmed' => ['preparing', 'completed'],
         'preparing' => ['ready', 'completed'],
         'ready' => ['completed'],

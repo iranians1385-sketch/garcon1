@@ -70,49 +70,76 @@ class AssistController extends Controller
         $session = $request->attributes->get('assist_session');
         $permissions = $this->permissions->effectivePermissions($grant);
 
-        $categories = MenuCategory::query()
-            ->where('restaurant_id', $restaurant->id)
-            ->whereNull('parent')
-            ->with(['menus' => fn ($q) => $q->orderBy('position'), 'subcategories.menus'])
-            ->orderBy('position')
-            ->get()
-            ->map(fn (MenuCategory $category) => $this->categoryPayload($category));
+        // Each payload section is built only when the grant carries that
+        // section's own view permission. The workspace route itself needs
+        // just assist.cafe.profile.view, so without this gating a narrow
+        // grant (e.g. menu_helper) would still receive orders, settings
+        // and counts in the Inertia payload and only the UI would hide
+        // them. Data the grant may not see is never sent.
+        $canViewMenu = $this->permissions->grantHas($grant, 'assist.menu.view');
+        $canViewTables = $this->permissions->grantHas($grant, 'assist.tables.view');
+        $canViewOrders = $this->permissions->grantHas($grant, 'assist.orders.view');
+        $canViewReports = $this->permissions->grantHas($grant, 'assist.reports.operational.view');
+        $canViewSettings = $this->permissions->grantHas($grant, 'assist.settings.operational');
 
-        $tables = RestaurantTable::query()
-            ->where('restaurant_id', $restaurant->id)
-            ->with('zone:id,name')
-            ->orderBy('sort_order')
-            ->get()
-            ->map(fn (RestaurantTable $table) => [
-                'id' => $table->id,
-                'code' => $table->code,
-                'zone_id' => $table->zone_id,
-                'zone_name' => $table->zone?->name,
-                'capacity' => $table->capacity,
-                'manual_status' => $table->manual_status,
-                'is_active' => (bool) $table->is_active,
-                'occupancy_mode' => $table->resolveOccupancyMode(),
-            ]);
+        $categories = $canViewMenu
+            ? MenuCategory::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->whereNull('parent')
+                ->with(['menus' => fn ($q) => $q->orderBy('position'), 'subcategories.menus'])
+                ->orderBy('position')
+                ->get()
+                ->map(fn (MenuCategory $category) => $this->categoryPayload($category))
+            : collect();
 
-        $zones = SeatingZone::query()
-            ->where('restaurant_id', $restaurant->id)
-            ->orderBy('sort_order')
-            ->get(['id', 'name']);
+        $tables = $canViewTables
+            ? RestaurantTable::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->with('zone:id,name')
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn (RestaurantTable $table) => [
+                    'id' => $table->id,
+                    'code' => $table->code,
+                    'zone_id' => $table->zone_id,
+                    'zone_name' => $table->zone?->name,
+                    'capacity' => $table->capacity,
+                    'manual_status' => $table->manual_status,
+                    'is_active' => (bool) $table->is_active,
+                    'occupancy_mode' => $table->resolveOccupancyMode(),
+                ])
+            : collect();
 
-        $orders = Order::query()
-            ->where('restaurant_id', $restaurant->id)
-            ->whereNotIn('status', ['cancelled'])
-            ->with(['items.menu:id,name', 'seatingTable:id,code'])
-            ->latest('id')
-            ->limit(30)
-            ->get()
-            ->map(fn (Order $order) => $this->orderPayload($order));
+        $zones = $canViewTables
+            ? SeatingZone::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->orderBy('sort_order')
+                ->get(['id', 'name'])
+            : collect();
 
-        $todayOrders = Order::query()
-            ->where('restaurant_id', $restaurant->id)
-            ->whereDate('created_at', now()->toDateString())
-            ->count();
-        $activeOrders = $orders->whereIn('status', ['pending', 'awaiting_payment', 'unpaid', 'confirmed', 'preparing', 'ready'])->count();
+        $orders = $canViewOrders
+            ? Order::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->whereNotIn('status', ['cancelled'])
+                ->with(['items.menu:id,name', 'seatingTable:id,code'])
+                ->latest('id')
+                ->limit(30)
+                ->get()
+                ->map(fn (Order $order) => $this->orderPayload($order))
+            : collect();
+
+        $todayOrders = $canViewReports
+            ? Order::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->whereDate('created_at', now()->toDateString())
+                ->count()
+            : 0;
+        $activeOrders = $canViewReports
+            ? Order::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->whereIn('status', ['pending', 'awaiting_payment', 'unpaid', 'confirmed', 'preparing', 'ready'])
+                ->count()
+            : 0;
 
         return Inertia::render('People/Assist/Workspace', [
             'cafe' => $this->presenter->cafeCard($grant->loadMissing(['restaurant', 'prUser:id,name'])),
@@ -127,14 +154,19 @@ class AssistController extends Controller
             'operational' => [
                 'todayOrders' => $todayOrders,
                 'activeOrders' => $activeOrders,
-                'menuItems' => $categories->sum(fn ($c) => count($c['items'])),
-                'tablesCount' => $tables->count(),
+                'menuItems' => $canViewMenu ? $categories->sum(fn ($c) => count($c['items'])) : 0,
+                'tablesCount' => $canViewTables ? $tables->count() : 0,
             ],
-            'settings' => [
+            'settings' => $canViewSettings ? [
                 'description' => $restaurant->description,
                 'timing' => $restaurant->timing,
                 'address' => $restaurant->address,
                 'color' => $restaurant->color,
+            ] : [
+                'description' => null,
+                'timing' => null,
+                'address' => null,
+                'color' => null,
             ],
             'journalTypes' => config('assist.journal_types'),
             'journalMoods' => config('assist.journal_moods'),

@@ -6,6 +6,7 @@ use App\Models\AssistAuditLog;
 use App\Models\AssistGrant;
 use App\Models\AssistSession;
 use App\Services\People\AssistPermissions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 
 class AssistAccessTest extends PeopleTestCase
@@ -216,6 +217,109 @@ class AssistAccessTest extends PeopleTestCase
             'pr_user_id' => $partner->id,
             'entity_id' => $order->id,
         ]);
+    }
+
+    public function test_assist_cannot_confirm_payment_state_orders(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        $this->grant($partner, $cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        // Leaving awaiting_payment is how the café counter records the
+        // received payment; unpaid means online payment never completed.
+        // Assist must not confirm either state.
+        foreach (['awaiting_payment', 'unpaid'] as $status) {
+            $order = $this->makeOrder($cafe, $status);
+
+            $this->loginAs($partner)
+                ->put(route('people.assist.orders.status', [$cafe->id, $order->id]), ['status' => 'confirmed'])
+                ->assertStatus(422);
+
+            $this->assertSame($status, $order->fresh()->status);
+            $this->assertDatabaseMissing('assist_audit_logs', [
+                'action' => 'assist.order.status.updated',
+                'entity_id' => $order->id,
+            ]);
+        }
+    }
+
+    public function test_workspace_payload_is_gated_by_grant_permissions(): void
+    {
+        $partner = $this->makePartner();
+        $cafe = $this->makeCafe($this->makeOwner());
+        // menu_helper: menu + tables view/manage, but no orders.view,
+        // no settings.operational and no reports.operational.view.
+        $this->grant($partner, $cafe, 'menu_helper');
+        $this->makeMenuItem($cafe);
+        $this->makeOrder($cafe);
+        $this->makeTable($cafe);
+
+        $this->startAssist($partner, $cafe);
+
+        $response = $this->inertiaGet(route('people.assist.workspace', $cafe->id));
+        $response->assertOk();
+
+        // Sections the grant may see are present…
+        $this->assertNotEmpty($response->json('props.categories'));
+        $this->assertNotEmpty($response->json('props.tables'));
+
+        // …and sections it may not see are never sent, not just hidden.
+        $this->assertSame([], $response->json('props.orders'));
+        $this->assertNull($response->json('props.settings.description'));
+        $this->assertNull($response->json('props.settings.address'));
+        $this->assertSame(0, $response->json('props.operational.todayOrders'));
+        $this->assertSame(0, $response->json('props.operational.activeOrders'));
+    }
+
+    public function test_menu_image_upload_requires_image_permission(): void
+    {
+        $cafe = $this->makeCafe($this->makeOwner());
+        $item = $this->makeMenuItem($cafe);
+
+        // Item management without the separate image permission.
+        $partner = $this->makePartner();
+        $this->grant($partner, $cafe, 'operations_helper', ['assist.menu.item.manage']);
+        $this->startAssist($partner, $cafe);
+
+        $this->loginAs($partner)
+            ->post(route('people.assist.menu.items.store', $cafe->id), [
+                'category_id' => $item->category_id,
+                'name' => 'آیتم تصویری',
+                'price' => 90000,
+                'image' => UploadedFile::fake()->image('pixel.png', 12, 12),
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('menu', ['name' => 'آیتم تصویری']);
+        $this->assertDatabaseHas('assist_audit_logs', [
+            'action' => 'assist.access.denied',
+            'permission' => 'assist.menu.image.manage',
+            'pr_user_id' => $partner->id,
+        ]);
+
+        // The standard template carries the image permission and works.
+        $partnerWithImage = $this->makePartner();
+        $this->grant($partnerWithImage, $cafe);
+        $this->startAssist($partnerWithImage, $cafe);
+
+        $this->loginAs($partnerWithImage)
+            ->post(route('people.assist.menu.items.store', $cafe->id), [
+                'category_id' => $item->category_id,
+                'name' => 'آیتم تصویری',
+                'price' => 90000,
+                'image' => UploadedFile::fake()->image('pixel.png', 12, 12),
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('menu', ['name' => 'آیتم تصویری']);
+        $log = AssistAuditLog::where('action', 'assist.menu.item.created')
+            ->where('pr_user_id', $partnerWithImage->id)
+            ->latest('id')
+            ->first();
+        $this->assertNotNull($log);
+        $this->assertTrue((bool) ($log->metadata['image_changed'] ?? false));
     }
 
     public function test_partner_can_create_table_with_code_and_default_zone(): void

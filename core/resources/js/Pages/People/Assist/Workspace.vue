@@ -86,7 +86,7 @@
             <input v-model="itemForms[category.id].name" class="gp-input" placeholder="نام آیتم" required />
             <input v-model.number="itemForms[category.id].price" type="number" min="0" class="gp-input" placeholder="قیمت (تومان)" required />
             <input v-model="itemForms[category.id].description" class="gp-input" placeholder="توضیح کوتاه" />
-            <input type="file" accept="image/*" class="gp-input" @change="onItemImage(category.id, $event)" />
+            <input v-if="can('assist.menu.image.manage')" type="file" accept="image/*" class="gp-input" @change="onItemImage(category.id, $event)" />
           </div>
           <label class="check"><input v-model="itemForms[category.id].suggested" type="checkbox" /> پیشنهاد کافه باشه</label>
           <button type="submit" class="gp-btn small" :disabled="itemForms[category.id].processing">افزودن آیتم</button>
@@ -100,7 +100,7 @@
             <input v-model="editForm.name" class="gp-input" placeholder="نام" required />
             <input v-model.number="editForm.price" type="number" min="0" class="gp-input" placeholder="قیمت" required />
             <input v-model="editForm.description" class="gp-input" placeholder="توضیح" />
-            <input type="file" accept="image/*" class="gp-input" @change="onEditImage" />
+            <input v-if="can('assist.menu.image.manage')" type="file" accept="image/*" class="gp-input" @change="onEditImage" />
           </div>
           <div class="checks">
             <label class="check"><input v-model="editForm.active" type="checkbox" /> فعال باشه</label>
@@ -221,7 +221,9 @@ const OrderList = {
   emits: ['update-status'],
   setup(props, { emit }) {
     const nextAction = (order) => {
-      if (['pending', 'awaiting_payment', 'unpaid'].includes(order.status)) return { status: 'confirmed', label: 'تایید سفارش' };
+      // Payment-state orders (awaiting_payment, unpaid) are confirmed by
+      // the café counter flow that records the payment — never in Assist.
+      if (order.status === 'pending') return { status: 'confirmed', label: 'تایید سفارش' };
       if (order.status === 'confirmed') return { status: 'preparing', label: 'شروع آماده‌سازی' };
       if (order.status === 'preparing') return { status: 'ready', label: 'آماده شد' };
       if (order.status === 'ready') return { status: 'completed', label: 'تکمیل سفارش' };
@@ -243,6 +245,7 @@ const OrderList = {
           <button v-if="canUpdate && nextAction(order)" type="button" class="gp-btn small" @click="$emit('update-status', order, nextAction(order).status)">
             {{ nextAction(order).label }}
           </button>
+          <span v-else-if="['awaiting_payment', 'unpaid'].includes(order.status)" class="gp-pill">تأیید پرداخت با پیشخوان کافه است</span>
         </li>
       </ul>
       <div v-else class="gp-empty"><div class="gp-empty-icon">🧾</div><p>سفارشی نیست. کافه آرومه!</p></div>
@@ -265,19 +268,21 @@ export default {
     const activeTab = ref('overview');
     const showJournal = ref(false);
 
-    const tabs = [
+    // Tabs follow the same view permissions the server now gates the
+    // payload on, so a narrow grant never sees an empty section.
+    const tabs = computed(() => [
       { key: 'overview', label: 'نمای کلی', icon: '🏠' },
-      { key: 'menu', label: 'منو', icon: '🍽️' },
-      { key: 'tables', label: 'میزها', icon: '🪑' },
-      { key: 'orders', label: 'سفارش‌ها', icon: '🧾' },
-      { key: 'settings', label: 'تنظیمات عملیاتی', icon: '⚙️' },
-    ];
-    const quickActions = [
-      { key: 'menu', label: 'بهتر کردن منو', icon: '🍽️', tab: 'menu' },
-      { key: 'tables', label: 'تنظیم میزها', icon: '🪑', tab: 'tables' },
-      { key: 'orders', label: 'بررسی سفارش‌ها', icon: '🧾', tab: 'orders' },
-      { key: 'settings', label: 'پیکربندی کافه', icon: '⚙️', tab: 'settings' },
-    ];
+      { key: 'menu', label: 'منو', icon: '🍽️', permission: 'assist.menu.view' },
+      { key: 'tables', label: 'میزها', icon: '🪑', permission: 'assist.tables.view' },
+      { key: 'orders', label: 'سفارش‌ها', icon: '🧾', permission: 'assist.orders.view' },
+      { key: 'settings', label: 'تنظیمات عملیاتی', icon: '⚙️', permission: 'assist.settings.operational' },
+    ].filter((tab) => !tab.permission || can(tab.permission)));
+    const quickActions = computed(() => [
+      { key: 'menu', label: 'بهتر کردن منو', icon: '🍽️', tab: 'menu', permission: 'assist.menu.view' },
+      { key: 'tables', label: 'تنظیم میزها', icon: '🪑', tab: 'tables', permission: 'assist.tables.view' },
+      { key: 'orders', label: 'بررسی سفارش‌ها', icon: '🧾', tab: 'orders', permission: 'assist.orders.view' },
+      { key: 'settings', label: 'پیکربندی کافه', icon: '⚙️', tab: 'settings', permission: 'assist.settings.operational' },
+    ].filter((action) => can(action.permission)));
 
     const exitAssist = () => Inertia.post(route('people.assist.end', { restaurant: cafe.value.id }));
 
