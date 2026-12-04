@@ -60,6 +60,7 @@ const emit = defineEmits(['restaurant-change']);
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => page.props.value?.assistMode === true);
 const { toasts, showToast, closeToast } = useToast();
 useFlashToast(showToast);
 
@@ -82,8 +83,12 @@ const onRestaurantChange = (value) => {
 
   if (!props.filterRoute) return;
 
+  const filterUrl = assistMode.value
+    ? routeFn('people.assist.loyalty.dashboard', { restaurant: props.restaurantId })
+    : routeFn(props.filterRoute);
+
   Inertia.get(
-    routeFn(props.filterRoute),
+    filterUrl,
     {
       restaurant_id: selectedRestaurantId.value,
       ...props.filterExtra,

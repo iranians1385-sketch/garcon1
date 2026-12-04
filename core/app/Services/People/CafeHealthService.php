@@ -26,11 +26,11 @@ class CafeHealthService
             ->exists();
 
         if ($grant->relationship_status === 'inactive') {
-            return $this->state('inactive', 'رابطه غیرفعال', 'مدتیه از این کافه خبری نیست؛ شاید یه سر زدن دوستانه خوب باشه.', 'muted');
+            return $this->state('inactive', 'رابطه غیرفعال', 'مدتیه از این مجموعه خبری نیست؛ شاید یه سر زدن دوستانه خوب باشه.', 'muted');
         }
 
         if ($openHelp) {
-            return $this->state('needs_attention', 'نیازمند توجه', 'این کافه یه کمک ناتمام داره که منتظر پیگیریه.', 'attention');
+            return $this->state('needs_attention', 'نیازمند توجه', 'این مجموعه یه کمک ناتمام داره که منتظر پیگیریه.', 'attention');
         }
 
         if ($last === null) {
@@ -45,7 +45,7 @@ class CafeHealthService
             return $this->state('growing', 'رابطه در حال رشد', 'تازه‌ها با هم در تماس بودیم و رابطه داره گرم‌تر می‌شه.', 'growing');
         }
 
-        return $this->state('healthy', 'رابطه سالم', 'رابطه با این کافه در مسیر خوبیه.', 'healthy');
+        return $this->state('healthy', 'رابطه سالم', 'رابطه با این مجموعه در مسیر خوبیه.', 'healthy');
     }
 
     private function state(string $key, string $label, string $reason, string $tone): array

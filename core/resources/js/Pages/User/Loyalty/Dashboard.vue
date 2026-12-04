@@ -8,13 +8,13 @@
     filter-route="loyalty.dashboard"
   >
     <template #actions>
-      <UiButton v-if="restaurantId" type="button" ghost :disabled="processing" @click="backfill">
+      <UiButton v-if="restaurantId && !assistMode" type="button" ghost :disabled="processing" @click="backfill">
         <i class="bx bx-sync"></i>
         {{ labels.backfill || 'همگام‌سازی از سفارش‌ها' }}
       </UiButton>
     </template>
 
-    <section v-if="setupSteps.length" class="loyalty-setup-banner" role="status">
+    <section v-if="setupSteps.length && !assistMode" class="loyalty-setup-banner" role="status">
       <div class="loyalty-setup-banner__title">
         <i class="bx bx-rocket"></i>
         راه‌اندازی سریع باشگاه
@@ -70,6 +70,7 @@ import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
 
 const props = defineProps({
+  assistMode: { type: Boolean, default: false },
   restaurants: { type: Array, default: () => [] },
   restaurantId: { type: [Number, String, null], default: null },
   stats: { type: Object, default: null },
@@ -80,10 +81,15 @@ const props = defineProps({
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
 const processing = ref(false);
+const assistMode = computed(() => props.assistMode || page.props.value?.assistMode === true);
 
 const formatNumber = (n) => new Intl.NumberFormat('fa-IR').format(n || 0);
 
-const restaurantsUrl = computed(() => routeFn('venues.index'));
+const restaurantsUrl = computed(() => (
+  assistMode.value
+    ? routeFn('people.assist.workspace', { restaurant: props.restaurantId })
+    : routeFn('venues.index')
+));
 
 const withRestaurant = (name) => {
   const href = routeFn(name);

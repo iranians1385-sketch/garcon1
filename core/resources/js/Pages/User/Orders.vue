@@ -17,6 +17,7 @@
     </section>
 
     <QuickOrderModal
+      v-if="!assistMode"
       :is-open="quickOrderModalOpen"
       :restaurant-id="restaurant.id"
       :create-url="createOrderUrl"
@@ -34,6 +35,7 @@
     />
 
     <EditOrderModal
+      v-if="!assistMode"
       :is-open="editOrderModalOpen"
       :order="editingOrder"
       :restaurant-id="restaurant.id"
@@ -47,6 +49,7 @@
     />
 
     <OrderManualChargeModal
+      v-if="!assistMode"
       :is-open="manualChargeModalOpen"
       :order-id="manualChargeInfo?.orderId"
       :customer-name="manualChargeInfo?.customerName"
@@ -60,6 +63,7 @@
     />
 
     <OrderManualRefundModal
+      v-if="!assistMode"
       :is-open="manualRefundModalOpen"
       :order-id="manualRefundInfo?.orderId"
       :customer-name="manualRefundInfo?.customerName"
@@ -72,6 +76,7 @@
     />
 
     <OrderCounterPaymentModal
+      v-if="!assistMode"
       :is-open="counterPaymentModalOpen"
       :order="counterPaymentOrder"
       :order-id="counterPaymentOrder?.id"
@@ -136,11 +141,11 @@
         </div>
 
         <div class="topbar-cta">
-          <UiButton type="button" ghost class="history-btn" @click="goToHistory">
+          <UiButton v-if="!assistMode" type="button" ghost class="history-btn" @click="goToHistory">
             <i class="fa-solid fa-clock-rotate-left"></i>
             <span>تاریخچه</span>
           </UiButton>
-          <UiButton type="button" class="new-order-btn" @click="quickOrderModalOpen = true">
+          <UiButton v-if="!assistMode" type="button" class="new-order-btn" @click="quickOrderModalOpen = true">
             <i class="fa-solid fa-plus"></i>
             <span>سفارش جدید</span>
           </UiButton>
@@ -153,7 +158,7 @@
       <div class="toolbar-main">
         <div class="search-wrap">
           <i class="fa-solid fa-search"></i>
-          <UiInput v-model="searchQuery" placeholder="جستجو: شماره، نام، تلفن..." class="search-input" />
+          <UiInput v-model="searchQuery" :placeholder="assistMode ? 'جستجوی شماره سفارش یا میز...' : 'جستجو: شماره، نام، تلفن...'" class="search-input" />
         </div>
         <div class="toolbar-selects">
           <UiSelect v-model="typeFilterSelect" class="toolbar-select">
@@ -168,7 +173,7 @@
             <option value="urgent">فوری‌ترین</option>
             <option value="waiting_time">بیشترین انتظار</option>
           </UiSelect>
-          <button type="button" class="filter-toggle" :class="{ active: advancedFiltersOpen || hasAdvancedFilters }" @click="advancedFiltersOpen = !advancedFiltersOpen">
+          <button v-if="!assistMode" type="button" class="filter-toggle" :class="{ active: advancedFiltersOpen || hasAdvancedFilters }" @click="advancedFiltersOpen = !advancedFiltersOpen">
             <i class="fa-solid fa-sliders"></i>
             فیلترهای بیشتر
             <span v-if="hasAdvancedFilters" class="filter-dot"></span>
@@ -190,7 +195,7 @@
       </div>
 
       <transition name="slide-fade">
-        <div v-if="advancedFiltersOpen" class="advanced-filters">
+        <div v-if="advancedFiltersOpen && !assistMode" class="advanced-filters">
           <div class="advanced-grid">
             <div class="filter-field">
               <label>رستوران</label>
@@ -248,13 +253,13 @@
             <span class="status-tag" :data-status="order.status">{{ order.status_label }}</span>
             <span class="type-tag" :data-type="order.type">{{ getOrderTypeLabel(order.type) }}</span>
             <span v-if="order.table_label || order.table_number" class="meta-tag">میز {{ order.table_label || order.table_number }}</span>
-            <span v-if="getPaymentModeLabel(order)" class="meta-tag">{{ getPaymentModeLabel(order) }}</span>
+            <span v-if="!assistMode && getPaymentModeLabel(order)" class="meta-tag">{{ getPaymentModeLabel(order) }}</span>
             <span v-if="order.is_urgent" class="flag-tag urgent"><i class="fa-solid fa-fire"></i> فوری</span>
             <span v-if="order.is_delayed" class="flag-tag delayed"><i class="fa-solid fa-clock"></i> تأخیر</span>
           </div>
 
           <div class="row-secondary">
-            <span class="customer-name">{{ order.customer_name || 'بدون نام' }}</span>
+            <span class="customer-name">{{ assistMode ? `سفارش #${order.id}` : (order.customer_name || 'بدون نام') }}</span>
             <span class="sep">·</span>
             <span class="items-info">{{ order.items.length }} آیتم</span>
             <span class="sep">·</span>
@@ -274,10 +279,10 @@
           </div>
 
           <div class="row-end" @click.stop>
-            <span class="price">{{ order.price_formatted }}</span>
+            <span v-if="!assistMode" class="price">{{ order.price_formatted }}</span>
             <div class="row-actions">
               <button
-                v-if="nextOrderAction(order)"
+                v-if="nextOrderAction(order) && (!assistMode || assistCanUpdateStatus)"
                 type="button"
                 class="action-primary"
                 title="مرحله بعد"
@@ -286,7 +291,7 @@
                 {{ nextOrderAction(order).label }}
               </button>
               <button
-                v-if="order.status === 'ready'"
+                v-if="!assistMode && order.status === 'ready'"
                 type="button"
                 class="action-icon"
                 title="تماس با مشتری"
@@ -295,7 +300,7 @@
                 <i class="fa-solid fa-phone"></i>
               </button>
               <button
-                v-if="canEditOrder(order)"
+                v-if="!assistMode && canEditOrder(order)"
                 type="button"
                 class="action-icon"
                 title="ویرایش"
@@ -306,7 +311,7 @@
               <button type="button" class="action-icon" title="جزئیات" @click="openOrder(order)">
                 <i class="fa-solid fa-eye"></i>
               </button>
-              <button type="button" class="action-icon danger" title="حذف" @click="deleteOrder(order)">
+              <button v-if="!assistMode" type="button" class="action-icon danger" title="حذف" @click="deleteOrder(order)">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -334,7 +339,7 @@
               <div class="drawer-meta">
                 <span class="status-tag" :data-status="selectedOrder?.status">{{ selectedOrder?.status_label }}</span>
                 <span class="type-tag" :data-type="selectedOrder?.type">{{ getOrderTypeLabel(selectedOrder?.type) }}</span>
-                <span v-if="getPaymentModeLabel(selectedOrder)" class="meta-tag">{{ getPaymentModeLabel(selectedOrder) }}</span>
+                <span v-if="!assistMode && getPaymentModeLabel(selectedOrder)" class="meta-tag">{{ getPaymentModeLabel(selectedOrder) }}</span>
               </div>
             </div>
             <button type="button" class="drawer-close" @click="closeDrawer">×</button>
@@ -344,6 +349,7 @@
             <div class="drawer-section drawer-journey">
               <h4><i class="fa-solid fa-road"></i> مسیر و تغییر وضعیت</h4>
               <OrderJourneyPanel
+                v-if="!assistMode"
                 :order="selectedOrder"
                 :order-journeys="orderJourneys"
                 @updated="handleOrderUpdated"
@@ -351,7 +357,7 @@
               />
             </div>
 
-            <div class="drawer-section">
+            <div v-if="!assistMode" class="drawer-section">
               <h4><i class="fa-solid fa-user"></i> مشتری</h4>
               <div class="drawer-details">
                 <div v-if="selectedOrder.customer_name" class="detail-row">
@@ -384,7 +390,7 @@
                   <div class="item-main">
                     <strong>{{ item.menu?.name }}</strong>
                     <span class="item-qty">×{{ item.quantity }}</span>
-                    <span v-if="item.line_total_formatted" class="item-price">{{ item.line_total_formatted }}</span>
+                    <span v-if="!assistMode && item.line_total_formatted" class="item-price">{{ item.line_total_formatted }}</span>
                   </div>
                   <div v-if="item.variant_title" class="item-variant">
                     <i class="fa-solid fa-sliders"></i> {{ item.variant_title }}
@@ -400,7 +406,7 @@
               </ul>
             </div>
 
-            <div class="drawer-section total-section">
+            <div v-if="!assistMode" class="drawer-section total-section">
               <div v-if="showPaymentBreakdown(selectedOrder)" class="total-breakdown">
                 <div class="total-row subtotal-row">
                   <span>مبلغ سفارش</span>
@@ -424,6 +430,7 @@
 
           <div v-if="selectedOrder" class="drawer-actions">
             <button
+              v-if="!assistMode"
               type="button"
               class="action-invoice full"
               @click="printInvoice(selectedOrder)"
@@ -431,7 +438,7 @@
               <i class="fa-solid fa-print"></i>رسید
             </button>
             <button
-              v-if="canEditOrder(selectedOrder)"
+              v-if="!assistMode && canEditOrder(selectedOrder)"
               type="button"
               class="action-primary full"
               @click="openEditModal(selectedOrder)"
@@ -439,7 +446,7 @@
               <i class="fa-solid fa-pen"></i> ویرایش سفارش
             </button>
             <button
-              v-if="selectedOrder.payment?.can_edit_tenders"
+              v-if="!assistMode && selectedOrder.payment?.can_edit_tenders"
               type="button"
               class="action-secondary full"
               @click="openTenderEdit(selectedOrder)"
@@ -447,14 +454,14 @@
               <i class="fa-solid fa-money-bill-wave"></i> اصلاح روش پرداخت
             </button>
             <button
-              v-if="selectedOrder.status === 'ready'"
+              v-if="!assistMode && selectedOrder.status === 'ready'"
               type="button"
               class="action-secondary full"
               @click="callCustomer(selectedOrder)"
             >
               <i class="fa-solid fa-phone"></i> تماس با مشتری
             </button>
-            <button type="button" class="action-danger full" @click="deleteOrder(selectedOrder)">
+            <button v-if="!assistMode" type="button" class="action-danger full" @click="deleteOrder(selectedOrder)">
               <i class="fa-solid fa-trash"></i> حذف سفارش
             </button>
           </div>
@@ -464,7 +471,7 @@
     </Teleport>
 
     <VoiceAssistant
-      v-if="voiceContextUrl"
+      v-if="!assistMode && voiceContextUrl"
       :context-url="voiceContextUrl"
       :current-order-id="voiceOrderId"
       @executed="onVoiceExecuted"
@@ -531,6 +538,9 @@ export default {
     const seatingTables = computed(() => page.props.value?.seating_tables || []);
     const accessibleRestaurants = computed(() => page.props.value?.accessible_restaurants || []);
     const orderJourneys = computed(() => page.props.value?.order_journeys || {});
+    const assistMode = computed(() => page.props.value?.assistMode === true);
+    const assistCanUpdateStatus = computed(() => page.props.value?.assistCanUpdateStatus === true);
+    const panelRoutes = computed(() => page.props.value?.panelRoutes || {});
     const { toasts, showToast, closeToast } = useToast();
     const {
       showOrderNotification,
@@ -821,6 +831,16 @@ export default {
 
     const nextOrderAction = (order) => {
       if (isOrderCompleted(order)) return null;
+      if (assistMode.value) {
+        const transitions = {
+          pending: ['confirmed', 'تأیید سفارش'],
+          confirmed: ['preparing', 'شروع آماده‌سازی'],
+          preparing: ['ready', 'آماده‌سازی انجام شد'],
+          ready: ['completed', 'تکمیل سفارش'],
+        };
+        const next = transitions[order?.status];
+        return next ? { status: next[0], label: next[1] } : null;
+      }
       const nextStep = getNextJourneyStep(order, orderJourneys.value);
       if (!nextStep) return null;
       return {
@@ -908,6 +928,18 @@ export default {
 
       try {
         const url = buildOrderStatusUrl(order, action.status);
+        if (assistMode.value) {
+          const response = await axios.put(order.routes?.status || url, { status: action.status });
+          if (response.data?.success) {
+            const movedToHistory = applyOrderStatusUpdate(order.id, {
+              status: response.data.status,
+              status_label: response.data.status_label,
+              is_journey_completed: response.data.is_journey_completed,
+            });
+            if (!movedToHistory) showToast('success', response.data.message || 'وضعیت به‌روز شد');
+          }
+          return;
+        }
         const payload = {
           send_sms: Boolean(action.notify_on_enter && order.phone_number),
         };
@@ -1244,7 +1276,9 @@ export default {
 
     const changeRestaurant = () => {
       if (!selectedRestaurantId.value || selectedRestaurantId.value === restaurant.value.id) return;
-      const url = routeHelper('venues.orders', { restaurant: selectedRestaurantId.value });
+      const url = assistMode.value
+        ? panelRoutes.value.orders
+        : routeHelper('venues.orders', { restaurant: selectedRestaurantId.value });
       Inertia.visit(url, { preserveScroll: true });
     };
 
@@ -1253,13 +1287,17 @@ export default {
     };
 
     const goToHistory = () => {
+      if (assistMode.value) return;
       const url = routeHelper('venues.ordersHistory', { restaurant: restaurant.value.id });
       Inertia.visit(url);
     };
 
     const pollForNewOrders = async ({ notify = true } = {}) => {
       try {
-        const response = await axios.get(routeHelper('venues.orders', { restaurant: restaurant.value.id }), {
+        const ordersUrl = assistMode.value
+          ? panelRoutes.value.orders
+          : routeHelper('venues.orders', { restaurant: restaurant.value.id });
+        const response = await axios.get(ordersUrl, {
           headers: { 'X-Requested-With': 'XMLHttpRequest' },
         });
 
@@ -1346,7 +1384,11 @@ export default {
     );
 
     // Voice assistant (lazy: nothing loads until the mic is used)
-    const voiceContextUrl = computed(() => (restaurant.value?.id ? `${routeHelper('garcon.floor', { restaurant: restaurant.value.id })}/voice/context` : ''));
+    const voiceContextUrl = computed(() => (
+      !assistMode.value && restaurant.value?.id
+        ? `${routeHelper('garcon.floor', { restaurant: restaurant.value.id })}/voice/context`
+        : ''
+    ));
     const voiceOrderId = computed(() => editingOrder.value?.id || selectedOrder.value?.id || null);
     const onVoiceExecuted = () => { pollForNewOrders({ notify: false }); };
 
@@ -1355,6 +1397,8 @@ export default {
       voiceOrderId,
       onVoiceExecuted,
       restaurant,
+      assistMode,
+      assistCanUpdateStatus,
       postOptions,
       menuItems,
       deliveryCharge,

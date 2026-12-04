@@ -54,7 +54,7 @@ class PeopleStatsService
 
         foreach ($grants as $grant) {
             $health = $this->health->forGrant($grant);
-            $title = $grant->restaurant?->title ?? 'این کافه';
+            $title = $grant->restaurant?->title ?? 'این مجموعه';
 
             $text = match ($health['key']) {
                 'new' => "«{$title}» تازه به ما پیوسته. یه آشنایی گرم و شنیدن قصه‌شون شروع قشنگیه.",
@@ -116,18 +116,18 @@ class PeopleStatsService
 
         $badges = [
             [
-                'key' => 'coffee_friend', 'icon' => '☕', 'title' => 'رفیق قهوه',
-                'description' => 'اولین رابطه معنادار با یه کافه ساخته شد.',
+                'key' => 'coffee_friend', 'icon' => '🤝', 'title' => 'رفیق مجموعه',
+                'description' => 'اولین رابطه معنادار با یه مجموعه ساخته شد.',
                 'earned' => $stats['relationshipsBuilt'] >= 1,
             ],
             [
                 'key' => 'problem_solver', 'icon' => '💚', 'title' => 'حل‌کننده مسئله',
-                'description' => 'مشکل یه کافه حل شد و روزشون راحت‌تر شد.',
+                'description' => 'مشکل یه مجموعه حل شد و کارشون راحت‌تر شد.',
                 'earned' => $stats['problemsSolved'] >= 1,
             ],
             [
                 'key' => 'culture_builder', 'icon' => '🌱', 'title' => 'فرهنگ‌ساز',
-                'description' => 'به تیم یه کافه کمک شد تا با گارسون رفیق‌تر بشن.',
+                'description' => 'به تیم یه مجموعه کمک شد تا با گارسون رفیق‌تر بشن.',
                 'earned' => $trainings >= 3,
             ],
             [

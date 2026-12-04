@@ -23,10 +23,13 @@ class GarconPeopleDemoSeeder extends Seeder
             return;
         }
 
+        $partnerEmail = 'partner@garcon.test';
+        $partnerPhone = $this->demoPhone($partnerEmail, 1);
         $partner = User::updateOrCreate(
-            ['email' => 'partner@garcon.test'],
+            ['email' => $partnerEmail],
             [
                 'name' => 'سارا همراه',
+                'phone_number' => $partnerPhone,
                 'password' => Hash::make('password'),
                 'user_type' => 'community_partner',
                 'status' => 1,
@@ -34,10 +37,13 @@ class GarconPeopleDemoSeeder extends Seeder
             ]
         );
 
+        $teammateEmail = 'partner2@garcon.test';
+        $teammatePhone = $this->demoPhone($teammateEmail, 2);
         $teammate = User::updateOrCreate(
-            ['email' => 'partner2@garcon.test'],
+            ['email' => $teammateEmail],
             [
                 'name' => 'رضا همراه',
+                'phone_number' => $teammatePhone,
                 'password' => Hash::make('password'),
                 'user_type' => 'community_partner',
                 'status' => 1,
@@ -67,7 +73,7 @@ class GarconPeopleDemoSeeder extends Seeder
                     ],
                     [
                         'mood' => 'great',
-                        'happened' => 'مشکل منوی تصویری رو با تیم کافه حل کردیم و چند آیتم تازه اضافه شد.',
+                        'happened' => 'مشکل منوی تصویری رو با تیم مجموعه حل کردیم و چند آیتم تازه اضافه شد.',
                         'learned' => 'تیم صبح‌ها برای آموزش راحت‌تره.',
                         'solved' => true,
                         'solved_text' => 'منوی تصویری دوباره فعال شد.',
@@ -86,11 +92,32 @@ class GarconPeopleDemoSeeder extends Seeder
                 ],
                 [
                     'restaurant_id' => $cafes->first()->id,
-                    'body' => 'مرسی از سارا که امروز مشکل منوی سه تا کافه رو حل کرد. ❤️',
+                    'body' => 'مرسی از سارا که امروز مشکل منوی سه تا مجموعه رو حل کرد. ❤️',
                 ]
             );
         }
 
-        $this->command?->info('Garcon People demo partner: partner@garcon.test / password');
+        $this->command?->info("Garcon People demo partner login: {$partnerPhone} / password");
+    }
+
+    private function demoPhone(string $email, int $start): string
+    {
+        $existingPhone = User::where('email', $email)->value('phone_number');
+        if (
+            is_string($existingPhone)
+            && normalize_iranian_mobile($existingPhone) === $existingPhone
+            && !User::where('phone_number', $existingPhone)->where('email', '!=', $email)->exists()
+        ) {
+            return $existingPhone;
+        }
+
+        for ($suffix = $start; $suffix < $start + 100; $suffix++) {
+            $phone = '090000000'.str_pad((string) $suffix, 2, '0', STR_PAD_LEFT);
+            if (!User::where('phone_number', $phone)->exists()) {
+                return $phone;
+            }
+        }
+
+        throw new \RuntimeException('No unused demo phone number is available.');
     }
 }

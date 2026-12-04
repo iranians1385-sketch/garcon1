@@ -14,7 +14,7 @@
     </div>
 
     <div class="g-topbar-actions">
-      <button type="button" class="new-order-btn" title="سفارش جدید" @click="$emit('new-order')">
+      <button v-if="showNewOrder" type="button" class="new-order-btn" title="سفارش جدید" @click="$emit('new-order')">
         <i class="bx bx-plus"></i>
         <span>سفارش جدید</span>
       </button>
@@ -60,6 +60,7 @@ defineProps({
   userName: { type: String, default: '' },
   theme: { type: String, default: 'light' },
   showDashboard: { type: Boolean, default: false },
+  showNewOrder: { type: Boolean, default: true },
   notificationsEnabled: { type: Boolean, default: true },
   soundEnabled: { type: Boolean, default: true },
   keepAwakeEnabled: { type: Boolean, default: false },

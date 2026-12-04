@@ -47,6 +47,11 @@
                 <input type="email" name="email" class="form-control" required>
             </div>
             <div class="mb-3">
+                <label class="form-label">{{ ___('Phone Number') }}</label>
+                <input type="tel" name="phone_number" class="form-control" placeholder="09xxxxxxxxx" inputmode="tel">
+                <small class="form-text">اگر قرار است این حساب نقش PR بگیرد، شمارهٔ موبایل معتبر لازم است.</small>
+            </div>
+            <div class="mb-3">
                 <label class="form-label">{{ ___('Country') }} *</label>
                 <select name="country" class="form-control" required>
                     <option value="" selected disabled>{{ ___('Choose') }}</option>

@@ -2,12 +2,12 @@
   <div>
     <header class="page-head">
       <div>
-        <h1>کافه‌های ما ☕</h1>
-        <p>آدم‌ها و قصه‌هایی که همراهشونی — نه «مشتری»، نه «پرونده».</p>
+        <h1>مجموعه‌های من</h1>
+        <p>مجموعه‌هایی که همراهی می‌کنی.</p>
       </div>
       <form class="search" @submit.prevent="applyFilters">
-        <input v-model="search" class="gp-input" placeholder="جست‌وجوی کافه…" />
-        <button type="submit" class="gp-btn ghost">بگرد</button>
+        <input v-model="search" class="gp-input" placeholder="جست‌وجوی مجموعه…" />
+        <button type="submit" class="gp-btn ghost"><i class="bx bx-search"></i> جست‌وجو</button>
       </form>
     </header>
 
@@ -22,10 +22,10 @@
       <CafeCard v-for="cafe in cafes" :key="cafe.id" :cafe="cafe" @assist="startAssist(cafe.id)" />
     </div>
     <div v-else class="gp-card gp-empty">
-      <div class="gp-empty-icon">🌱</div>
-      <h3>اینجا هنوز خالیه</h3>
-      <p v-if="search">کافه‌ای با این اسم پیدا نشد. یه جست‌وجوی دیگه امتحان کن.</p>
-      <p v-else>در این دسته کافه‌ای نیست. شاید فیلتر دیگه‌ای قصه‌های بیشتری داشته باشه.</p>
+      <div class="gp-empty-icon"><i class="bx bx-coffee"></i></div>
+      <h3>مجموعه‌ای پیدا نشد</h3>
+      <p v-if="search">عبارت دیگری جست‌وجو کن.</p>
+      <p v-else>در این فیلتر مجموعه‌ای نیست.</p>
     </div>
   </div>
 </template>
@@ -51,7 +51,7 @@ export default {
     const search = ref(props.value.search || '');
 
     const filters = [
-      { key: 'all', label: 'همه کافه‌ها' },
+      { key: 'all', label: 'همه مجموعه‌ها' },
       { key: 'active', label: 'رابطه‌های فعال' },
       { key: 'attention', label: 'نیازمند توجه' },
       { key: 'recent', label: 'تازه سر زدیم' },
@@ -78,5 +78,5 @@ export default {
 .page-head p { margin: 0; color: var(--gp-muted); }
 .search { display: flex; gap: 8px; min-width: min(340px, 100%); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.cafes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.cafes-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 </style>

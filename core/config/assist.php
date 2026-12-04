@@ -18,34 +18,25 @@
 
 return [
     // Assist session lifetime in minutes.
-    'session_ttl_minutes' => (int) env('ASSIST_SESSION_TTL_MINUTES', 240),
+    'session_ttl_minutes' => (int) env('ASSIST_SESSION_TTL_MINUTES', 60),
 
     'allowed' => [
-        'assist.cafe.profile.view' => 'مشاهده نمای کلی کافه',
+        'assist.cafe.profile.view' => 'مشاهده اطلاعات پایه مجموعه',
         'assist.menu.view' => 'مشاهده منو',
-        'assist.menu.category.manage' => 'مدیریت دسته‌بندی‌های منو',
-        'assist.menu.item.manage' => 'مدیریت آیتم‌های منو',
-        'assist.menu.image.manage' => 'مدیریت تصاویر منو',
-        'assist.tables.view' => 'مشاهده میزها و کانترها',
-        'assist.tables.manage' => 'مدیریت میزها و کانترها',
-        'assist.orders.view' => 'مشاهده سفارش‌های عملیاتی',
-        'assist.orders.status.update' => 'به‌روزرسانی وضعیت سفارش',
-        'assist.settings.operational' => 'پیکربندی تنظیمات غیرمالی',
-        'assist.reports.operational.view' => 'مشاهده گزارش‌های عملیاتی',
+        'assist.menu.category.manage' => 'افزودن و ویرایش دسته‌های منو',
+        'assist.menu.item.manage' => 'افزودن و ویرایش آیتم‌ها و تصاویر منو',
+        'assist.tables.view' => 'مشاهده میزها',
+        'assist.tables.manage' => 'افزودن و ویرایش میزها و وضعیت سالن',
+        'assist.orders.view' => 'مشاهده اطلاعات عملیاتی سفارش',
+        'assist.orders.status.update' => 'تغییر وضعیت عملیاتی سفارش',
+        'assist.settings.operational' => 'تغییر توضیح، ساعت کاری، نشانی و رنگ منو',
+        'assist.loyalty.view' => 'مشاهده محدود باشگاه مشتریان با اطلاعات ماسک‌شده',
+        'assist.inventory.view' => 'مشاهده موجودی و گزارش انبار',
+        'assist.inventory.manage' => 'مدیریت عملیاتی موجودی بدون حذف یا اطلاعات مالی',
+        'assist.access.roles.manage.limited' => 'انتساب نقش عملیاتی امن به کارکنان همین مجموعه',
     ],
 
-    /*
-     * Restricted permissions are never part of a default template. They can
-     * only be added to a grant explicitly by Garcon management, and Assist
-     * exposes no endpoint for most of them (they exist here so attempts are
-     * recognised and denied/logged rather than silently ignored).
-     */
-    'restricted' => [
-        'assist.orders.cancel' => 'لغو سفارش',
-        'assist.customers.view_masked' => 'مشاهده محدود اطلاعات مشتری',
-        'assist.staff.view' => 'مشاهده کارکنان کافه',
-        'assist.sms.send' => 'ارسال پیامک',
-    ],
+    'restricted' => [],
 
     /*
      * Forbidden: pattern => label. Patterns support a trailing ".*" wildcard.
@@ -56,9 +47,16 @@ return [
         'transactions.*' => 'تراکنش‌ها',
         'payments.*' => 'پرداخت‌ها و درگاه پرداخت',
         'settlements.*' => 'تسویه‌حساب',
+        'reports.*' => 'گزارش‌ها',
+        'analytics.*' => 'تحلیل و آمار حساس',
+        'customers.*' => 'اطلاعات مشتریان',
+        'loyalty.*' => 'باشگاه مشتریان',
+        'orders.customer.*' => 'اطلاعات مشتریان در سفارش‌ها',
+        'orders.customers.*' => 'اطلاعات مشتریان در سفارش‌ها',
         'salary.*' => 'حقوق کارکنان',
         'subscription.*' => 'اشتراک و پرداخت پلتفرم',
         'sms_credit.*' => 'اعتبار پیامکی',
+        'staff.*' => 'اطلاعات و مدیریت کارکنان',
         'staff.manage' => 'مدیریت کارکنان',
         'staff.users.manage' => 'مدیریت حساب کارکنان',
         'staff.roles.manage' => 'مدیریت نقش‌ها و دسترسی‌ها',
@@ -66,49 +64,79 @@ return [
         'security.*' => 'تنظیمات امنیتی و گذرواژه',
         'business.delete' => 'حذف دائمی کسب‌وکار',
         'data.delete' => 'حذف داده‌های تاریخی',
+        'assist.orders.cancel' => 'لغو سفارش',
+        'assist.inventory.ingredient.delete' => 'حذف مواد اولیه',
+        'assist.inventory.cost.view' => 'مشاهده قیمت خرید و بهای تمام‌شده',
+        'assist.inventory.suppliers.view' => 'مشاهده اطلاعات تأمین‌کنندگان',
+        'assist.loyalty.customer.identity.view' => 'مشاهده هویت کامل اعضای باشگاه',
+        'assist.loyalty.customer.export' => 'خروجی اطلاعات اعضای باشگاه',
+        'assist.loyalty.sms.send' => 'ارسال پیامک باشگاه',
+        'assist.access.roles.define' => 'تعریف یا ویرایش نقش‌ها',
+        'assist.access.users.create' => 'ساخت حساب کارکنان',
+        'assist.access.users.delete' => 'حذف حساب کارکنان',
+        'assist.customers.*' => 'اطلاعات مشتریان',
+        'assist.staff.*' => 'اطلاعات و عملیات کارکنان',
+        'assist.sms.*' => 'ارسال پیامک از طرف مجموعه',
+        'assist.reports.*' => 'گزارش‌های مالی یا عملیاتی',
         'assist.grants.manage' => 'مدیریت دسترسی‌های Assist',
         'assist.permissions.escalate' => 'ارتقای دسترسی خود',
     ],
 
     'templates' => [
+        'basic_support' => [
+            'label' => 'مشاهده و راهنمایی',
+            'description' => 'دیدن اطلاعات مجموعه، منو و میزها؛ بدون تغییر تنظیمات یا سفارش‌ها.',
+            'permissions' => [
+                'assist.cafe.profile.view',
+                'assist.menu.view',
+                'assist.tables.view',
+            ],
+        ],
         'standard' => [
-            'label' => 'همراه استاندارد',
+            'label' => 'همراه عملیات مجموعه',
+            'description' => 'کمک کامل عملیاتی در منو، میز، وضعیت سفارش و تنظیمات عمومی؛ بدون مالی و اطلاعات مشتری.',
             'permissions' => [
                 'assist.cafe.profile.view',
                 'assist.menu.view',
                 'assist.menu.category.manage',
                 'assist.menu.item.manage',
-                'assist.menu.image.manage',
                 'assist.tables.view',
                 'assist.tables.manage',
                 'assist.orders.view',
                 'assist.orders.status.update',
                 'assist.settings.operational',
-                'assist.reports.operational.view',
+                'assist.loyalty.view',
+                'assist.inventory.view',
+                'assist.inventory.manage',
+                'assist.access.roles.manage.limited',
             ],
         ],
         'menu_helper' => [
-            'label' => 'کمک‌یار منو',
+            'label' => 'همیار منو',
+            'description' => 'مشاهده و ویرایش منو و تصاویر؛ بدون دسترسی به سفارش‌ها.',
             'permissions' => [
                 'assist.cafe.profile.view',
                 'assist.menu.view',
                 'assist.menu.category.manage',
                 'assist.menu.item.manage',
-                'assist.menu.image.manage',
                 'assist.tables.view',
             ],
         ],
         'operations_helper' => [
-            'label' => 'کمک‌یار عملیات',
+            'label' => 'همیار سالن و سفارش',
+            'description' => 'مدیریت میزها و تغییر وضعیت سفارش؛ بدون تغییر منو یا تنظیمات.',
             'permissions' => [
                 'assist.cafe.profile.view',
-                'assist.menu.view',
                 'assist.tables.view',
                 'assist.tables.manage',
                 'assist.orders.view',
                 'assist.orders.status.update',
-                'assist.reports.operational.view',
             ],
+        ],
+        'custom' => [
+            'label' => 'دسترسی سفارشی',
+            'description' => 'فقط مجوزهای مشخص‌شده در انتخاب موردی پایین فعال می‌شوند.',
+            'permissions' => [],
         ],
     ],
 
@@ -139,7 +167,7 @@ return [
     'community_types' => [
         'win' => 'یه برد کوچیک',
         'shoutout' => 'قدردانی',
-        'story' => 'داستان کافه',
+        'story' => 'داستان مجموعه',
         'discovery' => 'کشف تازه',
         'feedback' => 'بازخورد محصول',
     ],

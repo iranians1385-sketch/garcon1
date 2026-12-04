@@ -21,7 +21,7 @@
         :labels="labels"
         :can-use-whatsapp="canUseWhatsapp"
         :access="restaurantAccess"
-        :route="route"
+        :route="restaurantRoute"
         @delete="destroyRestaurant"
       />
     </section>
@@ -80,6 +80,18 @@ export default {
     const canUseWhatsapp = computed(() => !!page.props.value?.can_use_whatsapp);
     const sharedProps = computed(() => page.props.value || {});
     const route = useAppRoute(() => sharedProps.value);
+    const assistMode = computed(() => sharedProps.value?.assistMode === true);
+    const assistPermissions = computed(() => sharedProps.value?.assistContext?.permissions || []);
+    const hasAssistPermission = (permission) => assistPermissions.value.includes(permission);
+    const restaurantRoute = (name, parameter) => {
+      if (assistMode.value && name === 'venues.menu') {
+        return `${route('people.assist.workspace', { restaurant: parameter })}?section=menu`;
+      }
+      if (assistMode.value && name === 'venues.setup') {
+        return route('people.assist.panel.venues', { restaurant: parameter });
+      }
+      return route(name, parameter);
+    };
 
     const orderedRestaurants = computed(() => {
       const list = [...restaurants.value];
@@ -103,8 +115,15 @@ export default {
     });
     const can = (permission) => userPermissions.value.includes(permission);
     const canAny = (permissions) => permissions.some((permission) => can(permission));
-    const canCreateRestaurant = computed(() => canAny(['restaurants.manage', 'restaurants.create']));
-    const restaurantAccess = computed(() => ({
+    const canCreateRestaurant = computed(() => !assistMode.value && canAny(['restaurants.manage', 'restaurants.create']));
+    const restaurantAccess = computed(() => assistMode.value ? {
+      menu: hasAssistPermission('assist.menu.view'),
+      qr: false,
+      edit: false,
+      journeys: false,
+      seating: false,
+      delete: false,
+    } : ({
       menu: canAny([
         'menu.manage',
         'menu.view',
@@ -148,6 +167,7 @@ export default {
       orderedRestaurants,
       labels,
       canUseWhatsapp,
+      restaurantRoute,
       canCreateRestaurant,
       restaurantAccess,
       confirmState,

@@ -51,10 +51,16 @@ const routeFn = useAppRoute(() => page.props.value);
 const { timeGreeting, todayLabel } = useDashboardGreeting();
 
 const user = computed(() => page.props.value?.auth?.user || null);
-const userName = computed(() => user.value?.name?.trim() || 'کاربر');
-const roleLabel = computed(() => user.value?.role_label || '');
+const assistMode = computed(() => page.props.value?.assistMode === true);
+const assistContext = computed(() => page.props.value?.assistContext || {});
+const userName = computed(() => (
+  assistMode.value
+    ? assistContext.value.ownerName
+    : user.value?.name
+)?.trim() || 'کاربر');
+const roleLabel = computed(() => assistMode.value ? 'پنل مجموعه · دسترسی همراهی محدود' : user.value?.role_label || '');
 const smsCredit = computed(() => page.props.value?.smsCredit || null);
-const showSmsWidget = computed(() => Boolean(smsCredit.value?.canManage));
+const showSmsWidget = computed(() => !assistMode.value && Boolean(smsCredit.value?.canManage));
 const smsRechargeUrl = computed(() => smsCredit.value?.rechargeUrl || routeFn('sms-credit.index'));
 
 const smsStatusLabel = computed(() => {

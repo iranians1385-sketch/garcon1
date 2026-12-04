@@ -1,5 +1,5 @@
 <template>
-  <div class="app-shell" dir="rtl" :data-theme="theme" :class="{ 'has-sms-banner': showSmsLowBanner || showSmsCreditBanner }">
+  <div class="app-shell" dir="rtl" :data-theme="theme" :class="{ 'has-sms-banner': showSmsLowBanner || showSmsCreditBanner, 'assist-owner-mode': assistMode }">
     <svg class="glass-surface__filter" aria-hidden="true" focusable="false">
       <defs>
         <filter id="app-glass-filter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -22,13 +22,13 @@
           class="profile-hub"
           :class="{
             open: isProfileOpen,
-            'has-sms': canSeeSmsCredit && smsCredit,
-            low: canSeeSmsCredit && smsCredit?.low,
-            empty: canSeeSmsCredit && smsCredit?.depleted,
+            'has-sms': !assistMode && canSeeSmsCredit && smsCredit,
+            low: !assistMode && canSeeSmsCredit && smsCredit?.low,
+            empty: !assistMode && canSeeSmsCredit && smsCredit?.depleted,
           }"
         >
           <Link
-            v-if="canSeeSmsCredit && smsCredit"
+            v-if="!assistMode && canSeeSmsCredit && smsCredit"
             :href="route('sms-credit.index')"
             class="profile-hub-sms"
             :title="smsCredit.depleted ? 'اعتبار پیامکی تمام شده' : (smsCredit.low ? 'موجودی پیامک کم است' : 'اعتبار پیامکی')"
@@ -62,7 +62,7 @@
               />
               <span v-else class="profile-hub-avatar">{{ userInitials }}</span>
               <span
-                v-if="canSeeSmsCredit && smsCredit && (smsCredit.low || smsCredit.depleted)"
+                v-if="!assistMode && canSeeSmsCredit && smsCredit && (smsCredit.low || smsCredit.depleted)"
                 class="profile-hub-status-dot"
                 aria-hidden="true"
               ></span>
@@ -89,7 +89,7 @@
 
               <div class="profile-dropdown-widgets">
                 <Link
-                  v-if="canSeeSmsCredit && smsCredit"
+                  v-if="!assistMode && canSeeSmsCredit && smsCredit"
                   :href="route('sms-credit.index')"
                   class="profile-widget profile-widget--sms"
                   :class="{ empty: smsCredit.depleted, low: smsCredit.low }"
@@ -132,11 +132,20 @@
               <div class="profile-dropdown-divider"></div>
 
               <nav class="profile-dropdown-menu" aria-label="منوی پروفایل">
-                <Link :href="route('settings')" @click="isProfileOpen = false">
+                <Link v-if="!assistMode" :href="route('settings')" @click="isProfileOpen = false">
                   <span class="profile-menu-icon"><i class="bx bx-cog"></i></span>
                   <span>تنظیمات</span>
                 </Link>
-                <Link v-if="!isNativeApp" :href="route('app.download')" @click="isProfileOpen = false">
+                <a
+                  v-else
+                  href="#"
+                  @click.prevent="notifyAssistAccessDenied('تنظیمات حساب')"
+                >
+                  <span class="profile-menu-icon"><i class="bx bx-cog"></i></span>
+                  <span>تنظیمات حساب</span>
+                  <i class="bx bx-lock-alt" aria-hidden="true"></i>
+                </a>
+                <Link v-if="!assistMode && !isNativeApp" :href="route('app.download')" @click="isProfileOpen = false">
                   <span class="profile-menu-icon"><i class="bx bx-mobile-alt"></i></span>
                   <span>دانلود اپ موبایل</span>
                 </Link>
@@ -151,7 +160,7 @@
       </div>
     </header>
 
-    <nav class="top-nav" aria-label="ناوبری اصلی">
+    <nav v-if="!assistMode" class="top-nav" aria-label="ناوبری اصلی">
       <div ref="topNavTrackRef" class="top-nav__track">
       <Link
         v-if="canSeeDashboard"
@@ -252,6 +261,42 @@
       </div>
     </nav>
 
+    <nav v-else class="top-nav assist-top-nav" aria-label="ناوبری پنل مالک با دسترسی همراهی">
+      <div ref="topNavTrackRef" class="top-nav__track">
+        <template v-for="item in assistNavItems" :key="item.key">
+          <Link
+            v-if="!item.locked"
+            :href="item.href"
+            :class="{ active: isAssistNavActive(item.key) }"
+          >
+            <i :class="item.icon" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+          </Link>
+          <button
+            v-else
+            type="button"
+            class="assist-nav-button"
+            :title="`دسترسی محدود: ${item.label}`"
+            @click="notifyAssistAccessDenied(item.label)"
+          >
+            <i :class="item.icon" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+            <i class="bx bx-lock-alt assist-nav-lock" aria-hidden="true"></i>
+          </button>
+        </template>
+      </div>
+    </nav>
+
+    <Transition name="assist-notice">
+      <div v-if="assistAccessNotice" class="assist-access-notice" role="alert" aria-live="assertive">
+        <i class="bx bx-shield-x" aria-hidden="true"></i>
+        <span>{{ assistAccessNotice }}</span>
+        <button type="button" aria-label="بستن اعلان دسترسی" @click="clearAssistAccessNotice">
+          <i class="bx bx-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </Transition>
+
     <div class="app-body">
       <main class="app-main">
         <Transition name="page-fade" mode="out-in">
@@ -263,14 +308,14 @@
     </div>
 
     <WaiterCallsPanel
-      v-if="allowCallWaiter && waiterCalls.length"
+      v-if="!assistMode && allowCallWaiter && waiterCalls.length"
       :calls="waiterCalls"
       :resolving-id="resolvingWaiterCallId"
       @resolve="handleResolveWaiterCall"
     />
 
     <Link
-      v-if="showVenueSetupBanner && venueSetupReminder?.href"
+      v-if="!assistMode && showVenueSetupBanner && venueSetupReminder?.href"
       :href="venueSetupReminder.href"
       class="sms-credit-banner venue-setup-banner"
       role="status"
@@ -293,7 +338,7 @@
     </Link>
 
     <Link
-      v-if="showSmsLowBanner && smsCreditRechargeUrl"
+      v-if="!assistMode && showSmsLowBanner && smsCreditRechargeUrl"
       :href="smsCreditRechargeUrl"
       class="sms-credit-banner sms-credit-banner--low"
       role="status"
@@ -308,7 +353,7 @@
     </Link>
 
     <Link
-      v-if="showSmsCreditBanner && smsCreditRechargeUrl"
+      v-if="!assistMode && showSmsCreditBanner && smsCreditRechargeUrl"
       :href="smsCreditRechargeUrl"
       class="sms-credit-banner"
       role="status"
@@ -323,7 +368,7 @@
     </Link>
 
     <div
-      v-if="pushBanner.visible"
+      v-if="!assistMode && pushBanner.visible"
       class="push-banner"
       role="alert"
       @click="openPushTarget"
@@ -365,6 +410,7 @@ const pushBanner = ref({
 const smsCreditBannerDismissed = ref(false);
 const smsLowBannerDismissed = ref(false);
 const venueSetupBannerDismissed = ref(false);
+const pollingEnabled = ref(false);
 let pushBannerTimer = null;
 const appVersion = '1.1.6';
 const trimSlashes = (value = '') => String(value).replace(/^\/+|\/+$/g, '');
@@ -385,6 +431,110 @@ const sharedProps = computed(() => {
 });
 
 const route = useAppRoute(() => sharedProps.value);
+const assistMode = computed(() => sharedProps.value?.assistMode === true);
+const assistContext = computed(() => {
+  const props = sharedProps.value || {};
+  if (props.assistContext) return props.assistContext;
+
+  return {
+    cafe: props.cafe || {},
+    ownerName: props.ownerName || '',
+    prName: props.prName || '',
+    restaurantId: props.cafe?.id,
+    sessionExpiresAt: props.sessionExpiresAt || null,
+    permissions: props.permissions || [],
+  };
+});
+const assistPermissions = computed(() => (
+  assistContext.value.permissions || sharedProps.value?.permissions || []
+));
+const hasAssistPermission = (permission) => assistPermissions.value.includes(permission);
+const assistPanelHref = (panel) => {
+  const restaurantId = assistContext.value.restaurantId || assistContext.value.cafe?.id;
+  if (!restaurantId) return '#';
+  return route(`people.assist.panel.${panel}`, { restaurant: restaurantId });
+};
+const assistNavItems = computed(() => {
+  const canSeeOrders = hasAssistPermission('assist.orders.view');
+  const canSeeLoyalty = hasAssistPermission('assist.loyalty.view');
+  const canSeeInventory = hasAssistPermission('assist.inventory.view') || hasAssistPermission('assist.inventory.manage');
+  const canManageStaffRoles = hasAssistPermission('assist.access.roles.manage.limited');
+  const restaurantId = assistContext.value.restaurantId || assistContext.value.cafe?.id;
+
+  return [
+    { key: 'dashboard', label: 'داشبورد', icon: 'bx bx-home-alt', href: route('dashboard') },
+    { key: 'venues', label: 'مجموعه‌ها', icon: 'bx bx-store-alt', href: assistPanelHref('venues') },
+    { key: 'garcon', label: 'پنل گارسون', icon: 'bx bx-restaurant', href: assistPanelHref('garcon'), locked: !canSeeOrders },
+    { key: 'orders', label: 'سفارش‌ها', icon: 'bx bx-receipt', href: assistPanelHref('orders'), locked: !canSeeOrders },
+    { key: 'openAccounts', label: 'حساب‌های باز', icon: 'bx bx-book-open', locked: true },
+    { key: 'transactions', label: 'تراکنش‌ها', icon: 'bx bx-wallet', locked: true },
+    { key: 'salesBoost', label: 'افزایش فروش', icon: 'bx bx-rocket', locked: true },
+    { key: 'reports', label: 'گزارش فروش', icon: 'bx bx-line-chart', locked: true },
+    {
+      key: 'loyalty',
+      label: 'باشگاه مشتریان',
+      icon: 'bx bx-trophy',
+      href: route('people.assist.loyalty.dashboard', { restaurant: restaurantId }),
+      locked: !canSeeLoyalty,
+    },
+    { key: 'smsCredit', label: 'اعتبار پیامکی', icon: 'bx bx-message-detail', locked: true },
+    {
+      key: 'inventory',
+      label: 'انبارداری',
+      icon: 'bx bx-package',
+      href: route('people.assist.inventory.index', { restaurant: restaurantId }),
+      locked: !canSeeInventory,
+    },
+    {
+      key: 'accountants',
+      label: 'مدیریت دسترسی',
+      icon: 'bx bx-group',
+      href: route('people.assist.access.index', { restaurant: restaurantId }),
+      locked: !canManageStaffRoles,
+    },
+  ];
+});
+const assistAccessNotice = ref('');
+let assistAccessNoticeTimer = null;
+const showAssistAccessNotice = (message) => {
+  assistAccessNotice.value = message;
+  clearTimeout(assistAccessNoticeTimer);
+  assistAccessNoticeTimer = setTimeout(() => {
+    assistAccessNotice.value = '';
+  }, 6000);
+};
+const notifyAssistAccessDenied = (label) => {
+  showAssistAccessNotice(`دسترسی به «${label}» در حالت همراهی محدود است.`);
+};
+const clearAssistAccessNotice = () => {
+  clearTimeout(assistAccessNoticeTimer);
+  assistAccessNotice.value = '';
+};
+const isAssistNavActive = (key) => {
+  if (key === 'dashboard') return isNavActive('dashboard');
+  if (typeof window === 'undefined') return false;
+  const section = new URLSearchParams(window.location.search).get('section');
+  const path = window.location.pathname;
+  if (key === 'venues') {
+    return path.includes('/panel/venues') || isNavActive('venues') || (path.includes('/people/assist/') && (!section || section === 'overview'));
+  }
+  if (key === 'orders') return path.includes('/panel/orders') || section === 'orders';
+  if (key === 'garcon') return path.includes('/panel/garcon') || section === 'tables';
+  if (key === 'loyalty') return path.includes('/loyalty');
+  if (key === 'inventory') return path.includes('/inventory');
+  if (key === 'accountants') return path.includes('/access');
+  return false;
+};
+
+watch(
+  () => sharedProps.value?.flash?.error,
+  (message) => {
+    if (assistMode.value && typeof message === 'string' && message) {
+      showAssistAccessNotice(message);
+    }
+  },
+  { immediate: true }
+);
 
 const {
   waiterCalls,
@@ -572,13 +722,13 @@ const venueSetupReminder = computed(() => sharedProps.value?.venueSetupReminder 
 const smsCreditRechargeUrl = computed(() => smsCredit.value?.rechargeUrl || route('sms-credit.index'));
 const formatSmsBalance = (value) => Number(value || 0).toLocaleString('fa-IR');
 const showSmsCreditBanner = computed(() => {
-  if (!smsCredit.value?.depleted || !canSeeSmsCredit.value || smsCreditBannerDismissed.value) {
+  if (assistMode.value || !smsCredit.value?.depleted || !canSeeSmsCredit.value || smsCreditBannerDismissed.value) {
     return false;
   }
   return !isNavActive('smsCredit');
 });
 const showSmsLowBanner = computed(() => {
-  if (!smsCredit.value?.low || !canSeeSmsCredit.value || smsLowBannerDismissed.value) {
+  if (assistMode.value || !smsCredit.value?.low || !canSeeSmsCredit.value || smsLowBannerDismissed.value) {
     return false;
   }
   return !isNavActive('smsCredit');
@@ -1048,9 +1198,12 @@ onMounted(() => {
   document.documentElement.setAttribute('data-theme', theme.value);
   window.dispatchEvent(new CustomEvent('app-theme-change', { detail: { theme: theme.value } }));
   document.addEventListener('click', handleDocumentClick);
-  window.addEventListener('employee:push', handleEmployeePush);
-  startWaiterPolling();
-  startOrderPolling({ onNewOrder: handleNewOrderAlert });
+  if (!assistMode.value) {
+    window.addEventListener('employee:push', handleEmployeePush);
+    startWaiterPolling();
+    startOrderPolling({ onNewOrder: handleNewOrderAlert });
+    pollingEnabled.value = true;
+  }
 
   const detectNativeApp = () => {
     isNativeApp.value = document.body.classList.contains('capacitor-app')
@@ -1062,11 +1215,14 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(assistAccessNoticeTimer);
   document.removeEventListener('click', handleDocumentClick);
   window.removeEventListener('employee:push', handleEmployeePush);
   dismissPushBanner();
-  stopWaiterPolling();
-  stopOrderPolling({ onNewOrder: handleNewOrderAlert });
+  if (pollingEnabled.value) {
+    stopWaiterPolling();
+    stopOrderPolling({ onNewOrder: handleNewOrderAlert });
+  }
 });
 
 const applyTheme = (nextTheme) => {
@@ -1574,6 +1730,94 @@ export default {
 
 .top-nav a.active i {
   opacity: 1;
+}
+
+.assist-nav-button {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.42rem 0.78rem;
+  background: transparent;
+  color: var(--nav-link);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.assist-nav-button > i:first-child {
+  font-size: 1.02rem;
+}
+
+.assist-nav-button:hover {
+  background: var(--nav-hover);
+  color: var(--text-main);
+}
+
+.assist-nav-lock {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.assist-access-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: min(1440px, calc(100% - 2rem));
+  box-sizing: border-box;
+  margin: 0.75rem auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(227, 38, 82, 0.28);
+  border-radius: 10px;
+  background: color-mix(in srgb, #e32652 10%, var(--panel-bg, #fff));
+  color: var(--text-main);
+  font-size: 0.88rem;
+}
+
+.assist-access-notice > i {
+  flex: 0 0 auto;
+  color: #e32652;
+  font-size: 1.15rem;
+}
+
+.assist-access-notice > span {
+  flex: 1;
+}
+
+.assist-access-notice button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.assist-access-notice button:hover {
+  background: var(--nav-hover);
+}
+
+.assist-notice-enter-active,
+.assist-notice-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.assist-notice-enter-from,
+.assist-notice-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .profile-avatar-wrap {

@@ -42,34 +42,42 @@ class UserController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $params = $columns = $order = $totalRecords = $data = array();
-            $params = $request;
-
-            //define index of column
-            $columns = array(
+            $columns = [
                 'id',
                 'name',
                 'email',
                 'email_verified_at',
-                'status'
-            );
+                'status',
+                'created_at',
+            ];
+            $requestedColumn = (int) $request->input('order.0.column', 0);
+            $orderColumn = $columns[$requestedColumn] ?? 'id';
+            $orderDirection = strtolower((string) $request->input('order.0.dir', 'desc'));
+            if (!in_array($orderDirection, ['asc', 'desc'], true)) {
+                $orderDirection = 'desc';
+            }
 
-            if(!empty($params['search']['value'])){
-                $q = $params['search']['value'];
-                $users = User::where('id', 'like', '%' . $q . '%')
-                    ->OrWhere('name', 'like', '%' . $q . '%')
-                    ->OrWhere('username', 'like', '%' . $q . '%')
-                    ->OrWhere('email', 'like', '%' . $q . '%')
-                    ->orderBy($columns[$params['order'][0]['column']],$params['order'][0]['dir'])
-                    ->limit($params['length'])->offset($params['start'])
-                    ->get();
-            }else{
-                $users = User::orderBy($columns[$params['order'][0]['column']],$params['order'][0]['dir'])
-                    ->limit($params['length'])->offset($params['start'])
-                    ->get();
+            $length = (int) $request->input('length', 10);
+            $length = $length === -1 ? 100 : max(1, min($length, 100));
+            $start = max(0, (int) $request->input('start', 0));
+            $query = User::query();
+            $search = trim((string) $request->input('search.value', ''));
+            if ($search !== '') {
+                $query->where(function ($query) use ($search) {
+                    $query->where('id', 'like', '%'.$search.'%')
+                        ->orWhere('name', 'like', '%'.$search.'%')
+                        ->orWhere('username', 'like', '%'.$search.'%')
+                        ->orWhere('email', 'like', '%'.$search.'%');
+                });
             }
 
             $totalRecords = User::count();
+            $filteredRecords = (clone $query)->count();
+            $users = $query->orderBy($orderColumn, $orderDirection)
+                ->limit($length)
+                ->offset($start)
+                ->get();
+            $data = [];
             foreach ($users as $row) {
 
                 if ($row->email_verified_at)
@@ -124,9 +132,9 @@ class UserController extends Controller
             }
 
             $json_data = array(
-                "draw"            => intval( $params['draw'] ),
+                "draw"            => (int) $request->input('draw', 0),
                 "recordsTotal"    => intval( $totalRecords ),
-                "recordsFiltered" => intval($totalRecords),
+                "recordsFiltered" => intval($filteredRecords),
                 "data"            => $data   // total data array
             );
             return response()->json($json_data, 200);
@@ -153,12 +161,24 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $phoneNumber = $request->input('phone_number');
+        if (is_string($phoneNumber) && trim($phoneNumber) !== '') {
+            $normalizedPhone = normalize_iranian_mobile($phoneNumber);
+            if ($normalizedPhone) {
+                $request->merge(['phone_number' => $normalizedPhone]);
+            }
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:50'],
             'username' => ['required', 'string', 'max:50', 'unique:user'],
             'email' => ['required', 'email', 'string', 'max:100', 'unique:user'],
             'password' => ['required', 'string', 'min:6'],
             'country' => ['required', 'integer', 'exists:countries,id'],
+            'phone_number' => ['nullable', 'string', 'max:20', 'regex:/^09[0-9]{9}$/', 'unique:user,phone_number'],
+        ], [
+            'phone_number.regex' => 'شماره موبایل معتبر وارد کنید.',
+            'phone_number.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
         ]);
         $errors = [];
         if ($validator->fails()) {
@@ -182,6 +202,7 @@ class UserController extends Controller
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
+            'phone_number' => $request->input('phone_number'),
             'password' => Hash::make($request->password),
             'image' => $avatar,
             'group_id' => config('settings.default_user_plan'),
@@ -299,12 +320,17 @@ class UserController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'user_type' => ['required', 'string', 'in:user,admin,sales_rep'],
+            'user_type' => ['required', 'string', 'in:user,admin,sales_rep,community_partner'],
             'avatar' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
             'name' => ['required', 'string', 'max:50'],
             'username' => ['required', 'string', 'max:50', 'unique:user,username,' . $user->id],
             'email' => ['required', 'email', 'string', 'max:100', 'unique:user,email,' . $user->id],
-            'phone_number' => ['nullable', 'string', 'max:20', 'unique:user,phone_number,' . $user->id],
+            'phone_number' => [
+                $request->input('user_type') === 'community_partner' ? 'required' : 'nullable',
+                'string',
+                'max:20',
+                'unique:user,phone_number,' . $user->id,
+            ],
             'country' => ['required', 'integer', 'exists:countries,id'],
             'order_service_fee_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'sales_rep_commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
@@ -312,11 +338,18 @@ class UserController extends Controller
             'sms_credit_balance' => ['nullable', 'integer', 'min:0'],
             'allowed_private_templates' => ['nullable', 'array'],
             'allowed_private_templates.*' => [Rule::in(array_keys(self::PRIVATE_RESTAURANT_TEMPLATES))],
+        ], [
+            'phone_number.required' => 'برای نقش PR، وارد کردن شماره موبایل معتبر الزامی است.',
+            'phone_number.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
         ]);
         $errors = [];
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $error) {
                 $errors[] = $error;
+            }
+            if ($validator->errors()->has('phone_number')) {
+                quick_alert_error(implode('<br>', $errors));
+                return back()->withInput();
             }
             quick_alert_error(implode('<br>', $errors));
             return back();

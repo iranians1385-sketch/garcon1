@@ -1306,4 +1306,5 @@ return array (
   'category_category_name' => 'Category: :category_name',
   'dr_hal_bargthary' => 'در حال بارگذاری...',
   'allowed_jpg_jpeg_or_png_prefer_a_square_image_it_will_be_cropped_to_512512_for_google_search' => 'Allowed JPG, JPEG or PNG. Prefer a square image; it will be cropped to 512×512 for Google Search.',
+  'community_partner_pr' => 'Community Partner (PR)',
 );

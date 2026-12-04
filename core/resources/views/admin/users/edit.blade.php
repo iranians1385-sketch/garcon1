@@ -78,9 +78,12 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">{{ ___('Phone Number') }}</label>
-                                    <input type="text" name="phone_number" class="form-control"
+                                    <input type="tel" name="phone_number" id="user_phone_number" class="form-control"
                                            value="{{ old('phone_number', $user->phone_number) }}"
                                            placeholder="09xxxxxxxxx">
+                                    <small id="community_partner_phone_hint" class="form-text" style="{{ $user->user_type === 'community_partner' ? '' : 'display:none;' }}">
+                                        برای نقش PR، شمارهٔ موبایل معتبر الزامی است.
+                                    </small>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -100,6 +103,8 @@
                                             value="admin" {{ ($user->user_type == 'admin') ? "selected" : "" }}>{{ ___('Admin') }}</option>
                                         <option
                                             value="sales_rep" {{ ($user->user_type == 'sales_rep') ? "selected" : "" }}>{{ ___('Sales Representative') }}</option>
+                                        <option
+                                            value="community_partner" {{ ($user->user_type == 'community_partner') ? "selected" : "" }}>{{ ___('Community Partner (PR)') }}</option>
                                     </select>
                                 </div>
                             </div>
@@ -344,6 +349,8 @@
                 const userTypeSelect = document.getElementById('user_type_select');
                 const commissionField = document.getElementById('sales_rep_commission_field');
                 const ownerSalesRepField = document.getElementById('owner_sales_rep_field');
+                const phoneInput = document.getElementById('user_phone_number');
+                const partnerPhoneHint = document.getElementById('community_partner_phone_hint');
 
                 if (!userTypeSelect) return;
 
@@ -354,6 +361,12 @@
                     }
                     if (ownerSalesRepField) {
                         ownerSalesRepField.style.display = type === 'user' ? '' : 'none';
+                    }
+                    if (phoneInput) {
+                        phoneInput.required = type === 'community_partner';
+                    }
+                    if (partnerPhoneHint) {
+                        partnerPhoneHint.style.display = type === 'community_partner' ? '' : 'none';
                     }
                 };
 

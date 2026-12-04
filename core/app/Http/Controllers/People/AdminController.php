@@ -41,6 +41,7 @@ class AdminController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'phone_number' => $user->phone_number,
                 'avatar_url' => $this->presenter->avatarUrl($user),
                 'active_grants' => $user->activeAssistGrants()->count(),
                 'journal_entries' => $user->journalEntries()->count(),
@@ -113,10 +114,11 @@ class AdminController extends Controller
             'templates' => collect(config('assist.templates'))->map(fn ($t, $key) => [
                 'key' => $key,
                 'label' => $t['label'],
+                'description' => $t['description'],
                 'permissions' => $t['permissions'],
             ])->values(),
             'allowedPermissions' => config('assist.allowed'),
-            'restrictedPermissions' => config('assist.restricted'),
+            'grantablePermissions' => $this->permissions->grantablePermissions(),
             'forbiddenPermissions' => config('assist.forbidden'),
             'relationshipStatuses' => config('assist.relationship_statuses'),
         ]);
@@ -124,15 +126,25 @@ class AdminController extends Controller
 
     public function storePartner(Request $request)
     {
+        $phoneNumber = $request->input('phone_number');
+        $request->merge([
+            'phone_number' => is_string($phoneNumber) ? normalize_iranian_mobile($phoneNumber) : null,
+        ]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:user,email'],
+            'phone_number' => ['required', 'string', 'max:20', 'unique:user,phone_number'],
             'password' => ['required', 'string', 'min:8', 'max:72'],
+        ], [
+            'phone_number.required' => 'شماره موبایل معتبر وارد کنید.',
+            'phone_number.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
         ]);
 
         User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'phone_number' => $data['phone_number'],
             'password' => Hash::make($data['password']),
             'user_type' => 'community_partner',
             'status' => 1,
@@ -142,6 +154,37 @@ class AdminController extends Controller
         return back()->with('success', 'همراه جامعه تازه به تیم اضافه شد.');
     }
 
+    public function updatePartner(Request $request, User $partner)
+    {
+        abort_unless($partner->isCommunityPartner(), 404);
+
+        $phoneNumber = $request->input('phone_number');
+        if (is_string($phoneNumber)) {
+            $request->merge(['phone_number' => normalize_iranian_mobile($phoneNumber)]);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('user', 'email')->ignore($partner->id)],
+            'phone_number' => ['nullable', 'string', 'max:20', Rule::unique('user', 'phone_number')->ignore($partner->id)],
+            'password' => ['nullable', 'string', 'min:8', 'max:72'],
+        ], [
+            'phone_number.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
+        ]);
+
+        $partner->name = $data['name'];
+        $partner->email = $data['email'];
+        $partner->phone_number = array_key_exists('phone_number', $data)
+            ? $data['phone_number']
+            : $partner->phone_number;
+        if (!empty($data['password'])) {
+            $partner->password = Hash::make($data['password']);
+        }
+        $partner->save();
+
+        return back()->with('success', 'اطلاعات همراه به‌روز شد.');
+    }
+
     public function storeGrant(Request $request)
     {
         $data = $request->validate([
@@ -149,7 +192,7 @@ class AdminController extends Controller
             'restaurant_id' => ['required', 'integer', 'exists:posts,id'],
             'permission_template' => ['required', Rule::in(array_keys(config('assist.templates')))],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string'],
+            'permissions.*' => ['string', Rule::in($this->permissions->grantablePermissions())],
             'relationship_status' => ['nullable', Rule::in(array_keys(config('assist.relationship_statuses')))],
         ]);
 
@@ -184,7 +227,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'permission_template' => ['required', Rule::in(array_keys(config('assist.templates')))],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string'],
+            'permissions.*' => ['string', Rule::in($this->permissions->grantablePermissions())],
             'relationship_status' => ['required', Rule::in(array_keys(config('assist.relationship_statuses')))],
         ]);
 
@@ -222,10 +265,10 @@ class AdminController extends Controller
      */
     private function sanitizePermissions(array $permissions): array
     {
-        return array_values(array_filter(
+        return array_values(array_unique(array_filter(
             $permissions,
             fn ($permission) => is_string($permission) && $this->permissions->isGrantable($permission)
-        ));
+        )));
     }
 
     private function adminAudit(Request $request, AssistGrant $grant, string $action, array $metadata = []): void

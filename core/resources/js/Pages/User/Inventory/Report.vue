@@ -226,10 +226,16 @@ const props = defineProps({
   lowStockMenuItems: { type: Array, default: () => [] },
   labels: { type: Object, default: () => ({}) },
   permissions: { type: Object, default: () => ({}) },
+  assistMode: { type: Boolean, default: false },
 });
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => props.assistMode || page.props.value?.assistMode === true);
+const inventoryRoute = (name, params) => routeFn(
+  assistMode.value ? `people.assist.${name}` : name,
+  params,
+);
 const shellRef = ref(null);
 const processing = ref(false);
 
@@ -243,7 +249,7 @@ const statCards = computed(() => [
 ]);
 
 const goMenuItem = (menuId) =>
-  Inertia.get(routeFn('inventory.manageMenuIngredients', { restaurant: props.restaurant.id, menu: menuId }));
+  Inertia.get(inventoryRoute('inventory.manageMenuIngredients', { restaurant: props.restaurant.id, menu: menuId }));
 
 const restockModal = reactive({ open: false, item: null });
 const restockQty = ref(1);
@@ -260,7 +266,7 @@ const submitRestock = () => {
   if (processing.value || !restockModal.item) return;
   processing.value = true;
   Inertia.post(
-    routeFn('inventory.restockIngredient', { restaurant: props.restaurant.id }),
+    inventoryRoute('inventory.restockIngredient', { restaurant: props.restaurant.id }),
     { id: restockModal.item.id, quantity: restockQty.value },
     {
       onSuccess: () => closeRestock(),
@@ -288,7 +294,7 @@ const submitMenuStock = () => {
   if (processing.value || !menuStockModal.item) return;
   processing.value = true;
   Inertia.post(
-    routeFn('inventory.updateMenuStock', { restaurant: props.restaurant.id }),
+    inventoryRoute('inventory.updateMenuStock', { restaurant: props.restaurant.id }),
     { id: menuStockModal.item.id, stock_quantity: menuStockQty.value },
     {
       onSuccess: () => closeMenuStock(),

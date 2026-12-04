@@ -3947,20 +3947,28 @@ class PostController extends Controller
     public function orders(Post $restaurant = null)
     {
         $user = request()->user();
+        $assistRestaurant = request()->attributes->get('assist_restaurant');
+        $assistMode = $assistRestaurant instanceof Post
+            && (!$restaurant || (int) $restaurant->id === (int) $assistRestaurant->id);
 
-        if ($user->isWaiter() && !request()->ajax()) {
+        if (!$assistMode && $user->isWaiter() && !request()->ajax()) {
             return $restaurant
                 ? redirect()->route('garcon.floor', $restaurant->id)
                 : redirect()->route('garcon.floor');
         }
 
-        // Get all accessible restaurants for both owner and accountant
-        $ownerRestaurantIds = Post::where('user_id', $user->id)->pluck('id')->toArray();
-        $accountantRestaurantIds = Post::whereJsonContains('user_ids', $user->id)->pluck('id')->toArray();
-        $restaurantIds = array_merge($ownerRestaurantIds, $accountantRestaurantIds);
+        if ($assistMode) {
+            $restaurant = $assistRestaurant;
+            $accessible_restaurants = collect([$assistRestaurant]);
+        } else {
+            // Get all accessible restaurants for both owner and accountant
+            $ownerRestaurantIds = Post::where('user_id', $user->id)->pluck('id')->toArray();
+            $accountantRestaurantIds = Post::whereJsonContains('user_ids', $user->id)->pluck('id')->toArray();
+            $restaurantIds = array_merge($ownerRestaurantIds, $accountantRestaurantIds);
 
-        // Get all accessible restaurants for dropdown
-        $accessible_restaurants = Post::whereIn('id', $restaurantIds)->get();
+            // Get all accessible restaurants for dropdown
+            $accessible_restaurants = Post::whereIn('id', $restaurantIds)->get();
+        }
 
         if (!$restaurant && !$accessible_restaurants->isEmpty()) {
             $restaurant = $accessible_restaurants->first();
@@ -3975,7 +3983,7 @@ class PostController extends Controller
         $post = $restaurant;
 
         // Check if user has access as owner or accountant
-        $hasAccess = $restaurant->user_id == $user->id ||
+        $hasAccess = $assistMode || $restaurant->user_id == $user->id ||
             (is_array(json_decode($restaurant->user_ids)) && in_array($user->id, json_decode($restaurant->user_ids)));
 
         if ($hasAccess) {
@@ -4000,8 +4008,12 @@ class PostController extends Controller
 
             // ساخت کوئری پایه برای دریافت سفارش‌های فعال (بدون تکمیل‌شده‌ها)
             $completedStatuses = $restaurant->getOrderJourneyCompletedStatusKeys();
+            $orderRelations = ['items.menu', 'items.variant', 'items.itemExtras.extra', 'seatingTable'];
+            if (!$assistMode) {
+                $orderRelations[] = 'payments';
+            }
             $baseQuery = Order::query()
-                ->with(['items.menu', 'items.variant', 'items.itemExtras.extra', 'seatingTable', 'payments'])
+                ->with($orderRelations)
                 ->where('restaurant_id', $restaurant->id)
                 ->whereNot('status', 'unpaid');
 
@@ -4089,8 +4101,10 @@ class PostController extends Controller
                 if (request()->expectsJson()) {
                     return response()->json([
                         'success' => true,
-                        'orders' => $orders->map(function ($order) use ($restaurant, $postOptions) {
-                            return $this->formatOrderForFrontend($order, $restaurant, $postOptions);
+                        'orders' => $orders->map(function ($order) use ($restaurant, $postOptions, $assistMode) {
+                            return $assistMode
+                                ? $this->formatAssistOrderForFrontend($order, $restaurant, $postOptions)
+                                : $this->formatOrderForFrontend($order, $restaurant, $postOptions);
                         })->values()->all(),
                         'waiter_calls' => $pendingWaiterCalls
                             ->map(fn (WaiterCall $call) => $this->formatWaiterCallForFrontend($call))
@@ -4144,7 +4158,7 @@ class PostController extends Controller
                     'id' => $restaurant->id,
                     'title' => $restaurant->title,
                     'slug' => $restaurant->slug,
-                    'address' => $restaurant->address,
+                    'address' => $assistMode ? null : $restaurant->address,
                 ],
                 'accessible_restaurants' => $accessible_restaurants->map(function ($item) {
                     return [
@@ -4159,24 +4173,26 @@ class PostController extends Controller
                     ];
                 })->values()->all(),
                 'selected_category' => $selectedCategory ? $selectedCategory->id : null,
-                'order_journeys' => $restaurant->getOrderJourneyConfig(),
-                'orders' => $orders->map(function ($order) use ($restaurant, $postOptions) {
-                    return $this->formatOrderForFrontend($order, $restaurant, $postOptions);
+                'order_journeys' => $assistMode ? [] : $restaurant->getOrderJourneyConfig(),
+                'orders' => $orders->map(function ($order) use ($restaurant, $postOptions, $assistMode) {
+                    return $assistMode
+                        ? $this->formatAssistOrderForFrontend($order, $restaurant, $postOptions)
+                        : $this->formatOrderForFrontend($order, $restaurant, $postOptions);
                 })->values()->all(),
-                'waiter_calls' => $pendingWaiterCalls
+                'waiter_calls' => $assistMode ? [] : $pendingWaiterCalls
                     ->map(fn (WaiterCall $call) => $this->formatWaiterCallForFrontend($call))
                     ->values()
                     ->all(),
-                'allow_call_waiter' => !empty($postOptions->allow_call_waiter),
-                'allow_seating_control' => !empty($postOptions->allow_seating_control),
-                'seating_tables' => $this->getSeatingTablesForOrderPanel($restaurant),
+                'allow_call_waiter' => !$assistMode && !empty($postOptions->allow_call_waiter),
+                'allow_seating_control' => !$assistMode && !empty($postOptions->allow_seating_control),
+                'seating_tables' => $assistMode ? [] : $this->getSeatingTablesForOrderPanel($restaurant),
                 'postOptions' => [
-                    'currency_sign' => $postOptions->currency_sign ?? config('settings.currency_sign'),
-                    'currency_pos' => $postOptions->currency_pos ?? config('settings.currency_pos'),
-                    'service_fee_rate' => OrderServiceFeeResolver::rateForUser((int) $restaurant->user_id),
+                    'currency_sign' => $assistMode ? '' : ($postOptions->currency_sign ?? config('settings.currency_sign')),
+                    'currency_pos' => $assistMode ? '' : ($postOptions->currency_pos ?? config('settings.currency_pos')),
+                    'service_fee_rate' => $assistMode ? 0 : OrderServiceFeeResolver::rateForUser((int) $restaurant->user_id),
                 ],
-                'menu_items' => $this->getRestaurantMenuItemsForOrderEdit($restaurant),
-                'delivery_charge' => (float) ($postOptions->restaurant_delivery_charge ?? 0),
+                'menu_items' => $assistMode ? [] : $this->getRestaurantMenuItemsForOrderEdit($restaurant),
+                'delivery_charge' => $assistMode ? 0 : (float) ($postOptions->restaurant_delivery_charge ?? 0),
                 'labels' => [
                     'orders' => ___('Orders'),
                     'search' => ___('Search orders'),
@@ -4201,6 +4217,17 @@ class PostController extends Controller
                 'selected_category' => $selectedCategory,
                 'menu_languages' => $menu_languages,
                 'default_menu_language' => $default_menu_language,
+                'assistMode' => $assistMode,
+                'assistContext' => $assistMode ? $this->assistPageContext(request(), $restaurant) : null,
+                'assistCanUpdateStatus' => $assistMode
+                    && app(\App\Services\People\AssistPermissions::class)->grantHas(
+                        request()->attributes->get('assist_grant'),
+                        'assist.orders.status.update'
+                    ),
+                'panelRoutes' => $assistMode ? [
+                    'orders' => route('people.assist.panel.orders', $restaurant->id),
+                    'garcon' => route('people.assist.panel.garcon', $restaurant->id),
+                ] : [],
             ]);
         }
 
@@ -7520,6 +7547,92 @@ class PostController extends Controller
                 : 0,
             'message' => $order->message,
             'invoice_url' => route('venues.orderInvoice', $order->id),
+        ];
+    }
+
+    protected function formatAssistOrderForFrontend(Order $order, Post $restaurant, $postOptions): array
+    {
+        $createdAt = $order->created_at ? Carbon::parse($order->created_at) : now();
+        $statusLabels = [
+            'pending' => 'در انتظار تأیید',
+            'confirmed' => 'تأیید شده',
+            'preparing' => 'در حال آماده‌سازی',
+            'ready' => 'آماده',
+            'completed' => 'تکمیل شده',
+            'cancelled' => 'لغو شده',
+        ];
+        $items = $order->items->map(function ($item) {
+            if (!$item->menu) {
+                return null;
+            }
+
+            return [
+                'id' => $item->id,
+                'quantity' => (int) $item->quantity,
+                'variant_title' => $item->variant_title ?: $item->variant?->name,
+                'menu' => ['name' => $item->menu->name],
+                'extras' => $item->itemExtras
+                    ->filter(fn ($itemExtra) => $itemExtra->extra)
+                    ->map(fn ($itemExtra) => [
+                        'id' => $itemExtra->extra_id,
+                        'title' => $itemExtra->extra->title ?? $itemExtra->extra->name ?? '',
+                    ])->values()->all(),
+            ];
+        })->filter()->values()->all();
+
+        $payload = [
+            'id' => $order->id,
+            'restaurant_id' => $restaurant->id,
+            'type' => $order->type,
+            'type_label' => [
+                'on-table' => 'میز',
+                'takeaway' => 'بیرون‌بر',
+                'delivery' => 'ارسال',
+            ][$order->type] ?? $order->type,
+            'status' => $order->status,
+            'status_label' => $statusLabels[$order->status] ?? $order->status,
+            'table_number' => $order->table_number,
+            'table_id' => $order->table_id,
+            'table_label' => $order->seatingTable?->displayLabel()
+                ?? ($order->table_number !== null ? (string) $order->table_number : null),
+            'created_at' => $createdAt->toIso8601String(),
+            'created_at_formatted' => Jalalian::fromCarbon($createdAt)->format('d M / H:i'),
+            'is_delayed' => $createdAt->diffInMinutes(now()) >= 45,
+            'is_urgent' => false,
+            'is_journey_completed' => $order->isJourneyCompleted(),
+            'search_text' => trim(implode(' ', array_filter([
+                'سفارش '.$order->id,
+                $order->table_number ? 'میز '.$order->table_number : null,
+                $order->type,
+            ]))),
+            'items' => $items,
+            'routes' => [],
+        ];
+
+        $grant = request()->attributes->get('assist_grant');
+        if (app(\App\Services\People\AssistPermissions::class)->grantHas($grant, 'assist.orders.status.update')) {
+            $payload['routes']['status'] = route('people.assist.orders.status', [
+                'restaurant' => $restaurant->id,
+                'order' => $order->id,
+            ]);
+        }
+
+        return $payload;
+    }
+
+    protected function assistPageContext(Request $request, Post $restaurant): array
+    {
+        $session = $request->attributes->get('assist_session');
+        $owner = $request->attributes->get('assist_owner');
+        $grant = $request->attributes->get('assist_grant');
+
+        return [
+            'cafe' => ['id' => $restaurant->id, 'title' => $restaurant->title],
+            'ownerName' => $owner?->name ?? '',
+            'prName' => $request->user()?->name ?? '',
+            'restaurantId' => $restaurant->id,
+            'sessionExpiresAt' => $session?->expires_at?->toIso8601String(),
+            'permissions' => app(\App\Services\People\AssistPermissions::class)->effectivePermissions($grant),
         ];
     }
 

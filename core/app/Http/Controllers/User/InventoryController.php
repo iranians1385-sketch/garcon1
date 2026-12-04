@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssistGrant;
 use App\Models\Ingredient;
 use App\Models\Menu;
 use App\Models\Post;
+use App\Services\People\AssistAccessService;
+use App\Services\People\AssistPermissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -17,6 +20,28 @@ class InventoryController extends Controller
         $user = Auth::user();
         if (!$user) {
             return false;
+        }
+
+        if ($user->isCommunityPartner()) {
+            $assistRestaurant = request()->attributes->get('assist_restaurant');
+            $grant = request()->attributes->get('assist_grant');
+            if (
+                !($assistRestaurant instanceof Post)
+                || (int) $assistRestaurant->id !== (int) $restaurant->id
+                || !($grant instanceof AssistGrant)
+            ) {
+                return false;
+            }
+
+            $requestedPermissions = is_array($permissions) ? $permissions : [$permissions];
+            $viewPermissions = ['inventory.view', 'inventory.report.view'];
+            $managePermissions = ['inventory.manage', 'inventory.ingredients.manage', 'inventory.stock.manage'];
+            $requiresManage = !array_intersect($viewPermissions, $requestedPermissions)
+                && (bool) array_intersect($managePermissions, $requestedPermissions);
+            $assistPermission = $requiresManage ? 'assist.inventory.manage' : 'assist.inventory.view';
+
+            return app(AssistPermissions::class)->grantHas($grant, $assistPermission)
+                || (!$requiresManage && app(AssistPermissions::class)->grantHas($grant, 'assist.inventory.manage'));
         }
 
         $allowedPermissions = array_values(array_unique(array_merge(
@@ -34,6 +59,14 @@ class InventoryController extends Controller
     private function accessibleRestaurants()
     {
         $user = Auth::user();
+
+        if ($user && $user->isCommunityPartner()) {
+            $restaurant = request()->attributes->get('assist_restaurant');
+
+            return $restaurant instanceof Post
+                ? collect([$restaurant->only(['id', 'title', 'slug'])])
+                : collect();
+        }
 
         return Post::where(function ($query) use ($user) {
             $query->where('user_id', $user->id)
@@ -90,10 +123,29 @@ class InventoryController extends Controller
     {
         $user = Auth::user();
 
+        if ($user && $user->isCommunityPartner()) {
+            $grant = request()->attributes->get('assist_grant');
+            $assistPermissions = app(AssistPermissions::class);
+            $canManage = $grant instanceof AssistGrant
+                && $assistPermissions->grantHas($grant, 'assist.inventory.manage');
+            $canView = $canManage || (
+                $grant instanceof AssistGrant
+                && $assistPermissions->grantHas($grant, 'assist.inventory.view')
+            );
+
+            return [
+                'canManageIngredients' => $canManage,
+                'canManageStock' => $canManage,
+                'canViewReport' => $canView,
+                'canDeleteIngredients' => false,
+            ];
+        }
+
         return [
             'canManageIngredients' => $user->hasPermission(['inventory.manage', 'inventory.ingredients.manage']),
             'canManageStock' => $user->hasPermission(['inventory.manage', 'inventory.stock.manage']),
             'canViewReport' => $user->hasPermission(['inventory.manage', 'inventory.report.view']),
+            'canDeleteIngredients' => $user->hasPermission(['inventory.manage', 'inventory.ingredients.manage']),
         ];
     }
 
@@ -122,7 +174,7 @@ class InventoryController extends Controller
             'id' => $item->id,
             'name' => $item->name,
             'description' => $item->description,
-            'price' => $item->price,
+            'price' => Auth::user()?->isCommunityPartner() ? null : $item->price,
             'image_url' => $image,
             'category' => $item->category?->name,
             'track_inventory' => (bool) $item->track_inventory,
@@ -148,6 +200,7 @@ class InventoryController extends Controller
         }
 
         return Inertia::render('User/Inventory/Select', [
+            'assistMode' => false,
             'restaurants' => $restaurants,
             'labels' => $this->labels(),
             'permissions' => $this->permissionsPayload(),
@@ -185,6 +238,8 @@ class InventoryController extends Controller
         $lowMenuCount = $menuItems->where('is_low_stock', true)->count();
 
         return Inertia::render('User/Inventory/Index', [
+            'assistMode' => $this->isAssistMode(),
+            'assistContext' => $this->assistContextProps(),
             'restaurant' => [
                 'id' => $restaurant->id,
                 'title' => $restaurant->title,
@@ -226,6 +281,7 @@ class InventoryController extends Controller
         $ingredient->fill($validated);
         $ingredient->post_id = $restaurant->id;
         $ingredient->save();
+        $this->auditAssistOperation($request, 'assist.inventory.ingredient.created', 'ingredient', (int) $ingredient->id);
 
         return back()->with('success', 'ماده اولیه با موفقیت افزوده شد.');
     }
@@ -256,6 +312,7 @@ class InventoryController extends Controller
 
         $ingredient->fill(collect($validated)->except('id')->all());
         $ingredient->save();
+        $this->auditAssistOperation($request, 'assist.inventory.ingredient.updated', 'ingredient', (int) $ingredient->id);
 
         return back()->with('success', 'ماده اولیه بروزرسانی شد.');
     }
@@ -265,6 +322,8 @@ class InventoryController extends Controller
      */
     public function deleteIngredient(Post $restaurant, Ingredient $ingredient)
     {
+        abort_if(Auth::user()?->isCommunityPartner(), 403);
+
         if (!$this->userCanAccessRestaurant($restaurant, 'inventory.ingredients.manage')) {
             return abort(404);
         }
@@ -303,6 +362,7 @@ class InventoryController extends Controller
         }
 
         $ingredient->addStock($validated['quantity']);
+        $this->auditAssistOperation($request, 'assist.inventory.ingredient.restocked', 'ingredient', (int) $ingredient->id);
 
         return back()->with('success', 'موجودی ماده اولیه شارژ شد.');
     }
@@ -338,6 +398,8 @@ class InventoryController extends Controller
         ])->values();
 
         return Inertia::render('User/Inventory/MenuItem', [
+            'assistMode' => $this->isAssistMode(),
+            'assistContext' => $this->assistContextProps(),
             'restaurant' => [
                 'id' => $restaurant->id,
                 'title' => $restaurant->title,
@@ -346,7 +408,7 @@ class InventoryController extends Controller
                 'id' => $menu->id,
                 'name' => $menu->name,
                 'description' => $menu->description,
-                'price' => $menu->price,
+                'price' => $this->isAssistMode() ? null : $menu->price,
                 'image_url' => $menu->image ? asset('storage/menu/' . $menu->image) : null,
                 'category' => $menu->category?->name,
                 'track_inventory' => (bool) $menu->track_inventory,
@@ -385,6 +447,19 @@ class InventoryController extends Controller
             'restock_alert_quantity' => 'required|integer|min:0',
         ]);
 
+        $ingredientIds = array_values(array_unique(array_map(
+            'intval',
+            $validated['ingredient_ids'] ?? []
+        )));
+        if ($ingredientIds) {
+            $ownedIngredientIds = $restaurant->ingredients()
+                ->whereIn('id', $ingredientIds)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+            abort_unless(count($ownedIngredientIds) === count($ingredientIds), 404);
+        }
+
         $menu->track_inventory = !empty($validated['track_inventory']) ? 1 : 0;
         $menu->stock_quantity = $validated['stock_quantity'];
         $menu->disable_when_out_of_stock = !empty($validated['disable_when_out_of_stock']) ? 1 : 0;
@@ -393,7 +468,6 @@ class InventoryController extends Controller
 
         if ($menu->track_inventory) {
             $syncData = [];
-            $ingredientIds = $validated['ingredient_ids'] ?? [];
             $quantities = $validated['quantities'] ?? [];
 
             foreach ($ingredientIds as $key => $ingredientId) {
@@ -407,9 +481,13 @@ class InventoryController extends Controller
 
             $menu->ingredients()->sync($syncData);
         }
+        $this->auditAssistOperation($request, 'assist.inventory.menu.ingredients.updated', 'menu', (int) $menu->id);
 
-        return redirect()
-            ->route('inventory.index', $restaurant->id)
+        $redirect = Auth::user()?->isCommunityPartner()
+            ? redirect()->route('people.assist.inventory.index', ['restaurant' => $restaurant->id])
+            : redirect()->route('inventory.index', $restaurant->id);
+
+        return $redirect
             ->with('success', 'تنظیمات موجودی محصول ذخیره شد.');
     }
 
@@ -438,6 +516,7 @@ class InventoryController extends Controller
         } elseif ($validated['stock_quantity'] < $menu->stock_quantity) {
             $menu->reduceInventory($menu->stock_quantity - $validated['stock_quantity']);
         }
+        $this->auditAssistOperation($request, 'assist.inventory.menu.stock.updated', 'menu', (int) $menu->id);
 
         return back()->with('success', 'موجودی محصول بروزرسانی شد.');
     }
@@ -467,6 +546,8 @@ class InventoryController extends Controller
             ->map(fn (Menu $item) => $this->mapMenuItem($item));
 
         return Inertia::render('User/Inventory/Report', [
+            'assistMode' => $this->isAssistMode(),
+            'assistContext' => $this->assistContextProps(),
             'restaurant' => [
                 'id' => $restaurant->id,
                 'title' => $restaurant->title,
@@ -482,5 +563,53 @@ class InventoryController extends Controller
             'labels' => $this->labels(),
             'permissions' => $this->permissionsPayload(),
         ]);
+    }
+
+    private function isAssistMode(): bool
+    {
+        return Auth::user()?->isCommunityPartner() === true
+            && request()->attributes->get('assist_restaurant') instanceof Post;
+    }
+
+    private function auditAssistOperation(Request $request, string $action, string $entityType, int $entityId): void
+    {
+        if (!$this->isAssistMode()) {
+            return;
+        }
+
+        app(AssistAccessService::class)->audit(
+            $request,
+            $request->attributes->get('assist_session'),
+            $request->attributes->get('assist_grant'),
+            $action,
+            'assist.inventory.manage',
+            [],
+            $entityType,
+            $entityId
+        );
+    }
+
+    private function assistContextProps(): ?array
+    {
+        if (!$this->isAssistMode()) {
+            return null;
+        }
+
+        $request = request();
+        $restaurant = $request->attributes->get('assist_restaurant');
+        $owner = $request->attributes->get('assist_owner');
+        $session = $request->attributes->get('assist_session');
+        $grant = $request->attributes->get('assist_grant');
+
+        return [
+            'cafe' => ['id' => $restaurant->id, 'title' => $restaurant->title],
+            'ownerName' => $owner?->name ?? '',
+            'prName' => $request->user()->name ?? '',
+            'restaurantId' => $restaurant->id,
+            'sessionExpiresAt' => $session?->expires_at?->toIso8601String(),
+            'permissions' => $grant instanceof AssistGrant
+                ? app(AssistPermissions::class)->effectivePermissions($grant)
+                : [],
+        ];
     }
 }

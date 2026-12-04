@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Starts/ends Assist sessions and writes the audit trail.
  *
- * The Community Partner always stays authenticated as themselves; a session
- * only records "this PR is helping this café under this grant". There is no
- * impersonation and no owner approval step — access comes from the grant
- * issued by Garcon management and can be revoked instantly.
+ * The Community Partner remains the authenticated actor. The café owner is
+ * only a separately resolved target context; requests never authenticate as
+ * the owner. Open-access grants are created on first entry and can still be
+ * revoked by Garcon management.
  */
 class AssistAccessService
 {
@@ -28,8 +28,8 @@ class AssistAccessService
 
     public function startSession(Request $request, User $user, Post $restaurant): AssistSession
     {
-        $grant = $this->permissions->activeGrantFor($user, $restaurant);
-        abort_unless($grant !== null, 403, 'برای این کافه دسترسی Assist فعال نداری.');
+        $grant = $this->permissions->openAccessGrantFor($user, $restaurant);
+        abort_unless($grant !== null, 403, 'برای این مجموعه دسترسی Assist فعال نداری.');
 
         return DB::transaction(function () use ($request, $user, $restaurant, $grant) {
             $existing = $this->currentSession($request, $user, $restaurant);
@@ -42,7 +42,7 @@ class AssistAccessService
                 'pr_user_id' => $user->id,
                 'restaurant_id' => $restaurant->id,
                 'started_at' => now(),
-                'expires_at' => now()->addMinutes((int) config('assist.session_ttl_minutes', 240)),
+                'expires_at' => now()->addMinutes(min(60, max(5, (int) config('assist.session_ttl_minutes', 60)))),
                 'ip_address' => $request->ip(),
                 'user_agent' => substr((string) $request->userAgent(), 0, 512),
             ]);
@@ -70,6 +70,34 @@ class AssistAccessService
             || (int) $session->pr_user_id !== (int) $user->id
             || (int) $session->restaurant_id !== (int) $restaurant->id
             || !$session->isActive()) {
+            $request->session()->forget(self::SESSION_KEY);
+            return null;
+        }
+
+        return $session;
+    }
+
+    public function currentSessionForActor(Request $request, User $user): ?AssistSession
+    {
+        $sessionId = $request->session()->get(self::SESSION_KEY);
+        if (!$sessionId) {
+            return null;
+        }
+
+        $session = AssistSession::query()
+            ->with(['grant', 'restaurant.user:id,name'])
+            ->find($sessionId);
+        $grant = $session?->grant;
+        $restaurant = $session?->restaurant;
+
+        if (!$session
+            || (int) $session->pr_user_id !== (int) $user->id
+            || !$session->isActive()
+            || !$grant
+            || (int) $grant->pr_user_id !== (int) $user->id
+            || (int) $grant->restaurant_id !== (int) $session->restaurant_id
+            || !$restaurant
+            || !$restaurant->user) {
             $request->session()->forget(self::SESSION_KEY);
             return null;
         }

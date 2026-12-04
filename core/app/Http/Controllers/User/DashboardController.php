@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\People\AssistController;
 use App\Models\PostView;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -34,6 +35,10 @@ class DashboardController extends Controller
     {
 
         $user = request()->user();
+
+        if ($user->isCommunityPartner()) {
+            return app(AssistController::class)->dashboard(request());
+        }
 
         if ($user->isWaiter()) {
             return redirect()->route('garcon.floor');

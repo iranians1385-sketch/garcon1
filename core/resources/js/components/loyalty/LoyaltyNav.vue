@@ -77,6 +77,7 @@ const props = defineProps({
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => page.props.value?.assistMode === true);
 const scrollerRef = ref(null);
 const indicator = ref({ x: 0, y: 0, width: 0, height: 0, ready: false });
 const isScrollable = ref(false);
@@ -93,16 +94,31 @@ const drag = {
   startScroll: 0,
 };
 
-const items = computed(() => [
-  { name: 'loyalty.dashboard', label: props.labels.dashboard || 'داشبورد', icon: 'bx bx-trophy', match: '/loyalty' },
-  { name: 'loyalty.customers', label: props.labels.customers || 'مشتریان', icon: 'bx bx-user', match: '/loyalty/customers' },
-  { name: 'loyalty.settings', label: props.labels.settings || 'تنظیمات', icon: 'bx bx-cog', match: '/loyalty/settings' },
-  { name: 'loyalty.coupons', label: props.labels.coupons || 'کدهای تخفیف', icon: 'bx bx-purchase-tag', match: '/loyalty/coupons' },
-  { name: 'loyalty.campaigns', label: props.labels.campaigns || 'کمپین‌ها', icon: 'bx bx-megaphone', match: '/loyalty/campaigns' },
-  { name: 'loyalty.sms', label: props.labels.sms || 'پیامک', icon: 'bx bx-message-detail', match: '/loyalty/sms' },
-]);
+const items = computed(() => {
+  const safeItems = [
+    { name: 'loyalty.dashboard', label: props.labels.dashboard || 'داشبورد', icon: 'bx bx-trophy', match: '/loyalty' },
+    { name: 'loyalty.customers', label: props.labels.customers || 'مشتریان', icon: 'bx bx-user', match: '/loyalty/customers' },
+  ];
+
+  if (assistMode.value) return safeItems;
+
+  return [
+    ...safeItems,
+    { name: 'loyalty.settings', label: props.labels.settings || 'تنظیمات', icon: 'bx bx-cog', match: '/loyalty/settings' },
+    { name: 'loyalty.coupons', label: props.labels.coupons || 'کدهای تخفیف', icon: 'bx bx-purchase-tag', match: '/loyalty/coupons' },
+    { name: 'loyalty.campaigns', label: props.labels.campaigns || 'کمپین‌ها', icon: 'bx bx-megaphone', match: '/loyalty/campaigns' },
+    { name: 'loyalty.sms', label: props.labels.sms || 'پیامک', icon: 'bx bx-message-detail', match: '/loyalty/sms' },
+  ];
+});
 
 const itemHref = (item) => {
+  if (assistMode.value) {
+    const routeName = item.name === 'loyalty.dashboard'
+      ? 'people.assist.loyalty.dashboard'
+      : 'people.assist.loyalty.customers';
+    return routeFn(routeName, { restaurant: props.restaurantId });
+  }
+
   const params = props.restaurantId ? { restaurant_id: props.restaurantId } : {};
   const href = routeFn(item.name, params);
   if (props.restaurantId && !String(href).includes('restaurant_id=')) {

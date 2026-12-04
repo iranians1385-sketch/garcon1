@@ -7,7 +7,7 @@
         <h1>{{ labels.title }}</h1>
         <p class="subtitle">{{ labels.subtitle }}</p>
       </div>
-      <div class="hero-actions">
+      <div v-if="!assistMode" class="hero-actions">
         <UiButton type="button" @click="goToCreate">
           <i class="bx bx-user-plus"></i>
           <span>{{ labels.createAccount }}</span>
@@ -21,7 +21,12 @@
       :roles-count="rolesCount"
       :staff-href="route('accountants.index')"
       :roles-href="route('roles.index')"
+      :assist-mode="assistMode"
     />
+
+    <UiCard v-if="assistRoleNotice" class="toolbar-card">
+      <p>{{ assistRoleNotice }}</p>
+    </UiCard>
 
     <UiCard v-if="accounts.length" class="toolbar-card">
       <div class="toolbar">
@@ -52,7 +57,7 @@
           <thead>
             <tr>
               <th>{{ labels.name }}</th>
-              <th>{{ labels.phoneNumber }}</th>
+              <th v-if="!assistMode">{{ labels.phoneNumber }}</th>
               <th>{{ labels.permission }}</th>
               <th>{{ labels.restaurants }}</th>
               <th>{{ labels.actions }}</th>
@@ -65,15 +70,27 @@
                   <span class="user-avatar">{{ initials(account.name) }}</span>
                   <div>
                     <strong>{{ account.name }}</strong>
-                    <small class="username">@{{ account.username }}</small>
+                    <small v-if="!assistMode" class="username">@{{ account.username }}</small>
                   </div>
                 </div>
               </td>
-              <td :data-label="labels.phoneNumber" class="mono phone-cell">{{ account.phone_number || '—' }}</td>
+              <td v-if="!assistMode" :data-label="labels.phoneNumber" class="mono phone-cell">{{ account.phone_number || '—' }}</td>
               <td :data-label="labels.permission">
                 <span :class="['permission-chip', roleChipClass(account)]">
                   {{ account.role_name || permissionLabel(account.permission) }}
                 </span>
+                <select
+                  v-if="assistMode"
+                  v-model="selectedRoleByUser[account.id]"
+                  class="assist-role-select"
+                  :disabled="!availableRoles.length || processingRoleId === account.id"
+                  aria-label="انتخاب نقش عملیاتی"
+                >
+                  <option value="">انتخاب نقش امن</option>
+                  <option v-for="role in availableRoles" :key="role.id" :value="String(role.id)">
+                    {{ role.display_name }}
+                  </option>
+                </select>
               </td>
               <td :data-label="labels.restaurants">
                 <div v-if="account.restaurants?.length" class="restaurant-tags">
@@ -84,7 +101,17 @@
                 <span v-else class="muted">{{ labels.noRestaurants }}</span>
               </td>
               <td :data-label="labels.actions">
-                <div class="row-actions">
+                <div v-if="assistMode" class="row-actions">
+                  <UiButton
+                    type="button"
+                    :disabled="!selectedRoleByUser[account.id] || processingRoleId === account.id"
+                    @click="saveAssistRole(account.id)"
+                  >
+                    <i class="bx bx-shield-quarter"></i>
+                    <span>ثبت نقش</span>
+                  </UiButton>
+                </div>
+                <div v-else class="row-actions">
                   <UiButton type="button" ghost class="edit-button" @click="goToEdit(account.id)">
                     <i class="bx bx-edit"></i>
                   </UiButton>
@@ -107,13 +134,15 @@
       <div v-else class="empty-state">
         <i class="bx bx-group"></i>
         <p>{{ labels.noData }}</p>
-        <UiButton type="button" @click="goToCreate">
+        <UiButton v-if="!assistMode" type="button" @click="goToCreate">
           {{ labels.createFirst }}
         </UiButton>
+        <p v-else>افزودن یا حذف حساب کارکنان در حالت همراهی در دسترس نیست.</p>
       </div>
     </UiCard>
 
     <UiConfirmModal
+      v-if="!assistMode"
       v-model="confirmState.open"
       :title="labels.confirmDeleteTitle"
       :message="labels.confirmDeleteMessage"
@@ -126,7 +155,7 @@
 </template>
 
 <script>
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { Inertia } from '@inertiajs/inertia';
 import { usePage } from '@inertiajs/inertia-vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
@@ -161,9 +190,21 @@ export default {
     const accounts = computed(() => props.value.accounts || []);
     const availableRoles = computed(() => props.value.roles || []);
     const rolesCount = computed(() => props.value.rolesCount ?? availableRoles.value.length);
+    const assistMode = computed(() => props.value.assistMode === true);
+    const assistRoleNotice = computed(() => props.value.assistRoleNotice || '');
+    const restaurantId = computed(() => props.value.restaurantId || props.value.assistContext?.restaurantId);
 
     const searchQuery = ref('');
     const roleFilter = ref('');
+    const selectedRoleByUser = reactive({});
+    const processingRoleId = ref(null);
+
+    watch(accounts, (items) => {
+      Object.keys(selectedRoleByUser).forEach((id) => delete selectedRoleByUser[id]);
+      items.forEach((account) => {
+        selectedRoleByUser[account.id] = account.role_id ? String(account.role_id) : '';
+      });
+    }, { immediate: true });
 
     const labels = {
       title: 'مدیریت دسترسی',
@@ -236,6 +277,20 @@ export default {
 
     const goToCreate = () => visitOrToast(route('accountants.create'), 'مسیر ایجاد حساب در دسترس نیست.');
     const goToEdit = (id) => visitOrToast(route('accountants.edit', id), 'مسیر ویرایش حساب در دسترس نیست.');
+    const saveAssistRole = (id) => {
+      if (!assistMode.value || !restaurantId.value || !selectedRoleByUser[id] || processingRoleId.value) return;
+      processingRoleId.value = id;
+      Inertia.put(
+        route('people.assist.access.role.update', { restaurant: restaurantId.value, user: id }),
+        { role_id: Number(selectedRoleByUser[id]) },
+        {
+          preserveScroll: true,
+          onSuccess: () => showToast('success', 'نقش عملیاتی بروزرسانی شد.'),
+          onError: (errors) => showToast('error', firstFormError(errors) || 'بروزرسانی نقش انجام نشد.'),
+          onFinish: () => { processingRoleId.value = null; },
+        },
+      );
+    };
 
     const reloadPage = () => {
       Inertia.reload({ preserveScroll: true, preserveState: true });
@@ -247,6 +302,7 @@ export default {
     };
 
     const openDeleteModal = (accountId) => {
+      if (assistMode.value) return;
       confirmState.open = true;
       confirmState.accountId = accountId;
     };
@@ -270,9 +326,13 @@ export default {
       accounts,
       availableRoles,
       rolesCount,
+      assistMode,
+      assistRoleNotice,
       filteredAccounts,
       searchQuery,
       roleFilter,
+      selectedRoleByUser,
+      processingRoleId,
       confirmState,
       toasts,
       closeToast,
@@ -282,6 +342,7 @@ export default {
       initials,
       goToCreate,
       goToEdit,
+      saveAssistRole,
       reloadPage,
       clearFilters,
       openDeleteModal,
@@ -456,6 +517,24 @@ export default {
   padding: 0.25rem 0.65rem;
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.assist-role-select {
+  display: block;
+  width: 100%;
+  min-width: 150px;
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--panel-border, #dbe5f2);
+  border-radius: 9px;
+  background: var(--panel-bg, #fff);
+  color: var(--text-main, #0f172a);
+  font: inherit;
+}
+
+.assist-role-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .chip-accountant {

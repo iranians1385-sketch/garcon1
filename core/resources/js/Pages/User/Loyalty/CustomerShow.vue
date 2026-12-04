@@ -18,7 +18,24 @@
     <div class="customer-grid">
       <UiCard class="loyalty-section-card">
         <h3>پروفایل</h3>
-        <form class="profile-form" @submit.prevent="saveProfile">
+        <div v-if="assistMode" class="profile-form">
+          <div class="loyalty-field">
+            <label>هویت عضو</label>
+            <UiInput :model-value="customer.name" disabled />
+          </div>
+          <div class="loyalty-field">
+            <label>موبایل</label>
+            <UiInput :model-value="customer.phone" disabled dir="ltr" />
+          </div>
+          <div class="loyalty-field">
+            <label>سطح عضویت</label>
+            <UiInput :model-value="customer.tier?.name || '—'" disabled />
+          </div>
+          <p class="loyalty-hint">
+            امتیاز قابل خرج: {{ formatNumber(customer.points_balance) }} | امتیاز تجمعی: {{ formatNumber(customer.lifetime_points || 0) }}
+          </p>
+        </div>
+        <form v-else class="profile-form" @submit.prevent="saveProfile">
           <div class="loyalty-field">
             <label>نام</label>
             <UiInput v-model="profile.name" />
@@ -58,7 +75,7 @@
         </form>
       </UiCard>
 
-      <UiCard class="loyalty-section-card">
+      <UiCard v-if="!assistMode" class="loyalty-section-card">
         <h3>تنظیم دستی امتیاز</h3>
         <form class="profile-form" @submit.prevent="adjustPoints">
           <div class="loyalty-field">
@@ -86,7 +103,7 @@
               <th>نوع</th>
               <th>دلیل</th>
               <th>امتیاز</th>
-              <th>یادداشت</th>
+              <th v-if="!assistMode">یادداشت</th>
             </tr>
           </thead>
           <tbody>
@@ -101,7 +118,7 @@
               >
                 {{ formatNumber(row.points) }}
               </td>
-              <td data-label="یادداشت">{{ row.note || '—' }}</td>
+              <td v-if="!assistMode" data-label="یادداشت">{{ row.note || '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -120,7 +137,7 @@ export default { layout: AppLayout };
 </script>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/inertia-vue3';
 import { Inertia } from '@inertiajs/inertia';
 import { useAppRoute } from '../../../composables/useAppRoute';
@@ -132,6 +149,7 @@ import UiInput from '../../../components/ui/UiInput.vue';
 import UiSelect from '../../../components/ui/UiSelect.vue';
 
 const props = defineProps({
+  assistMode: { type: Boolean, default: false },
   restaurants: Array,
   restaurantId: [Number, String],
   customer: Object,
@@ -142,6 +160,7 @@ const props = defineProps({
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => props.assistMode || page.props.value?.assistMode === true);
 const shellRef = ref(null);
 const processingProfile = ref(false);
 const processingPoints = ref(false);
@@ -159,7 +178,9 @@ const pointsForm = reactive({
 });
 
 const formatNumber = (n) => new Intl.NumberFormat('fa-IR').format(n || 0);
-const backUrl = routeFn('loyalty.customers', { restaurant_id: props.restaurantId });
+const backUrl = assistMode.value
+  ? routeFn('people.assist.loyalty.customers', { restaurant: props.restaurantId })
+  : routeFn('loyalty.customers', { restaurant_id: props.restaurantId });
 const toast = (type, message) => shellRef.value?.showToast?.(type, message);
 
 const saveProfile = () => {

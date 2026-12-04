@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Community Partners never enter the café-owner panel. Their only way into
- * a café workspace is Garcon Assist, under a grant and an audit trail.
+ * Community Partners may use only the explicit Assist dashboard/workspace.
+ * All regular owner routes stop here and return the user to the safe panel.
  */
 class EnsureNotCommunityPartner
 {
@@ -17,7 +17,13 @@ class EnsureNotCommunityPartner
         $user = $request->user();
 
         if ($user && $user->isCommunityPartner()) {
-            return redirect()->route('people.home');
+            if ($request->expectsJson()) {
+                abort(403, 'برای این بخش دسترسی همراهی فعال نیست.');
+            }
+
+            quick_alert_error('برای این بخش دسترسی همراهی نداری؛ اطلاعات حساس محافظت شده‌اند.');
+
+            return redirect()->route('dashboard');
         }
 
         return $next($request);

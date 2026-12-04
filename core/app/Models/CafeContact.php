@@ -29,7 +29,7 @@ class CafeContact extends Model
         return [
             'owner' => 'مالک',
             'manager' => 'مدیر',
-            'staff' => 'همکار کافه',
+            'staff' => 'همکار مجموعه',
             'other' => 'سایر',
         ][$this->role] ?? 'سایر';
     }

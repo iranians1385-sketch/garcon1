@@ -115,7 +115,7 @@
                       <i class="bx bx-edit"></i>
                     </UiButton>
                     <UiButton
-                      v-if="permissions.canManageIngredients"
+                      v-if="permissions.canManageIngredients && permissions.canDeleteIngredients !== false"
                       type="button"
                       ghost
                       title="حذف"
@@ -326,6 +326,7 @@
         </UiCard>
     </UiModalOverlay>
     <UiConfirmModal
+      v-if="permissions.canDeleteIngredients !== false"
       v-model="confirm.open"
       :title="labels.confirmDeleteTitle"
       :message="labels.confirmDeleteMessage"
@@ -365,10 +366,16 @@ const props = defineProps({
   units: { type: Array, default: () => ['عدد'] },
   labels: { type: Object, default: () => ({}) },
   permissions: { type: Object, default: () => ({}) },
+  assistMode: { type: Boolean, default: false },
 });
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => props.assistMode || page.props.value?.assistMode === true);
+const inventoryRoute = (name, params) => routeFn(
+  assistMode.value ? `people.assist.${name}` : name,
+  params,
+);
 const shellRef = ref(null);
 const processing = ref(false);
 const activeTab = ref('ingredients');
@@ -431,9 +438,15 @@ const menuStatusLabel = (item) => {
   return props.labels.inStock || 'موجود';
 };
 
-const goMenu = () => Inertia.get(routeFn('venues.menu', { restaurant: props.restaurant.id }));
+const goMenu = () => {
+  if (assistMode.value) {
+    const url = `${routeFn('people.assist.workspace', { restaurant: props.restaurant.id })}?section=menu`;
+    return Inertia.get(url);
+  }
+  return Inertia.get(routeFn('venues.menu', { restaurant: props.restaurant.id }));
+};
 const goMenuItem = (menuId) =>
-  Inertia.get(routeFn('inventory.manageMenuIngredients', { restaurant: props.restaurant.id, menu: menuId }));
+  Inertia.get(inventoryRoute('inventory.manageMenuIngredients', { restaurant: props.restaurant.id, menu: menuId }));
 
 const ingredientModal = reactive({ open: false, editing: false });
 const ingredientForm = reactive({
@@ -481,13 +494,13 @@ const submitIngredient = () => {
 
   if (ingredientModal.editing) {
     Inertia.put(
-      routeFn('inventory.updateIngredient', { restaurant: props.restaurant.id }),
+      inventoryRoute('inventory.updateIngredient', { restaurant: props.restaurant.id }),
       { ...payload, id: ingredientForm.id },
       options,
     );
   } else {
     Inertia.post(
-      routeFn('inventory.addIngredient', { restaurant: props.restaurant.id }),
+      inventoryRoute('inventory.addIngredient', { restaurant: props.restaurant.id }),
       payload,
       options,
     );
@@ -512,7 +525,7 @@ const submitRestock = () => {
   if (processing.value || !restockModal.item) return;
   processing.value = true;
   Inertia.post(
-    routeFn('inventory.restockIngredient', { restaurant: props.restaurant.id }),
+    inventoryRoute('inventory.restockIngredient', { restaurant: props.restaurant.id }),
     { id: restockModal.item.id, quantity: restockForm.quantity },
     {
       onSuccess: () => closeRestockModal(),
@@ -545,7 +558,7 @@ const submitMenuStock = () => {
   if (processing.value || !menuStockModal.item) return;
   processing.value = true;
   Inertia.post(
-    routeFn('inventory.updateMenuStock', { restaurant: props.restaurant.id }),
+    inventoryRoute('inventory.updateMenuStock', { restaurant: props.restaurant.id }),
     { id: menuStockModal.item.id, stock_quantity: menuStockForm.stock_quantity },
     {
       onSuccess: () => closeMenuStockModal(),
@@ -564,6 +577,7 @@ const openDelete = (item) => {
 };
 
 const confirmDelete = () => {
+  if (assistMode.value) return;
   if (!confirm.item) return;
   const id = confirm.item.id;
   confirm.item = null;

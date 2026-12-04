@@ -20,7 +20,7 @@
           <p v-if="menu.description">{{ menu.description }}</p>
           <div class="menu-info__meta">
             <span v-if="menu.category"><i class="bx bx-category"></i> {{ menu.category }}</span>
-            <span class="inventory-mono"><i class="bx bx-money"></i> {{ formatNumber(menu.price) }}</span>
+            <span v-if="!assistMode" class="inventory-mono"><i class="bx bx-money"></i> {{ formatNumber(menu.price) }}</span>
           </div>
         </div>
       </div>
@@ -145,7 +145,7 @@ export default { layout: AppLayout };
 </script>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { Inertia } from '@inertiajs/inertia';
 import { usePage } from '@inertiajs/inertia-vue3';
 import { useAppRoute } from '../../../composables/useAppRoute';
@@ -163,10 +163,16 @@ const props = defineProps({
   linkedIngredients: { type: Array, default: () => [] },
   labels: { type: Object, default: () => ({}) },
   permissions: { type: Object, default: () => ({}) },
+  assistMode: { type: Boolean, default: false },
 });
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => props.assistMode || page.props.value?.assistMode === true);
+const inventoryRoute = (name, params) => routeFn(
+  assistMode.value ? `people.assist.${name}` : name,
+  params,
+);
 const shellRef = ref(null);
 const processing = ref(false);
 
@@ -213,7 +219,7 @@ const removeRow = (index) => {
   rows.value.splice(index, 1);
 };
 
-const goBack = () => Inertia.get(routeFn('inventory.index', { restaurant: props.restaurant.id }));
+const goBack = () => Inertia.get(inventoryRoute('inventory.index', { restaurant: props.restaurant.id }));
 
 const submit = () => {
   if (processing.value) return;
@@ -231,7 +237,7 @@ const submit = () => {
   }
 
   Inertia.post(
-    routeFn('inventory.updateMenuIngredients', {
+    inventoryRoute('inventory.updateMenuIngredients', {
       restaurant: props.restaurant.id,
       menu: props.menu.id,
     }),

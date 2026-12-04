@@ -14,6 +14,14 @@ use Validator;
 
 class AccountantController extends Controller
 {
+    private const ASSIST_ROLE_PERMISSION_ALLOWLIST = [
+        'menu.view',
+        'inventory.view',
+        'inventory.ingredients.manage',
+        'inventory.stock.manage',
+        'inventory.report.view',
+    ];
+
     public function __construct()
     {
         $this->activeTheme = active_theme();
@@ -157,6 +165,158 @@ class AccountantController extends Controller
             ]),
             'rolesCount' => $roles->count(),
         ]);
+    }
+
+    public function assistIndex(Request $request, Post $restaurant)
+    {
+        $this->assertAssistStaffScope($request, $restaurant);
+
+        $safeRoles = $this->assistAssignableRoles($restaurant);
+        $safeRoleIds = $safeRoles->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $staffIds = collect(json_decode($restaurant->user_ids ?? '[]', true) ?: [])
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $accounts = User::query()
+            ->whereIn('id', $staffIds)
+            ->where('permission', '!=', 'owner')
+            ->where('user_type', 'user')
+            ->with('roles')
+            ->orderBy('name')
+            ->get()
+            ->reject(fn (User $account) => $account->isCommunityPartner())
+            ->filter(fn (User $account) => $this->isAssignedOnlyToRestaurant($account, $restaurant))
+            ->map(function (User $account) use ($safeRoleIds, $restaurant) {
+                $role = $account->roles->first();
+
+                return [
+                    'id' => $account->id,
+                    'name' => $account->name,
+                    'permission' => $account->permission,
+                    'role_id' => $role && in_array((int) $role->id, $safeRoleIds, true)
+                        ? (int) $role->id
+                        : null,
+                    'role_name' => $account->primaryRoleLabel(),
+                    'is_system_role' => (bool) $role?->is_system,
+                    'restaurants' => [$restaurant->title],
+                ];
+            })
+            ->values();
+
+        return Inertia::render('User/Accountants', [
+            'assistMode' => true,
+            'assistRoleManagement' => true,
+            'assistContext' => [
+                'cafe' => ['id' => $restaurant->id, 'title' => $restaurant->title],
+                'ownerName' => $request->attributes->get('assist_owner')?->name ?? '',
+                'prName' => $request->user()->name ?? '',
+                'restaurantId' => $restaurant->id,
+                'sessionExpiresAt' => $request->attributes->get('assist_session')?->expires_at?->toIso8601String(),
+                'permissions' => app(\App\Services\People\AssistPermissions::class)
+                    ->effectivePermissions($request->attributes->get('assist_grant')),
+            ],
+            'assistRoleNotice' => $safeRoles->isEmpty()
+                ? 'برای انتساب دسترسی، مالک باید ابتدا یک نقش عملیاتیِ محدود و بدون مجوز حساس تعریف کند.'
+                : null,
+            'restaurantId' => $restaurant->id,
+            'accounts' => $accounts,
+            'roles' => $safeRoles->map(fn (BusinessRole $role) => [
+                'id' => $role->id,
+                'display_name' => $role->displayName(),
+            ])->values(),
+            'rolesCount' => $safeRoles->count(),
+        ]);
+    }
+
+    public function assistUpdateRole(Request $request, Post $restaurant, User $user)
+    {
+        $this->assertAssistStaffScope($request, $restaurant);
+        abort_unless(
+            (int) $user->id !== (int) $request->user()->id
+                && $user->permission !== 'owner'
+                && !$user->isCommunityPartner()
+                && $this->isAssignedOnlyToRestaurant($user, $restaurant),
+            404
+        );
+
+        $data = $request->validate([
+            'role_id' => ['required', 'integer'],
+        ]);
+
+        $role = $this->assistAssignableRoles($restaurant)
+            ->firstWhere('id', (int) $data['role_id']);
+        abort_unless($role instanceof BusinessRole, 403, 'این نقش دسترسی عملیاتی امن ندارد.');
+
+        $user->syncRoles([$role]);
+        $user->permission = 'custom';
+        $user->save();
+
+        $grant = $request->attributes->get('assist_grant');
+        $session = $request->attributes->get('assist_session');
+        app(\App\Services\People\AssistAccessService::class)->audit(
+            $request,
+            $session,
+            $grant,
+            'assist.staff.role.updated',
+            'assist.access.roles.manage.limited',
+            ['role_id' => (int) $role->id],
+            'user',
+            (int) $user->id
+        );
+
+        return redirect()
+            ->route('people.assist.access.index', ['restaurant' => $restaurant->id])
+            ->with('success', 'دسترسی عملیاتی کارمند بروزرسانی شد.');
+    }
+
+    private function assertAssistStaffScope(Request $request, Post $restaurant): void
+    {
+        $assistRestaurant = $request->attributes->get('assist_restaurant');
+        $grant = $request->attributes->get('assist_grant');
+
+        abort_unless(
+            $request->user()
+                && $request->user()->isCommunityPartner()
+                && $assistRestaurant instanceof Post
+                && (int) $assistRestaurant->id === (int) $restaurant->id
+                && $grant instanceof \App\Models\AssistGrant
+                && app(\App\Services\People\AssistPermissions::class)
+                    ->grantHas($grant, 'assist.access.roles.manage.limited'),
+            403
+        );
+    }
+
+    private function assistAssignableRoles(Post $restaurant)
+    {
+        if (!$restaurant->user_id) {
+            return collect();
+        }
+
+        return BusinessRole::query()
+            ->with('permissions')
+            ->forBusinessOwner((int) $restaurant->user_id)
+            ->where('name', '!=', 'owner')
+            ->get()
+            ->filter(function (BusinessRole $role) {
+                $permissions = $role->permissions->pluck('name')->all();
+
+                return $permissions
+                    && empty(array_diff($permissions, self::ASSIST_ROLE_PERMISSION_ALLOWLIST));
+            })
+            ->values();
+    }
+
+    private function isAssignedOnlyToRestaurant(User $user, Post $restaurant): bool
+    {
+        $assignedIds = Post::query()
+            ->whereJsonContains('user_ids', $user->id)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return count($assignedIds) === 1 && $assignedIds[0] === (int) $restaurant->id;
     }
 
     public function create()

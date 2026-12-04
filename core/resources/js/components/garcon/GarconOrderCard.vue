@@ -10,7 +10,7 @@
         <div v-if="order.status_label" class="status">{{ order.status_label }}</div>
       </div>
 
-      <div class="amount" aria-label="مبلغ سفارش">
+      <div v-if="!assistMode" class="amount" aria-label="مبلغ سفارش">
         <strong>{{ order.price_formatted || order.order_amount_formatted || '—' }}</strong>
         <small v-if="elapsed">{{ elapsed }}</small>
       </div>
@@ -18,11 +18,11 @@
 
     <div class="actions" @click.stop>
       <div class="row mid">
-        <button type="button" class="action" @click="$emit('edit', order)">
+        <button v-if="!assistMode" type="button" class="action" @click="$emit('edit', order)">
           <i class="bx bx-edit-alt"></i>
           <span>ویرایش</span>
         </button>
-        <button type="button" class="action danger" @click="$emit('cancel', order)">
+        <button v-if="!assistMode" type="button" class="action danger" @click="$emit('cancel', order)">
           <i class="bx bx-x"></i>
           <span>لغو</span>
         </button>
@@ -41,6 +41,7 @@ import { computed } from 'vue';
 const props = defineProps({
   order: { type: Object, required: true },
   elapsed: { type: String, default: '' },
+  assistMode: { type: Boolean, default: false },
 });
 
 defineEmits(['open', 'edit', 'cancel']);

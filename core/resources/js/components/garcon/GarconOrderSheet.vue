@@ -11,7 +11,7 @@
               <p>
                 <span v-if="order.status_label" class="status">{{ order.status_label }}</span>
                 <span v-if="elapsed" class="elapsed"> · {{ elapsed }}</span>
-                <span v-if="order.price_formatted || order.order_amount_formatted">
+                <span v-if="!assistMode && (order.price_formatted || order.order_amount_formatted)">
                   · {{ order.price_formatted || order.order_amount_formatted }}
                 </span>
               </p>
@@ -42,18 +42,18 @@
                       class="extras"
                     > · {{ (item.extras || []).map((extra) => extra.title).filter(Boolean).join('، ') }}</small>
                   </span>
-                  <em>{{ item.line_total_formatted }}</em>
+                  <em v-if="!assistMode">{{ item.line_total_formatted }}</em>
                 </li>
               </ul>
               <p v-else class="muted">آیتمی ثبت نشده</p>
             </section>
 
-            <section v-if="order.message" class="block note">
+            <section v-if="!assistMode && order.message" class="block note">
               <h3>یادداشت</h3>
               <p>{{ order.message }}</p>
             </section>
 
-            <section v-if="order.payment?.tender_label" class="block">
+            <section v-if="!assistMode && order.payment?.tender_label" class="block">
               <h3>نحوه دریافت</h3>
               <p class="customer">{{ order.payment.tender_label }}</p>
               <button
@@ -66,7 +66,7 @@
               </button>
             </section>
 
-            <section v-if="order.customer_name || order.phone_number" class="block">
+            <section v-if="!assistMode && (order.customer_name || order.phone_number)" class="block">
               <h3>مشتری</h3>
               <p class="customer">
                 {{ order.customer_name || 'مهمان' }}
@@ -74,12 +74,12 @@
               </p>
             </section>
 
-            <section v-if="order.type === 'delivery' && order.address" class="block delivery-block">
+            <section v-if="!assistMode && order.type === 'delivery' && order.address" class="block delivery-block">
               <h3>آدرس تحویل</h3>
               <p class="delivery-address">{{ order.address }}</p>
             </section>
 
-            <div class="sheet-actions">
+            <div v-if="!assistMode" class="sheet-actions">
               <button type="button" class="action" @click="$emit('edit', order)">
                 <i class="bx bx-edit-alt"></i>
                 ویرایش
@@ -106,6 +106,7 @@ const props = defineProps({
   steps: { type: Array, default: () => [] },
   advancing: { type: Boolean, default: false },
   elapsed: { type: String, default: '' },
+  assistMode: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['close', 'advance', 'edit', 'cancel', 'edit-tenders']);

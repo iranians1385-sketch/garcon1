@@ -15,7 +15,7 @@ const applyTheme = (nextTheme) => {
 };
 
 export function usePanelTheme() {
-  const initTheme = () => {
+  const initTheme = (defaultTheme = 'light') => {
     let savedTheme = null;
     try {
       savedTheme = localStorage.getItem('app-theme');
@@ -26,7 +26,7 @@ export function usePanelTheme() {
     const isCapacitorShell = document.body.classList.contains('capacitor-app')
       || document.documentElement.classList.contains('capacitor-app');
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(savedTheme || (isCapacitorShell ? 'light' : (prefersDark ? 'dark' : 'light')));
+    applyTheme(savedTheme || (isCapacitorShell ? defaultTheme : (prefersDark ? 'dark' : defaultTheme)));
   };
 
   const setTheme = (nextTheme) => {

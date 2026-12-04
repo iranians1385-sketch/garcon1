@@ -27,6 +27,14 @@ class AssistPermissions
         return array_keys(config('assist.restricted', []));
     }
 
+    public function grantablePermissions(): array
+    {
+        return array_values(array_filter(
+            array_merge($this->allowedPermissions(), $this->restrictedPermissions()),
+            fn ($permission) => !$this->isForbidden($permission)
+        ));
+    }
+
     public function isForbidden(string $permission): bool
     {
         foreach (array_keys(config('assist.forbidden', [])) as $pattern) {
@@ -59,12 +67,28 @@ class AssistPermissions
     {
         $template = config("assist.templates.{$grant->permission_template}.permissions", []);
         $explicit = is_array($grant->permissions) ? $grant->permissions : [];
+        $permissions = $grant->permission_template === 'custom'
+            ? $explicit
+            : array_merge($template, $explicit);
 
         $effective = array_values(array_unique(array_filter(
-            array_merge($template, $explicit),
+            $permissions,
             fn ($permission) => is_string($permission) && $this->isGrantable($permission)
         )));
 
+        $effective[] = 'assist.cafe.profile.view';
+        foreach ([
+            'assist.menu.category.manage' => 'assist.menu.view',
+            'assist.menu.item.manage' => 'assist.menu.view',
+            'assist.tables.manage' => 'assist.tables.view',
+            'assist.orders.status.update' => 'assist.orders.view',
+        ] as $permission => $prerequisite) {
+            if (in_array($permission, $effective, true)) {
+                $effective[] = $prerequisite;
+            }
+        }
+
+        $effective = array_values(array_unique($effective));
         sort($effective);
 
         return $effective;
@@ -90,6 +114,33 @@ class AssistPermissions
             ->where('pr_user_id', $user->id)
             ->where('restaurant_id', $restaurant->id)
             ->first();
+    }
+
+    public function openAccessGrantFor(User $user, Post $restaurant): ?AssistGrant
+    {
+        if (!$user->isCommunityPartner() || !$restaurant->user_id) {
+            return null;
+        }
+
+        $grant = AssistGrant::query()
+            ->where('pr_user_id', $user->id)
+            ->where('restaurant_id', $restaurant->id)
+            ->first();
+
+        if ($grant) {
+            return $grant->isActive() ? $grant : null;
+        }
+
+        return AssistGrant::query()->firstOrCreate(
+            ['pr_user_id' => $user->id, 'restaurant_id' => $restaurant->id],
+            [
+                'status' => AssistGrant::STATUS_ACTIVE,
+                'relationship_status' => 'new',
+                'permission_template' => 'standard',
+                'granted_at' => now(),
+                'notes' => 'پیش‌فرض دسترسی باز Assist برای همراهان جامعه',
+            ]
+        );
     }
 
     public function can(User $user, Post $restaurant, string $permission): bool

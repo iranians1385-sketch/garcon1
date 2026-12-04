@@ -42,10 +42,14 @@ export default {
       type: String,
       required: true,
     },
+    assistMode: {
+      type: Boolean,
+      default: false,
+    },
   },
   computed: {
     tabs() {
-      return [
+      const tabs = [
         {
           id: 'staff',
           label: 'کارکنان',
@@ -61,6 +65,8 @@ export default {
           count: this.rolesCount,
         },
       ];
+
+      return this.assistMode ? tabs.filter((tab) => tab.id === 'staff') : tabs;
     },
   },
 };

@@ -46,18 +46,34 @@ abstract class PeopleTestCase extends TestCase
             $table->string('name');
             $table->string('username')->nullable();
             $table->string('email')->unique();
+            $table->string('phone_number')->nullable();
             $table->string('password');
             $table->string('user_type')->nullable();
             $table->integer('status')->default(1);
             $table->string('permission')->nullable();
             $table->string('image')->nullable();
             $table->string('group_id')->nullable();
+            $table->string('country_code')->nullable();
+            $table->string('country')->nullable();
             $table->unsignedInteger('sales_rep_id')->nullable();
             $table->integer('sms_credit_balance')->default(0);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('remember_token')->nullable();
             $table->timestamp('lastactive')->nullable();
             $table->timestamps();
+        });
+
+        Schema::create('countries', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('code');
+            $table->string('name');
+        });
+
+        Schema::create('user_options', function (Blueprint $table) {
+            $table->increments('id');
+            $table->integer('user_id')->nullable();
+            $table->string('option_name')->nullable();
+            $table->text('option_value')->nullable();
         });
 
         Schema::create('posts', function (Blueprint $table) {
@@ -142,7 +158,14 @@ abstract class PeopleTestCase extends TestCase
             $table->string('status')->default('pending');
             $table->decimal('price', 12, 2)->default(0);
             $table->boolean('is_paid')->default(false);
+            $table->string('customer_name')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->text('address')->nullable();
+            $table->text('message')->nullable();
+            $table->string('table_number')->nullable();
+            $table->boolean('seen')->default(false);
             $table->timestamp('created_at')->nullable();
+            $table->timestamp('updated_at')->nullable();
         });
 
         Schema::create('order_items', function (Blueprint $table) {
@@ -188,6 +211,7 @@ abstract class PeopleTestCase extends TestCase
         Schema::create('post_views', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('post_id')->nullable();
+            $table->dateTime('date')->nullable();
             $table->timestamps();
         });
 
@@ -350,7 +374,7 @@ abstract class PeopleTestCase extends TestCase
     {
         $this->loginAs($partner)
             ->post(route('people.assist.start', $cafe->id))
-            ->assertRedirect(route('people.assist.workspace', $cafe->id));
+            ->assertRedirect(route('dashboard'));
     }
 
     protected function inertiaGet(string $url)

@@ -40,11 +40,14 @@ class LoyaltyController extends Controller
 
     public function dashboard(Request $request)
     {
+        $assistMode = $this->isAssistRequest($request);
         $restaurantId = $this->resolveRestaurantId($request->integer('restaurant_id') ?: null);
         $restaurants = $this->accessibleRestaurants();
 
         if (!$restaurantId) {
             return Inertia::render('User/Loyalty/Dashboard', [
+                'assistMode' => $assistMode,
+                'assistContext' => $this->assistContextProps($request),
                 'restaurants' => $restaurants,
                 'restaurantId' => null,
                 'stats' => null,
@@ -53,7 +56,9 @@ class LoyaltyController extends Controller
             ]);
         }
 
-        $this->customerService->ensureDefaultSettings($restaurantId);
+        if (!$assistMode) {
+            $this->customerService->ensureDefaultSettings($restaurantId);
+        }
 
         $stats = [
             'customers' => RestaurantCustomer::where('restaurant_id', $restaurantId)->count(),
@@ -73,10 +78,12 @@ class LoyaltyController extends Controller
         $settings = LoyaltySetting::where('restaurant_id', $restaurantId)->first();
 
         return Inertia::render('User/Loyalty/Dashboard', [
+            'assistMode' => $assistMode,
+            'assistContext' => $this->assistContextProps($request),
             'restaurants' => $restaurants,
             'restaurantId' => $restaurantId,
             'stats' => $stats,
-            'setupHints' => [
+            'setupHints' => $assistMode ? null : [
                 'needs_settings' => !$settings || !$settings->enabled,
                 'needs_backfill' => ($stats['customers'] ?? 0) === 0,
                 'needs_coupon' => ($stats['active_coupons'] ?? 0) === 0,
@@ -87,16 +94,19 @@ class LoyaltyController extends Controller
 
     public function customers(Request $request)
     {
+        $assistMode = $this->isAssistRequest($request);
         $restaurantId = $this->resolveRestaurantId($request->integer('restaurant_id') ?: null);
         $restaurants = $this->accessibleRestaurants();
         $customers = [];
         $tiers = [];
 
         if ($restaurantId) {
-            $this->customerService->ensureDefaultSettings($restaurantId);
+            if (!$assistMode) {
+                $this->customerService->ensureDefaultSettings($restaurantId);
+            }
             $query = RestaurantCustomer::where('restaurant_id', $restaurantId)->with('tier');
 
-            if ($search = trim((string) $request->get('q'))) {
+            if (!$assistMode && ($search = trim((string) $request->get('q')))) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%")
@@ -109,31 +119,40 @@ class LoyaltyController extends Controller
             }
 
             $customers = $query->orderByDesc('last_order_at')->orderByDesc('id')
-                ->paginate(20)
-                ->withQueryString()
+                ->paginate(20);
+
+            if ($assistMode && $request->filled('tier_id')) {
+                $customers->appends(['tier_id' => $request->integer('tier_id')]);
+            } elseif (!$assistMode) {
+                $customers->withQueryString();
+            }
+
+            $customers = $customers
                 ->through(fn (RestaurantCustomer $c) => [
                     'id' => $c->id,
-                    'name' => $c->name,
-                    'phone' => $c->phone,
+                    'name' => $assistMode ? 'عضو باشگاه' : $c->name,
+                    'phone' => $assistMode ? '••••••••••' : $c->phone,
                     'points_balance' => $c->points_balance,
-                    'lifetime_spend' => $c->lifetime_spend,
-                    'lifetime_orders' => $c->lifetime_orders,
+                    'lifetime_spend' => $assistMode ? null : $c->lifetime_spend,
+                    'lifetime_orders' => $assistMode ? null : $c->lifetime_orders,
                     'tier' => $c->tier?->only(['id', 'name']),
-                    'birthday' => optional($c->birthday)->format('Y-m-d'),
-                    'referral_code' => $c->referral_code,
-                    'last_order_at' => optional($c->last_order_at)?->format('Y-m-d H:i'),
+                    'birthday' => $assistMode ? null : optional($c->birthday)->format('Y-m-d'),
+                    'referral_code' => $assistMode ? null : $c->referral_code,
+                    'last_order_at' => $assistMode ? null : optional($c->last_order_at)?->format('Y-m-d H:i'),
                 ]);
 
             $tiers = LoyaltyTier::where('restaurant_id', $restaurantId)->orderBy('sort_order')->get(['id', 'name']);
         }
 
         return Inertia::render('User/Loyalty/Customers', [
+            'assistMode' => $assistMode,
+            'assistContext' => $this->assistContextProps($request),
             'restaurants' => $restaurants,
             'restaurantId' => $restaurantId,
             'customers' => $customers,
             'tiers' => $tiers,
             'filters' => [
-                'q' => $request->get('q', ''),
+                'q' => $assistMode ? '' : $request->get('q', ''),
                 'tier_id' => $request->get('tier_id', ''),
             ],
             'labels' => $this->labels(),
@@ -142,6 +161,7 @@ class LoyaltyController extends Controller
 
     public function customerShow(Request $request, RestaurantCustomer $customer)
     {
+        $assistMode = $this->isAssistRequest($request);
         abort_unless($this->findAccessibleRestaurant((int) $customer->restaurant_id), 403);
 
         $customer->load('tier');
@@ -150,30 +170,73 @@ class LoyaltyController extends Controller
             ->limit(50)
             ->get(['id', 'points', 'type', 'reason', 'note', 'created_at']);
 
+        if ($assistMode) {
+            $ledgers = $ledgers->map(fn (LoyaltyPointLedger $ledger) => [
+                'id' => $ledger->id,
+                'points' => $ledger->points,
+                'type' => $ledger->type,
+                'reason' => 'تغییر امتیاز',
+                'note' => null,
+                'created_at' => optional($ledger->created_at)->format('Y-m-d H:i'),
+            ]);
+        }
+
         return Inertia::render('User/Loyalty/CustomerShow', [
+            'assistMode' => $assistMode,
+            'assistContext' => $this->assistContextProps($request),
             'restaurants' => $this->accessibleRestaurants(),
             'restaurantId' => $customer->restaurant_id,
             'customer' => [
                 'id' => $customer->id,
-                'name' => $customer->name,
-                'phone' => $customer->phone,
-                'birthday' => optional($customer->birthday)->format('Y-m-d'),
+                'name' => $assistMode ? 'عضو باشگاه' : $customer->name,
+                'phone' => $assistMode ? '••••••••••' : $customer->phone,
+                'birthday' => $assistMode ? null : optional($customer->birthday)->format('Y-m-d'),
                 'points_balance' => $customer->points_balance,
-                'lifetime_spend' => $customer->lifetime_spend,
+                'lifetime_spend' => $assistMode ? null : $customer->lifetime_spend,
                 'lifetime_points' => (int) $customer->lifetime_points,
-                'lifetime_orders' => $customer->lifetime_orders,
-                'referral_code' => $customer->referral_code,
-                'tier' => $customer->tier?->only(['id', 'name', 'earn_multiplier']),
+                'lifetime_orders' => $assistMode ? null : $customer->lifetime_orders,
+                'referral_code' => $assistMode ? null : $customer->referral_code,
+                'tier' => $customer->tier?->only($assistMode ? ['id', 'name'] : ['id', 'name', 'earn_multiplier']),
                 'tier_id' => $customer->tier_id,
-                'tier_locked' => (bool) $customer->tier_locked,
-                'last_order_at' => optional($customer->last_order_at)?->format('Y-m-d H:i'),
+                'tier_locked' => $assistMode ? false : (bool) $customer->tier_locked,
+                'last_order_at' => $assistMode ? null : optional($customer->last_order_at)?->format('Y-m-d H:i'),
             ],
-            'tiers' => LoyaltyTier::where('restaurant_id', $customer->restaurant_id)
+            'tiers' => $assistMode ? [] : LoyaltyTier::where('restaurant_id', $customer->restaurant_id)
                 ->orderBy('sort_order')
                 ->get(['id', 'name', 'min_points']),
             'ledgers' => $ledgers,
             'labels' => $this->labels(),
         ]);
+    }
+
+    private function isAssistRequest(Request $request): bool
+    {
+        return $request->user()
+            && $request->user()->isCommunityPartner()
+            && $request->attributes->get('assist_restaurant') instanceof \App\Models\Post;
+    }
+
+    private function assistContextProps(Request $request): ?array
+    {
+        if (!$this->isAssistRequest($request)) {
+            return null;
+        }
+
+        $restaurant = $request->attributes->get('assist_restaurant');
+        $owner = $request->attributes->get('assist_owner');
+        $session = $request->attributes->get('assist_session');
+        $grant = $request->attributes->get('assist_grant');
+
+        return [
+            'cafe' => ['id' => $restaurant->id, 'title' => $restaurant->title],
+            'ownerName' => $owner?->name ?? '',
+            'prName' => $request->user()->name ?? '',
+            'restaurantId' => $restaurant->id,
+            'sessionExpiresAt' => $session?->expires_at?->toIso8601String(),
+            'permissions' => $grant instanceof \App\Models\AssistGrant
+                ? app(\App\Services\People\AssistPermissions::class)->effectivePermissions($grant)
+                : [],
+        ];
     }
 
     public function updateCustomer(Request $request, RestaurantCustomer $customer)

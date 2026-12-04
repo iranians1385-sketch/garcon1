@@ -43,6 +43,11 @@ const buildUserAreaPrefix = () => {
   const cleanPath = String(window.location.pathname || '').replace(/\/+$/g, '');
   const configured = installPrefixFromConfig();
 
+  const peopleAdminMatch = cleanPath.match(/^(.*)\/people\/admin(?:\/|$)/);
+  if (peopleAdminMatch) {
+    return peopleAdminMatch[1] || configured || '';
+  }
+
   const adminMatch = cleanPath.match(/^(.*)\/admin(?:\/|$)/);
   if (adminMatch) {
     return adminMatch[1] || configured || '';
@@ -60,6 +65,11 @@ const buildUserAreaPrefix = () => {
   const vueAdminMatch = cleanPath.match(/^(.*)\/vue-admin(?:\/.*)?$/);
   if (vueAdminMatch) {
     return vueAdminMatch[1] || configured || '';
+  }
+
+  const peopleMatch = cleanPath.match(/^(.*)\/people(?:\/.*)?$/);
+  if (peopleMatch) {
+    return peopleMatch[1] || configured || '';
   }
 
   // Venues area: /cb/venues, /cb/venues/1/menu, ...
@@ -242,8 +252,103 @@ export function useAppRoute(getSharedProps) {
     const packageId = normalized.package ?? normalized.id ?? Object.values(normalized)[0] ?? '';
     const smsChargeRequestId = normalized.smsChargeRequest ?? normalized.id ?? Object.values(normalized)[0] ?? '';
     const salesBoostRequestId = normalized.salesBoostRequest ?? normalized.id ?? Object.values(normalized)[0] ?? '';
+    const assistUrl = (path = '') => restaurantId
+      ? `${basePrefix}/people/assist/${restaurantId}${path ? `/${path}` : ''}`
+      : '#';
 
     const localMap = {
+      'people.home': `${basePrefix}/people`,
+      'people.cafes.index': `${basePrefix}/people/cafes`,
+      'people.cafes.show': normalized.restaurant
+        ? `${basePrefix}/people/cafes/${normalized.restaurant}`
+        : '#',
+      'people.cafes.contacts.store': normalized.restaurant
+        ? `${basePrefix}/people/cafes/${normalized.restaurant}/contacts`
+        : '#',
+      'people.cafes.relationship.update': normalized.restaurant
+        ? `${basePrefix}/people/cafes/${normalized.restaurant}/relationship`
+        : '#',
+      'people.journal.index': `${basePrefix}/people/journal`,
+      'people.journal.store': `${basePrefix}/people/journal`,
+      'people.community.index': `${basePrefix}/people/community`,
+      'people.community.store': `${basePrefix}/people/community`,
+      'people.community.react': normalized.post
+        ? `${basePrefix}/people/community/${normalized.post}/react`
+        : '#',
+      'people.journey.index': `${basePrefix}/people/journey`,
+      'people.assist.index': `${basePrefix}/people/assist`,
+      'people.assist.workspace': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}`
+        : '#',
+      'people.assist.panel.venues': assistUrl('panel/venues'),
+      'people.assist.panel.orders': assistUrl('panel/orders'),
+      'people.assist.panel.garcon': assistUrl('panel/garcon'),
+      'people.assist.observations.store': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/observations`
+        : '#',
+      'people.assist.start': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/start`
+        : '#',
+      'people.assist.end': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/end`
+        : '#',
+      'people.assist.menu.categories.store': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/menu/categories`
+        : '#',
+      'people.assist.menu.categories.update': normalized.restaurant && normalized.category
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/menu/categories/${normalized.category}`
+        : '#',
+      'people.assist.menu.items.store': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/menu/items`
+        : '#',
+      'people.assist.menu.items.update': normalized.restaurant && normalized.item
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/menu/items/${normalized.item}`
+        : '#',
+      'people.assist.tables.store': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/tables`
+        : '#',
+      'people.assist.tables.update': normalized.restaurant && normalized.table
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/tables/${normalized.table}`
+        : '#',
+      'people.assist.orders.status': normalized.restaurant && normalized.order
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/orders/${normalized.order}/status`
+        : '#',
+      'people.assist.settings.update': normalized.restaurant
+        ? `${basePrefix}/people/assist/${normalized.restaurant}/settings`
+        : '#',
+      'people.assist.loyalty.dashboard': assistUrl('loyalty'),
+      'people.assist.loyalty.customers': assistUrl('loyalty/customers'),
+      'people.assist.loyalty.customers.show': normalized.customer
+        ? assistUrl(`loyalty/customers/${normalized.customer}`)
+        : '#',
+      'people.assist.inventory.index': assistUrl('inventory'),
+      'people.assist.inventory.report': assistUrl('inventory/report'),
+      'people.assist.inventory.addIngredient': assistUrl('inventory/ingredient'),
+      'people.assist.inventory.updateIngredient': assistUrl('inventory/ingredient'),
+      'people.assist.inventory.restockIngredient': assistUrl('inventory/ingredient/restock'),
+      'people.assist.inventory.manageMenuIngredients': normalized.menu
+        ? assistUrl(`inventory/menu/${normalized.menu}`)
+        : '#',
+      'people.assist.inventory.updateMenuIngredients': normalized.menu
+        ? assistUrl(`inventory/menu/${normalized.menu}`)
+        : '#',
+      'people.assist.inventory.updateMenuStock': assistUrl('inventory/menu-stock'),
+      'people.assist.access.index': assistUrl('access'),
+      'people.assist.access.role.update': normalized.user
+        ? assistUrl(`access/${normalized.user}/role`)
+        : '#',
+      'people.admin.index': `${basePrefix}/people/admin`,
+      'people.admin.partners.store': `${basePrefix}/people/admin/partners`,
+      'people.admin.partners.update': normalized.partner
+        ? `${basePrefix}/people/admin/partners/${normalized.partner}`
+        : '#',
+      'people.admin.grants.store': `${basePrefix}/people/admin/grants`,
+      'people.admin.grants.update': normalized.grant
+        ? `${basePrefix}/people/admin/grants/${normalized.grant}`
+        : '#',
+      'people.admin.grants.revoke': normalized.grant
+        ? `${basePrefix}/people/admin/grants/${normalized.grant}/revoke`
+        : '#',
       'sales-rep.dashboard': `${basePrefix}/sales-rep/dashboard`,
       'sales-rep.earnings': `${basePrefix}/sales-rep/earnings`,
       'sales-rep.withdrawals': `${basePrefix}/sales-rep/withdrawals`,

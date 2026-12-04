@@ -2,6 +2,12 @@
   <div class="g-shell">
     <UiToastStack :toasts="toasts" @close="closeToast" />
 
+    <nav v-if="assistMode" class="g-assist-nav" aria-label="ناوبری همراهی">
+      <a :href="routes.venues">مجموعه‌ها</a>
+      <a :href="routes.floor" aria-current="page">پنل گارسون</a>
+      <a :href="routes.orders">سفارش‌ها</a>
+    </nav>
+
     <div
       v-if="pushBanner.visible"
       class="g-push-banner"
@@ -21,6 +27,7 @@
       :user-name="userName"
       :theme="theme"
       :show-dashboard="canSeeDashboard"
+      :show-new-order="!assistMode"
       :notifications-enabled="notificationsEnabled"
       :sound-enabled="soundEnabled"
       :keep-awake-enabled="keepAwakeEnabled"
@@ -76,7 +83,7 @@
               ref="searchRef"
               v-model="searchQuery"
               type="search"
-              placeholder="جستجو میز، مشتری…"
+              :placeholder="assistMode ? 'جستجوی میز یا شماره سفارش…' : 'جستجو میز، مشتری…'"
             />
           </div>
 
@@ -101,6 +108,7 @@
               :key="order.id"
               :order="order"
               :elapsed="formatTimeElapsed(order.created_at)"
+              :assist-mode="assistMode"
               @open="openOrderSheet"
               @edit="openEditModal"
               @cancel="requestCancelOrder"
@@ -120,6 +128,7 @@
     <GarconOrderSheet
       :open="Boolean(sheetOrder)"
       :order="sheetOrder"
+      :assist-mode="assistMode"
       :steps="sheetOrder ? journeySteps(sheetOrder) : []"
       :advancing="sheetOrder ? advancingOrderId === sheetOrder.id : false"
       :elapsed="sheetOrder ? formatTimeElapsed(sheetOrder.created_at) : ''"
@@ -131,14 +140,14 @@
     />
 
     <WaiterCallsPanel
-      v-if="waiterCalls.length"
+      v-if="!assistMode && waiterCalls.length"
       :calls="waiterCalls"
       :resolving-id="resolvingWaiterCallId"
       @resolve="handleResolveCall"
     />
 
     <VoiceAssistant
-      v-if="voiceContextUrl"
+      v-if="!assistMode && voiceContextUrl"
       :context-url="voiceContextUrl"
       :current-order-id="voiceOrderId"
       @executed="onVoiceExecuted"
@@ -167,6 +176,7 @@
     </Teleport>
 
     <EditOrderModal
+      v-if="!assistMode"
       :is-open="editOrderModalOpen"
       :order="editingOrder"
       :restaurant-id="restaurant.id"
@@ -179,6 +189,7 @@
     />
 
     <QuickOrderModal
+      v-if="!assistMode"
       :is-open="quickOrderModalOpen"
       :restaurant-id="restaurant.id"
       :create-url="createOrderUrl"
@@ -196,6 +207,7 @@
     />
 
     <OrderCounterPaymentModal
+      v-if="!assistMode"
       :is-open="counterPaymentModalOpen"
       :order="counterPaymentOrder"
       :order-id="counterPaymentOrder?.id"
@@ -271,6 +283,8 @@ export default {
     seating_tables: { type: Array, default: () => [] },
     postOptions: { type: Object, default: () => ({}) },
     routes: { type: Object, default: () => ({}) },
+    assistMode: { type: Boolean, default: false },
+    assistCanUpdateStatus: { type: Boolean, default: false },
   },
   setup(props) {
     const page = usePage();
@@ -611,10 +625,32 @@ export default {
       { id: 'delayed', label: 'تأخیر', count: countForChip('delayed') },
     ]);
 
-    const journeySteps = (order) => getJourneyStepsForOrder(order, orderJourneys.value);
+    const journeySteps = (order) => {
+      if (!props.assistMode) return getJourneyStepsForOrder(order, orderJourneys.value);
+      if (!props.assistCanUpdateStatus) return [];
+
+      const steps = [
+        { step_key: 'pending', title: 'در انتظار تأیید' },
+        { step_key: 'confirmed', title: 'تأیید سفارش' },
+        { step_key: 'preparing', title: 'در حال آماده‌سازی' },
+        { step_key: 'ready', title: 'آماده' },
+        { step_key: 'completed', title: 'تکمیل شده' },
+      ];
+      return steps.some((step) => step.step_key === order?.status) ? steps : [];
+    };
 
     const nextOrderAction = (order) => {
       if (isOrderCompleted(order)) return null;
+      if (props.assistMode) {
+        const transitions = {
+          pending: ['confirmed', 'تأیید سفارش'],
+          confirmed: ['preparing', 'شروع آماده‌سازی'],
+          preparing: ['ready', 'آماده‌سازی انجام شد'],
+          ready: ['completed', 'تکمیل سفارش'],
+        };
+        const next = transitions[order?.status];
+        return next ? { status: next[0], label: next[1] } : null;
+      }
       const nextStep = getNextJourneyStep(order, orderJourneys.value);
       if (!nextStep) return null;
       return { status: nextStep.step_key, label: nextStep.title || 'مرحله بعد' };
@@ -673,12 +709,15 @@ export default {
 
     const performOrderAdvance = async (order, action, tenders = null, openAccount = null) => {
       if (!order?.id || !action?.status || advancingOrderId.value) return;
+      if (props.assistMode && (!props.assistCanUpdateStatus || !order.routes?.status)) return;
       advancingOrderId.value = order.id;
       try {
         const payload = {};
         if (tenders) payload.tenders = tenders;
         if (openAccount) payload.open_account = openAccount;
-        const response = await axios.post(buildOrderStatusUrl(order, action.status), payload);
+        const response = props.assistMode
+          ? await axios.put(order.routes?.status, { status: action.status })
+          : await axios.post(buildOrderStatusUrl(order, action.status), payload);
         if (response.data?.success) {
           const moved = applyOrderStatusUpdate(order.id, {
             status: response.data.status,
@@ -758,7 +797,7 @@ export default {
         showToast('info', 'مرحله بعدی نیست');
         return;
       }
-      if (needsBillSplitReview(order, action.status)) {
+      if (!props.assistMode && needsBillSplitReview(order, action.status)) {
         openCounterPaymentModal(order, action);
         return;
       }
@@ -974,7 +1013,7 @@ export default {
         alertSetupDismissed.value = true;
       }
 
-      startWaiterPolling();
+      if (!props.assistMode) startWaiterPolling();
       await refreshAll({ notify: false });
       pollTimer = setInterval(() => { void refreshAll(); }, 8000);
       clockTimer = setInterval(() => { nowTick.value = Date.now(); }, 30000);
@@ -1078,6 +1117,26 @@ export default {
 </script>
 
 <style scoped>
+.g-assist-nav {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--g-border);
+  background: var(--g-bg-elevated);
+}
+.g-assist-nav a {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  color: var(--g-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+}
+.g-assist-nav a[aria-current='page'] {
+  color: var(--g-text);
+  background: var(--g-surface-hover);
+}
 .g-shell {
   /* Bound the shell to the viewport so .g-main becomes the scroller.
      Without a fixed height + min-height:0 on the flex child, Android

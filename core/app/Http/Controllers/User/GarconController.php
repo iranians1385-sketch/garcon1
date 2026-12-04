@@ -18,11 +18,19 @@ class GarconController extends PostController
     public function index(Request $request, Post $restaurant = null)
     {
         $user = $request->user();
+        $assistRestaurant = $request->attributes->get('assist_restaurant');
+        $assistMode = $assistRestaurant instanceof Post
+            && (!$restaurant || (int) $restaurant->id === (int) $assistRestaurant->id);
 
-        $ownerRestaurantIds = Post::where('user_id', $user->id)->pluck('id')->toArray();
-        $staffRestaurantIds = Post::whereJsonContains('user_ids', $user->id)->pluck('id')->toArray();
-        $restaurantIds = array_values(array_unique(array_merge($ownerRestaurantIds, $staffRestaurantIds)));
-        $accessibleRestaurants = Post::whereIn('id', $restaurantIds)->get();
+        if ($assistMode) {
+            $restaurant = $assistRestaurant;
+            $accessibleRestaurants = collect([$assistRestaurant]);
+        } else {
+            $ownerRestaurantIds = Post::where('user_id', $user->id)->pluck('id')->toArray();
+            $staffRestaurantIds = Post::whereJsonContains('user_ids', $user->id)->pluck('id')->toArray();
+            $restaurantIds = array_values(array_unique(array_merge($ownerRestaurantIds, $staffRestaurantIds)));
+            $accessibleRestaurants = Post::whereIn('id', $restaurantIds)->get();
+        }
 
         if (!$restaurant && !$accessibleRestaurants->isEmpty()) {
             $restaurant = $accessibleRestaurants->first();
@@ -40,12 +48,12 @@ class GarconController extends PostController
             return redirect()->route('settings')->with('error', 'هیچ مجموعه‌ای به این حساب اختصاص داده نشده است.');
         }
 
-        $hasAccess = (int) $restaurant->user_id === (int) $user->id
+        $hasAccess = $assistMode || (int) $restaurant->user_id === (int) $user->id
             || (is_array(json_decode($restaurant->user_ids, true))
                 && in_array((int) $user->id, array_map('intval', json_decode($restaurant->user_ids, true) ?: []), true));
 
         abort_unless($hasAccess, 404);
-        abort_unless($user->hasPermission(['orders.view', 'orders.status.manage', 'orders.waiter_calls.manage']), 403);
+        abort_if(!$assistMode && !$user->hasPermission(['orders.view', 'orders.status.manage', 'orders.waiter_calls.manage']), 403);
 
         $postOptions = post_options($restaurant->id);
 
@@ -58,18 +66,31 @@ class GarconController extends PostController
             ? $this->getPendingWaiterCallsForRestaurant($restaurant)
             : collect();
 
-        $board = $this->buildGarconBoardPayload($restaurant);
+        $assistCanViewTables = $assistMode
+            && app(\App\Services\People\AssistPermissions::class)->grantHas(
+                $request->attributes->get('assist_grant'),
+                'assist.tables.view'
+            );
+        $board = !$assistMode || $assistCanViewTables
+            ? $this->buildGarconBoardPayload($restaurant)
+            : [
+                'zones' => [],
+                'tables' => [],
+                'summary' => ['zones' => 0, 'tables' => 0, 'free' => 0, 'partial' => 0, 'occupied' => 0, 'reserved' => 0, 'blocked' => 0, 'needs_attention' => 0],
+            ];
         $activityFeed = $this->buildActivityFeed($restaurant, $orders, $pendingWaiterCalls);
 
         if ($request->ajax() && !$request->header('X-Inertia') && $request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'orders' => $orders->map(fn (Order $order) => $this->formatOrderForFrontend($order, $restaurant, $postOptions))->values()->all(),
-                'waiter_calls' => $pendingWaiterCalls
+                'orders' => $orders->map(fn (Order $order) => $assistMode
+                    ? $this->formatAssistOrderForFrontend($order, $restaurant, $postOptions)
+                    : $this->formatOrderForFrontend($order, $restaurant, $postOptions))->values()->all(),
+                'waiter_calls' => $assistMode ? [] : $pendingWaiterCalls
                     ->map(fn (WaiterCall $call) => $this->formatWaiterCallForFrontend($call, $restaurant))
                     ->values()
                     ->all(),
-                'activity_feed' => $activityFeed,
+                'activity_feed' => $assistMode ? [] : $activityFeed,
                 'tables' => $board['tables'],
                 'zones' => $board['zones'],
                 'summary' => $board['summary'],
@@ -85,32 +106,48 @@ class GarconController extends PostController
                 'id' => $restaurant->id,
                 'title' => $restaurant->title,
                 'slug' => $restaurant->slug,
-                'address' => $restaurant->address,
+                'address' => $assistMode ? null : $restaurant->address,
                 'color' => $restaurant->color,
             ],
             'accessible_restaurants' => $accessibleRestaurants->map(fn (Post $item) => [
                 'id' => $item->id,
                 'title' => $item->title,
             ])->values()->all(),
-            'order_journeys' => $restaurant->getOrderJourneyConfig(),
-            'orders' => $orders->map(fn (Order $order) => $this->formatOrderForFrontend($order, $restaurant, $postOptions))->values()->all(),
-            'waiter_calls' => $pendingWaiterCalls
+            'order_journeys' => $assistMode ? [] : $restaurant->getOrderJourneyConfig(),
+            'orders' => $orders->map(fn (Order $order) => $assistMode
+                ? $this->formatAssistOrderForFrontend($order, $restaurant, $postOptions)
+                : $this->formatOrderForFrontend($order, $restaurant, $postOptions))->values()->all(),
+            'waiter_calls' => $assistMode ? [] : $pendingWaiterCalls
                 ->map(fn (WaiterCall $call) => $this->formatWaiterCallForFrontend($call, $restaurant))
                 ->values()
                 ->all(),
-            'activity_feed' => $activityFeed,
+            'activity_feed' => $assistMode ? [] : $activityFeed,
+            'assistMode' => $assistMode,
+            'assistCanUpdateStatus' => $assistMode
+                && app(\App\Services\People\AssistPermissions::class)->grantHas(
+                    $request->attributes->get('assist_grant'),
+                    'assist.orders.status.update'
+                ),
+            'assistContext' => $assistMode ? $this->assistPageContext($request, $restaurant) : null,
             'allow_call_waiter' => !empty($postOptions->allow_call_waiter),
-            'allow_seating_control' => !empty($postOptions->allow_seating_control),
-            'seating_tables' => $this->getSeatingTablesForOrderPanel($restaurant),
+            'allow_seating_control' => $assistMode
+                ? app(\App\Services\People\AssistPermissions::class)->grantHas(
+                    $request->attributes->get('assist_grant'),
+                    'assist.tables.view'
+                ) && !empty($postOptions->allow_seating_control)
+                : !empty($postOptions->allow_seating_control),
+            'seating_tables' => !$assistMode || $assistCanViewTables
+                ? $this->getSeatingTablesForOrderPanel($restaurant)
+                : [],
             'zones' => $board['zones'],
             'tables' => $board['tables'],
             'summary' => $board['summary'],
-            'menu_items' => $this->getRestaurantMenuItemsForOrderEdit($restaurant),
-            'delivery_charge' => (float) ($postOptions->restaurant_delivery_charge ?? 0),
+            'menu_items' => $assistMode ? [] : $this->getRestaurantMenuItemsForOrderEdit($restaurant),
+            'delivery_charge' => $assistMode ? 0 : (float) ($postOptions->restaurant_delivery_charge ?? 0),
             'postOptions' => [
-                'currency_sign' => $postOptions->currency_sign ?? config('settings.currency_sign'),
-                'currency_pos' => $postOptions->currency_pos ?? config('settings.currency_pos'),
-                'service_fee_rate' => \App\Services\OrderServiceFeeResolver::rateForUser((int) $restaurant->user_id),
+                'currency_sign' => $assistMode ? '' : ($postOptions->currency_sign ?? config('settings.currency_sign')),
+                'currency_pos' => $assistMode ? '' : ($postOptions->currency_pos ?? config('settings.currency_pos')),
+                'service_fee_rate' => $assistMode ? 0 : \App\Services\OrderServiceFeeResolver::rateForUser((int) $restaurant->user_id),
             ],
             'shift' => [
                 'label' => 'شیفت جاری',
@@ -118,14 +155,15 @@ class GarconController extends PostController
                 'started_at_formatted' => Jalalian::now()->format('d M'),
             ],
             'routes' => [
-                'floor' => route('garcon.floor', $restaurant->id),
-                'feed' => route('garcon.feed', $restaurant->id),
-                'poll' => route('garcon.floor', $restaurant->id),
-                'boardData' => route('venues.seating.boardData', $restaurant->id),
-                'orders' => route('venues.orders', $restaurant->id),
-                'createOrder' => route('venues.createOrder', $restaurant->id),
-                'orderMenuItems' => route('venues.orderMenuItems', $restaurant->id),
-                'orderCustomerSuggest' => route('venues.orderCustomerSuggest', $restaurant->id),
+                'floor' => $assistMode ? route('people.assist.panel.garcon', $restaurant->id) : route('garcon.floor', $restaurant->id),
+                'venues' => $assistMode ? route('people.assist.panel.venues', $restaurant->id) : route('venues.index'),
+                'feed' => $assistMode ? route('people.assist.panel.garcon', $restaurant->id) : route('garcon.feed', $restaurant->id),
+                'poll' => $assistMode ? route('people.assist.panel.garcon', $restaurant->id) : route('garcon.floor', $restaurant->id),
+                'boardData' => $assistMode ? '' : route('venues.seating.boardData', $restaurant->id),
+                'orders' => $assistMode ? route('people.assist.panel.orders', $restaurant->id) : route('venues.orders', $restaurant->id),
+                'createOrder' => $assistMode ? '' : route('venues.createOrder', $restaurant->id),
+                'orderMenuItems' => $assistMode ? '' : route('venues.orderMenuItems', $restaurant->id),
+                'orderCustomerSuggest' => $assistMode ? '' : route('venues.orderCustomerSuggest', $restaurant->id),
             ],
         ]);
     }
@@ -161,8 +199,13 @@ class GarconController extends PostController
     {
         $completedStatuses = $restaurant->getOrderJourneyCompletedStatusKeys();
 
+        $relations = ['items.menu', 'items.variant', 'items.itemExtras.extra', 'seatingTable'];
+        if (!request()->attributes->has('assist_restaurant')) {
+            $relations[] = 'payments';
+        }
+
         $orders = Order::query()
-            ->with(['items.menu', 'items.variant', 'items.itemExtras.extra', 'seatingTable', 'payments'])
+            ->with($relations)
             ->where('restaurant_id', $restaurant->id)
             ->whereNot('status', 'unpaid')
             ->when(!empty($completedStatuses), fn ($q) => $q->whereNotIn('status', $completedStatuses))

@@ -56,6 +56,36 @@ class CommunityController extends Controller
 
     public function store(Request $request)
     {
+        $data = $this->validatePostData($request);
+
+        CommunityPost::create([
+            'author_id' => $request->user()->id,
+            'restaurant_id' => $data['restaurant_id'] ?? null,
+            'shoutout_user_id' => $data['type'] === 'shoutout' ? $data['shoutout_user_id'] : null,
+            'type' => $data['type'],
+            'body' => $data['body'],
+        ]);
+
+        return back()->with('success', 'با جامعه به اشتراک گذاشته شد. ❤️');
+    }
+
+    public function update(Request $request, CommunityPost $post)
+    {
+        abort_unless((int) $post->author_id === (int) $request->user()->id, 404);
+
+        $data = $this->validatePostData($request);
+        $post->update([
+            'restaurant_id' => $data['restaurant_id'] ?? null,
+            'shoutout_user_id' => $data['type'] === 'shoutout' ? $data['shoutout_user_id'] : null,
+            'type' => $data['type'],
+            'body' => $data['body'],
+        ]);
+
+        return back()->with('success', 'نوشته‌ات به‌روز شد.');
+    }
+
+    private function validatePostData(Request $request): array
+    {
         $data = $request->validate([
             'type' => ['required', Rule::in(array_keys(config('assist.community_types')))],
             'body' => ['required', 'string', 'max:2000'],
@@ -71,15 +101,7 @@ class CommunityController extends Controller
             abort_unless($target->isCommunityPartner(), 422, 'قدردانی فقط برای همراهان جامعه است.');
         }
 
-        CommunityPost::create([
-            'author_id' => $request->user()->id,
-            'restaurant_id' => $data['restaurant_id'] ?? null,
-            'shoutout_user_id' => $data['type'] === 'shoutout' ? $data['shoutout_user_id'] : null,
-            'type' => $data['type'],
-            'body' => $data['body'],
-        ]);
-
-        return back()->with('success', 'با جامعه به اشتراک گذاشته شد. ❤️');
+        return $data;
     }
 
     public function react(Request $request, CommunityPost $post)

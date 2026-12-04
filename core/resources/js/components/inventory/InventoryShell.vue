@@ -59,6 +59,7 @@ const props = defineProps({
 
 const page = usePage();
 const routeFn = useAppRoute(() => page.props.value);
+const assistMode = computed(() => page.props.value?.assistMode === true);
 const { toasts, showToast, closeToast } = useToast();
 useFlashToast(showToast);
 
@@ -79,8 +80,12 @@ const onRestaurantChange = (value) => {
   selectedRestaurantId.value = String(value || '');
   if (!selectedRestaurantId.value) return;
 
+  const filterUrl = assistMode.value
+    ? routeFn(`people.assist.${props.filterRoute}`, { restaurant: selectedRestaurantId.value })
+    : routeFn(props.filterRoute, { restaurant: selectedRestaurantId.value });
+
   Inertia.get(
-    routeFn(props.filterRoute, { restaurant: selectedRestaurantId.value }),
+    filterUrl,
     {},
     { preserveState: false, preserveScroll: true },
   );

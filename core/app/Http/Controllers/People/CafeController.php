@@ -7,6 +7,7 @@ use App\Models\AssistGrant;
 use App\Models\CafeContact;
 use App\Models\Post;
 use App\Models\PrJournalEntry;
+use App\Services\People\AssistAccessService;
 use App\Services\People\AssistPermissions;
 use App\Services\People\PeoplePresenter;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ class CafeController extends Controller
 {
     public function __construct(
         private PeoplePresenter $presenter,
-        private AssistPermissions $permissions
+        private AssistPermissions $permissions,
+        private AssistAccessService $access
     ) {
     }
 
@@ -35,7 +37,13 @@ class CafeController extends Controller
             ->orderByDesc('last_interaction_at')
             ->get();
 
-        $cards = $grants->map(fn (AssistGrant $grant) => $this->presenter->cafeCard($grant));
+        $cards = $grants->map(function (AssistGrant $grant) use ($request, $user) {
+            $card = $this->presenter->cafeCard($grant);
+            $card['permissions'] = $this->permissions->effectivePermissions($grant);
+            $card['session_active'] = $this->access->currentSession($request, $user, $grant->restaurant) !== null;
+
+            return $card;
+        });
 
         $cards = match ($filter) {
             'active' => $cards->filter(fn ($c) => in_array($c['health']['key'], ['healthy', 'growing'], true)),
@@ -57,9 +65,29 @@ class CafeController extends Controller
     {
         $user = $request->user();
         $grant = $this->permissions->activeGrantFor($user, $restaurant);
-        abort_unless($grant !== null, 404);
+        $hasActiveGrant = $grant !== null;
 
-        $grant->load(['restaurant', 'prUser:id,name']);
+        if (!$grant) {
+            $existingGrant = AssistGrant::query()
+                ->where('pr_user_id', $user->id)
+                ->where('restaurant_id', $restaurant->id)
+                ->first();
+
+            abort_unless($existingGrant === null && $restaurant->user, 404);
+
+            // Previewing a café must not create an assignment or an Assist session.
+            $grant = new AssistGrant([
+                'restaurant_id' => $restaurant->id,
+                'pr_user_id' => $user->id,
+                'status' => AssistGrant::STATUS_ACTIVE,
+                'relationship_status' => 'new',
+                'permission_template' => 'basic_support',
+            ]);
+            $grant->setRelation('restaurant', $restaurant);
+            $grant->setRelation('prUser', $user);
+        } else {
+            $grant->load(['restaurant', 'prUser:id,name']);
+        }
 
         $timeline = PrJournalEntry::query()
             ->where('restaurant_id', $restaurant->id)
@@ -83,8 +111,14 @@ class CafeController extends Controller
                 'notes' => $contact->notes,
             ]);
 
+        $cafe = $this->presenter->cafeCard($grant);
+        if (!$hasActiveGrant) {
+            $cafe['partnership_started_at'] = null;
+        }
+
         return Inertia::render('People/Cafes/Show', [
-            'cafe' => $this->presenter->cafeCard($grant),
+            'cafe' => $cafe,
+            'hasActiveGrant' => $hasActiveGrant,
             'overview' => [
                 'description' => $restaurant->description,
                 'timing' => $restaurant->timing,
@@ -118,7 +152,26 @@ class CafeController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        return back()->with('success', 'آدم تازه‌ای به قصه این کافه اضافه شد.');
+        return back()->with('success', 'عضو تازه‌ای به این مجموعه اضافه شد.');
+    }
+
+    public function updateContact(Request $request, Post $restaurant, CafeContact $contact)
+    {
+        $grant = $this->permissions->activeGrantFor($request->user(), $restaurant);
+        abort_unless($grant !== null, 404);
+        abort_unless((int) $contact->restaurant_id === (int) $restaurant->id, 404);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'role' => ['required', Rule::in(CafeContact::ROLES)],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'preferences' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $contact->update($data);
+
+        return back()->with('success', 'اطلاعات مخاطب به‌روز شد.');
     }
 
     public function updateRelationship(Request $request, Post $restaurant)

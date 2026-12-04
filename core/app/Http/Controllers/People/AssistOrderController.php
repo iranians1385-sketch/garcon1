@@ -20,8 +20,6 @@ class AssistOrderController extends Controller
      */
     private const ALLOWED_TRANSITIONS = [
         'pending' => ['confirmed'],
-        'awaiting_payment' => ['confirmed'],
-        'unpaid' => ['confirmed'],
         'confirmed' => ['preparing', 'completed'],
         'preparing' => ['ready', 'completed'],
         'ready' => ['completed'],
@@ -64,6 +62,22 @@ class AssistOrderController extends Controller
             );
         });
 
-        return back()->with('success', 'وضعیت سفارش به‌روز شد.');
+        if (!$request->expectsJson()) {
+            return back()->with('success', 'وضعیت سفارش به‌روز شد.');
+        }
+
+        return response()->json([
+            'success' => true,
+            'status' => $order->status,
+            'status_label' => [
+                'pending' => 'در انتظار تأیید',
+                'confirmed' => 'تأیید شده',
+                'preparing' => 'در حال آماده‌سازی',
+                'ready' => 'آماده',
+                'completed' => 'تکمیل شده',
+            ][$order->status] ?? $order->status,
+            'is_journey_completed' => $order->isJourneyCompleted(),
+            'message' => 'وضعیت سفارش به‌روز شد.',
+        ]);
     }
 }

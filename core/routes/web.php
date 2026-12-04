@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\User\ReportController;
 use App\Http\Controllers\User\PostController;
+use App\Http\Controllers\User\GarconController;
 use App\Http\Controllers\User\LoyaltyController;
 use App\Http\Controllers\User\OpenAccountController;
 use App\Http\Controllers\User\EmployeePushExampleController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\People\AssistMenuController;
 use App\Http\Controllers\People\AssistTableController;
 use App\Http\Controllers\People\AssistOrderController;
 use App\Http\Controllers\People\AssistSettingsController;
+use App\Http\Controllers\People\AssistLoyaltyController;
 use App\Http\Controllers\People\AdminController as PeopleAdminController;
 
 /*
@@ -122,13 +124,16 @@ Route::group($middlewares, function () {
         Route::get('cafes', [PeopleCafeController::class, 'index'])->name('cafes.index');
         Route::get('cafes/{restaurant}', [PeopleCafeController::class, 'show'])->name('cafes.show')->whereNumber('restaurant');
         Route::post('cafes/{restaurant}/contacts', [PeopleCafeController::class, 'storeContact'])->name('cafes.contacts.store')->whereNumber('restaurant');
+        Route::put('cafes/{restaurant}/contacts/{contact}', [PeopleCafeController::class, 'updateContact'])->name('cafes.contacts.update')->whereNumber('restaurant')->whereNumber('contact');
         Route::put('cafes/{restaurant}/relationship', [PeopleCafeController::class, 'updateRelationship'])->name('cafes.relationship.update')->whereNumber('restaurant');
 
         Route::get('journal', [PeopleJournalController::class, 'index'])->name('journal.index');
         Route::post('journal', [PeopleJournalController::class, 'store'])->name('journal.store');
+        Route::put('journal/{entry}', [PeopleJournalController::class, 'update'])->name('journal.update')->whereNumber('entry');
 
         Route::get('community', [PeopleCommunityController::class, 'index'])->name('community.index');
         Route::post('community', [PeopleCommunityController::class, 'store'])->name('community.store');
+        Route::put('community/{post}', [PeopleCommunityController::class, 'update'])->name('community.update')->whereNumber('post');
         Route::post('community/{post}/react', [PeopleCommunityController::class, 'react'])->name('community.react')->whereNumber('post');
 
         Route::get('journey', [PeopleJourneyController::class, 'index'])->name('journey.index');
@@ -140,7 +145,18 @@ Route::group($middlewares, function () {
 
             Route::middleware('assist:assist.cafe.profile.view')->group(function () {
                 Route::get('{restaurant}', [AssistController::class, 'workspace'])->name('workspace')->whereNumber('restaurant');
+                Route::get('{restaurant}/panel/venues', [AssistController::class, 'venues'])->name('panel.venues')->whereNumber('restaurant');
+                Route::post('{restaurant}/observations', [\App\Http\Controllers\People\JournalController::class, 'storeAssistObservation'])->name('observations.store')->whereNumber('restaurant');
             });
+
+            Route::get('{restaurant}/panel/orders', [PostController::class, 'orders'])
+                ->middleware('assist:assist.orders.view')
+                ->name('panel.orders')
+                ->whereNumber('restaurant');
+            Route::get('{restaurant}/panel/garcon', [GarconController::class, 'index'])
+                ->middleware('assist:assist.orders.view')
+                ->name('panel.garcon')
+                ->whereNumber('restaurant');
 
             Route::middleware('assist:assist.menu.category.manage')->group(function () {
                 Route::post('{restaurant}/menu/categories', [AssistMenuController::class, 'storeCategory'])->name('menu.categories.store')->whereNumber('restaurant');
@@ -164,6 +180,63 @@ Route::group($middlewares, function () {
             Route::middleware('assist:assist.settings.operational')->group(function () {
                 Route::put('{restaurant}/settings', [AssistSettingsController::class, 'update'])->name('settings.update')->whereNumber('restaurant');
             });
+
+            Route::prefix('{restaurant}/loyalty')->name('loyalty.')
+                ->middleware('assist:assist.loyalty.view')
+                ->group(function () {
+                    Route::get('/', [AssistLoyaltyController::class, 'dashboard'])->name('dashboard');
+                    Route::get('customers', [AssistLoyaltyController::class, 'customers'])->name('customers');
+                    Route::get('customers/{customer}', [AssistLoyaltyController::class, 'customerShow'])
+                        ->name('customers.show')
+                        ->whereNumber('customer');
+                });
+
+            Route::prefix('{restaurant}/inventory')->name('inventory.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\User\InventoryController::class, 'index'])
+                    ->name('index')
+                    ->middleware('assist:assist.inventory.view')
+                    ->whereNumber('restaurant');
+                Route::post('ingredient', [\App\Http\Controllers\User\InventoryController::class, 'addIngredient'])
+                    ->name('addIngredient')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant');
+                Route::put('ingredient', [\App\Http\Controllers\User\InventoryController::class, 'updateIngredient'])
+                    ->name('updateIngredient')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant');
+                Route::post('ingredient/restock', [\App\Http\Controllers\User\InventoryController::class, 'restockIngredient'])
+                    ->name('restockIngredient')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant');
+                Route::get('menu/{menu}', [\App\Http\Controllers\User\InventoryController::class, 'manageMenuIngredients'])
+                    ->name('manageMenuIngredients')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant')
+                    ->whereNumber('menu');
+                Route::post('menu/{menu}', [\App\Http\Controllers\User\InventoryController::class, 'updateMenuIngredients'])
+                    ->name('updateMenuIngredients')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant')
+                    ->whereNumber('menu');
+                Route::post('menu-stock', [\App\Http\Controllers\User\InventoryController::class, 'updateMenuStock'])
+                    ->name('updateMenuStock')
+                    ->middleware('assist:assist.inventory.manage')
+                    ->whereNumber('restaurant');
+                Route::get('report', [\App\Http\Controllers\User\InventoryController::class, 'report'])
+                    ->name('report')
+                    ->middleware('assist:assist.inventory.view')
+                    ->whereNumber('restaurant');
+            });
+
+            Route::get('{restaurant}/access', [\App\Http\Controllers\User\AccountantController::class, 'assistIndex'])
+                ->name('access.index')
+                ->middleware('assist:assist.access.roles.manage.limited')
+                ->whereNumber('restaurant');
+            Route::put('{restaurant}/access/{user}/role', [\App\Http\Controllers\User\AccountantController::class, 'assistUpdateRole'])
+                ->name('access.role.update')
+                ->middleware('assist:assist.access.roles.manage.limited')
+                ->whereNumber('restaurant')
+                ->whereNumber('user');
         });
     });
 
@@ -171,14 +244,17 @@ Route::group($middlewares, function () {
     Route::prefix('people/admin')->name('people.admin.')->middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [PeopleAdminController::class, 'index'])->name('index');
         Route::post('partners', [PeopleAdminController::class, 'storePartner'])->name('partners.store');
+        Route::put('partners/{partner}', [PeopleAdminController::class, 'updatePartner'])->name('partners.update')->whereNumber('partner');
         Route::post('grants', [PeopleAdminController::class, 'storeGrant'])->name('grants.store');
         Route::put('grants/{grant}', [PeopleAdminController::class, 'updateGrant'])->name('grants.update')->whereNumber('grant');
         Route::post('grants/{grant}/revoke', [PeopleAdminController::class, 'revokeGrant'])->name('grants.revoke')->whereNumber('grant');
     });
 
-    Route::group(['namespace' => 'User', 'middleware' => ['auth', 'not_sales_rep', 'not_community_partner']], function () {
+    Route::get('dashboard', [\App\Http\Controllers\User\DashboardController::class, 'index'])
+        ->name('dashboard')
+        ->middleware(['auth', 'not_sales_rep']);
 
-        Route::get('dashboard', 'DashboardController@index')->name('dashboard');
+    Route::group(['namespace' => 'User', 'middleware' => ['auth', 'not_sales_rep', 'not_community_partner']], function () {
 
         Route::get('garcon/{restaurant}/feed', 'GarconController@feed')->name('garcon.feed')
             ->middleware('permission:orders.view,orders.status.manage,orders.waiter_calls.manage')

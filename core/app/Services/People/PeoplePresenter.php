@@ -41,6 +41,26 @@ class PeoplePresenter
         ];
     }
 
+    public function assistCafeCard(AssistGrant $grant): array
+    {
+        $card = $this->cafeCard($grant);
+
+        return array_intersect_key($card, array_flip([
+            'grant_id',
+            'id',
+            'title',
+            'sub_title',
+            'address',
+            'cover_url',
+            'logo_url',
+            'relationship_status',
+            'relationship_label',
+            'health',
+            'last_interaction_at',
+            'partnership_started_at',
+        ]));
+    }
+
     public function journalEntry(PrJournalEntry $entry): array
     {
         return [

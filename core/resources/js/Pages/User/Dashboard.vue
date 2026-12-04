@@ -1,5 +1,24 @@
 <template>
   <div class="dashboard-page">
+    <AssistBanner
+      v-if="assistMode"
+      :cafe="assistContext.cafe"
+      :owner-name="assistContext.ownerName"
+      :pr-name="assistContext.prName"
+      :session-expires-at="assistContext.sessionExpiresAt"
+      @exit="exitAssist"
+    />
+
+    <section v-if="assistMode" class="assist-dashboard-entry">
+      <div>
+        <h2>{{ assistContext.cafe.title }}</h2>
+        <p>داشبورد پنل مجموعه در حالت همراهی محدود</p>
+      </div>
+      <Link :href="route('people.assist.workspace', { restaurant: assistContext.restaurantId })" class="assist-dashboard-link">
+        ادامه در بخش عملیات کافه
+      </Link>
+    </section>
+
     <DashboardWelcomeCard />
 
     <section class="dashboard-chart-card">
@@ -29,10 +48,13 @@
 
 <script>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { usePage } from '@inertiajs/inertia-vue3';
+import { Link, usePage } from '@inertiajs/inertia-vue3';
+import { Inertia } from '@inertiajs/inertia';
 import AppLayout from '../../Layouts/AppLayout.vue';
 import ApexChart from 'vue3-apexcharts';
 import DashboardWelcomeCard from '../../components/dashboard/DashboardWelcomeCard.vue';
+import AssistBanner from '../../components/people/AssistBanner.vue';
+import { useAppRoute } from '../../composables/useAppRoute';
 
 export default {
   name: 'UserDashboard',
@@ -40,9 +62,14 @@ export default {
   components: {
     ApexChart,
     DashboardWelcomeCard,
+    AssistBanner,
+    Link,
   },
   setup() {
     const page = usePage();
+    const route = useAppRoute(() => page.props.value);
+    const assistMode = computed(() => page.props.value?.assistMode === true);
+    const assistContext = computed(() => page.props.value?.assistContext || {});
     const themeMode = ref('light');
     const chartReady = ref(false);
     const isCompact = ref(false);
@@ -187,6 +214,10 @@ export default {
     });
 
     return {
+      route,
+      assistMode,
+      assistContext,
+      exitAssist: () => Inertia.post(route('people.assist.end', { restaurant: assistContext.value.restaurantId })),
       labels,
       data,
       chartSeries,
@@ -210,6 +241,38 @@ export default {
   --chart-shadow: 0 24px 80px rgba(15, 23, 42, 0.06);
   display: grid;
   gap: 1.5rem;
+}
+
+.assist-dashboard-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--panel-border, #DFDFDF);
+  border-radius: 10px;
+  background: var(--panel-bg, #fff);
+}
+
+.assist-dashboard-entry h2,
+.assist-dashboard-entry p {
+  margin: 0;
+}
+
+.assist-dashboard-entry p {
+  margin-top: .25rem;
+  color: var(--text-muted, #585959);
+  font-size: .85rem;
+}
+
+.assist-dashboard-link {
+  flex: 0 0 auto;
+  padding: .65rem 1rem;
+  border-radius: 8px;
+  background: #e32652;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
 }
 
 .dashboard-chart-card {
@@ -260,6 +323,11 @@ export default {
 @media (max-width: 640px) {
   .dashboard-page {
     gap: 1rem;
+  }
+
+  .assist-dashboard-entry {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .dashboard-chart-card {

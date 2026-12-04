@@ -43,6 +43,6 @@ class AssistSettingsController extends Controller
             );
         });
 
-        return back()->with('success', 'تنظیمات عملیاتی کافه به‌روز شد.');
+        return back()->with('success', 'تنظیمات عملیاتی مجموعه به‌روز شد.');
     }
 }

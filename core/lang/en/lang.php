@@ -1301,4 +1301,5 @@ return array (
   'variant_option_use_total_price' => 'Enter total price',
   'variant_option_use_total_price_help' => 'For sets — enter the final price; the difference from the base price is calculated automatically.',
   'allowed_jpg_jpeg_or_png_prefer_a_square_image_it_will_be_cropped_to_512512_for_google_search' => 'Allowed JPG, JPEG or PNG. Prefer a square image; it will be cropped to 512×512 for Google Search.',
+  'community_partner_pr' => 'Community Partner (PR)',
 );

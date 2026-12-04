@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AssistGrant;
 use App\Models\PrJournalEntry;
 use App\Services\People\PeoplePresenter;
+use App\Services\People\AssistAccessService;
+use App\Services\People\AssistPermissions;
 use App\Services\People\PeopleStatsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,7 +16,9 @@ class HomeController extends Controller
 {
     public function __construct(
         private PeopleStatsService $stats,
-        private PeoplePresenter $presenter
+        private PeoplePresenter $presenter,
+        private AssistPermissions $permissions,
+        private AssistAccessService $access
     ) {
     }
 
@@ -37,7 +41,13 @@ class HomeController extends Controller
             ->orderByDesc('last_interaction_at')
             ->limit(4)
             ->get()
-            ->map(fn (AssistGrant $grant) => $this->presenter->cafeCard($grant));
+            ->map(function (AssistGrant $grant) use ($request, $user) {
+                $card = $this->presenter->cafeCard($grant);
+                $card['permissions'] = $this->permissions->effectivePermissions($grant);
+                $card['session_active'] = $this->access->currentSession($request, $user, $grant->restaurant) !== null;
+
+                return $card;
+            });
 
         $journey = $this->stats->badgesFor($user);
 
